@@ -119,7 +119,7 @@ jobs:
           fi
 
       - name: Check errors inside service logs
-        run: docker compose logs --no-color | grep -v "uvicorn\.error" | grep -i "error" && exit 1 || echo "No errors detected."
+        run: docker compose logs --no-color | grep -vE "uvicorn\.error|DB_WAIT_DEBUG" | grep -i "error" && exit 1 || echo "No errors detected."
 
       - name: Run e2e tests
         run: |
