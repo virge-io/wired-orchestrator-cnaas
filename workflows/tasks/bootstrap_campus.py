@@ -1,7 +1,7 @@
 """Bootstrap NetBox for a campus managed through CNaaS-NMS (idempotent).
 
 Creates: Juniper manufacturer + device types (with interface templates), platform ``junos``, roles
-core/dist/access, the campus site, management/loopback prefixes, VLAN group + management VLAN,
+core/dist/access, the campus site, management/loopback prefixes, the fixed management addresses, VLAN group + management VLAN,
 custom fields ``subscription_id`` / ``os_version`` and a ``cnaas_base_system`` config context.
 """
 
@@ -10,7 +10,7 @@ from orchestrator.core.workflow import StepList, done, init, step
 from orchestrator.core.workflows.utils import task
 
 from pydantic_forms.types import State
-from services import cnaas_settings, netbox
+from services import campus_ipam, cnaas_settings, netbox
 from settings import settings
 
 logger = structlog.get_logger(__name__)
@@ -84,6 +84,7 @@ def create_campus_objects() -> State:
             scope_type="dcim.site",
             scope_id=site.id,
         )
+    reserved = campus_ipam.reserve_fixed_addresses()
     group = get_or_create(
         api.ipam.vlan_groups,
         {"slug": settings.CAMPUS_SITE_SLUG},
@@ -91,8 +92,13 @@ def create_campus_objects() -> State:
         scope_type="dcim.site",
         scope_id=site.id,
     )
+    # group_id only works as a filter; NetBox ignores it on create, so pass group as well
     get_or_create(
-        api.ipam.vlans, {"group_id": group.id, "vid": settings.CAMPUS_MGMT_VLAN}, name="mgmt", status="active"
+        api.ipam.vlans,
+        {"group_id": group.id, "vid": settings.CAMPUS_MGMT_VLAN},
+        group=group.id,
+        name="mgmt",
+        status="active",
     )
     for name, label in (("subscription_id", "WFO subscription"), ("os_version", "OS version")):
         get_or_create(
@@ -109,7 +115,7 @@ def create_campus_objects() -> State:
         data={"cnaas_base_system": DEFAULT_BASE_SYSTEM},
         weight=1000,
     )
-    return {"site_id": site.id}
+    return {"site_id": site.id, "reserved_addresses": reserved}
 
 
 @step("Regenerate CNaaS settings")

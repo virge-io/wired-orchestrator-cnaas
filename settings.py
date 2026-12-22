@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     CNAAS_SETTINGS_REPO: str = "/opt/cnaas/git/settings.git"  # bare repo served by cnaas-git
     CAMPUS_SITE_SLUG: str = "campus"
     CAMPUS_MGMT_PREFIX: str = "10.100.0.0/24"
-    CAMPUS_MGMT_VLAN: int = 10
+    CAMPUS_MGMT_VLAN: int = 100
     CAMPUS_LOOPBACK_PREFIX: str = "10.100.255.0/24"
 
 

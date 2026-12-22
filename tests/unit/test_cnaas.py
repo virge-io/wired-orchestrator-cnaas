@@ -107,7 +107,7 @@ def test_junos_templates_render(entry):
         "host": "sw1",
         "mgmt_ip": "10.100.0.10",
         "mgmt_ipif": "10.100.0.10/24",
-        "mgmt_vlan_id": 10,
+        "infra_ip": "10.100.255.1",
         "mgmt_gw": "10.100.0.1",
         "domain_name": "campus.local",
         "banner_login": "",
@@ -117,14 +117,16 @@ def test_junos_templates_render(entry):
         "dns_servers": [],
         "syslog_servers": [],
         "ntp_servers": [{"host": "10.0.0.1"}],
-        "vxlans": {"staff": {"vlan_id": 100, "vlan_name": "staff"}},
-        "mgmtdomains": [{"ipv4_gw": "10.100.0.1/24"}],
+        "vxlans": {"staff": {"vlan_id": 200, "vlan_name": "staff"}},
+        "mgmtdomains": [{"ipv4_gw": "10.100.0.1/24", "vlan": 100}],
         "interfaces": [
             {"name": "xe-0/0/0", "ifclass": "downlink", "aggregate_id": 3, "enabled": True},
             {"name": "ge-0/0/0", "ifclass": "ACCESS_UPLINK", "data": {}},
-            {"name": "ge-0/0/5", "ifclass": "ACCESS_UNTAGGED", "data": {"untagged_vlan": 100}},
+            {"name": "ge-0/0/5", "ifclass": "ACCESS_UNTAGGED", "data": {"untagged_vlan": 200}},
         ],
     }
+    if entry == "access.j2":
+        ctx["mgmt_vlan_id"] = 100  # CNaaS passes this to ACCESS devices only
     config = env.get_template(entry).render(**ctx)
     assert "host-name sw1;" in config
     assert config.count("{") == config.count("}")

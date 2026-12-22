@@ -31,19 +31,33 @@ If you leave `CNAAS_ENABLED=False`, the orchestrator runs in mock mode and makes
 
 ## Day-0 runbook
 
-1. Run the **Bootstrap campus** task. It creates in NetBox the Juniper device types (with interfaces), the core/dist/access roles, the campus site, the mgmt and loopback prefixes, the mgmt VLAN, the custom fields and the `cnaas_base_system` config context. Then it generates the settings repo.
+1. Run the **Bootstrap campus** task. It creates in NetBox the Juniper device types (with interfaces), the core/dist/access roles, the campus site, the mgmt and loopback prefixes, the fixed management addresses, the mgmt VLAN, the custom fields and the `cnaas_base_system` config context. Then it generates the settings repo.
 2. Edit NTP, DNS, syslog and users in the NetBox config context `cnaas-base-system-campus`, then run **Regenerate CNaaS settings**.
-3. **Core pair**: run `create_switch` with role core, then `ztp_switch` with `adopt_existing` (pre-staged), or use normal ZTP. Once both cores are MANAGED, the workflow creates the CNaaS mgmtdomain, which acts as the gateway of the mgmt VLAN.
-4. **Distribution/access switch**: `create_switch` with role dist or access and the chassis **serial**. This creates a planned NetBox device and a PROVISIONING subscription.
+3. **Core pair** (no ZTP): run `create_switch` with role core. The process shows the management IP. Put a minimal config on the switch: that address on `irb.<mgmt VLAN>`, the mgmt VLAN on the trunks, and SSH and NETCONF access for the CNaaS user. Then run `ztp_switch` with `adopt_existing`. Once both cores are MANAGED, the workflow creates the CNaaS mgmtdomain. Do this before the first config sync: without a mgmtdomain, `core.j2` does not render.
+4. **Distribution/access switch**: `create_switch` with role dist or access and the chassis **serial**. This creates a planned NetBox device with a management IP, and a PROVISIONING subscription.
 5. Cable the new switch and power it on. It DHCP-boots, fetches the bootstrap, and CNaaS marks it **DISCOVERED**.
-6. In WFO UI go to **NMS → Discovered** and click **Start ZTP**. The discovered serial is matched to the planned subscription. `ztp_switch` then runs `device_initcheck` (LLDP), then `device_init`, and waits until the switch is MANAGED. It writes the mgmt IP, status and OS version to NetBox, and the subscription becomes ACTIVE.
+6. In WFO UI go to **NMS → Discovered** and click **Start ZTP**. The discovered serial is matched to the planned subscription. `ztp_switch` hands the management IP to CNaaS, runs `device_initcheck` (LLDP) and `device_init`, and waits until the switch is MANAGED. If CNaaS uses another IP than NetBox reserved, it stops. Otherwise it writes the status and OS version to NetBox, and the subscription becomes ACTIVE. After a failed init, retry the failed step: it finds the switch again by serial number.
 7. **Corelink**: `create_corelink` picks switch A and B and 1 to 8 member port pairs. It creates the aeN LAGs, the members and one cable per member in NetBox, regenerates settings, shows a dry-run diff for confirmation, and then commits on both ends.
 
 ## Ownership rules
 
 - **NetBox** owns devices, serials, racks, IPs, VLANs, LAGs and cables. Never edit CNaaS settings by hand: `services/cnaas_settings.py` overwrites them.
 - **WFO** owns subscriptions and the workflow history.
-- **CNaaS** owns the device state machine, config rendering and pushes, and jobs. The one exception to NetBox-first: CNaaS assigns the mgmt IP of access switches from the mgmtdomain, and `ztp_switch` records it in NetBox.
+- **CNaaS** owns the device state machine, config rendering and pushes, and jobs.
+
+## Management addresses
+
+NetBox decides every management IP. The start of `CAMPUS_MGMT_PREFIX` is fixed:
+
+| Address | Use |
+|---|---|
+| `.1` | Gateway: VRRP address shared by the core pair |
+| `.2` to `.5` | Core switches; the lowest address is the VRRP master |
+| From `.6` | Distribution and access switches |
+
+CNaaS does not accept a management IP in a normal init. It does keep the IP of a device that is being replaced. So before every init, `ztp_switch` makes sure CNaaS has an UNMANAGED device with the planned hostname and the IP from NetBox, and then starts the init with `replace_hostname`. The loopback of a core switch is only its `infra_ip` in CNaaS.
+
+**Existing deployments:** the default `CAMPUS_MGMT_VLAN` changed from 10 to 100. Keep `CAMPUS_MGMT_VLAN=10` in `.env` if the campus already uses VLAN 10. Run **Bootstrap campus** again to reserve the fixed addresses; it stops if `.1` is assigned to an interface. Switches that were planned before this change have no management IP: terminate them and run `create_switch` again.
 
 ## Role mapping
 
@@ -54,6 +68,8 @@ If you leave `CNAAS_ENABLED=False`, the orchestrator runs in mock mode and makes
 
 ## Known limits / to verify on real hardware
 
+- **`replace_hostname` for new switches** is based on the source code of CNaaS-NMS v1.9.0 and tested against a simulation only. SUNET made it for hardware replacement (spike S4).
+- `core.j2` has no default route. If CNaaS or WFO is outside the management VLAN, a config sync cuts them off from the core switches.
 - The ACCESS-type uplink LAG and the per-interface `ifclass` names in `access.j2` follow CNaaS's interface types (`ACCESS_UPLINK`, …). Check them against a vJunos or EX lab before production.
 - CNaaS init of a DIST device normally expects an EVPN fabric. Adopting the pre-staged core pair (`adopt_existing`) avoids that dependency.
 - `ztp_switch` and the sync steps block a worker while they wait for CNaaS jobs (default timeout 15 minutes).
