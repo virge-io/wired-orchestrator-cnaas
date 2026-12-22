@@ -13,7 +13,7 @@ class SwitchBlockInactive(ProductBlockModel, product_block_name="Switch"):
     serial: str | None = None
     ims_id: int | None = None  # NetBox device id
     mgmt_ipam_id: int | None = None
-    loopback_ipam_id: int | None = None
+    loopback_ipam_id: int | None = None  # core only: the infra_ip in CNaaS, not used for management
     cnaas_device_id: int | None = None
     cnaas_device_type: str | None = None  # DIST | ACCESS
 
@@ -25,7 +25,7 @@ class SwitchBlockProvisioning(SwitchBlockInactive, lifecycle=[SubscriptionLifecy
     type_id: int
     serial: str | None = None
     ims_id: int
-    mgmt_ipam_id: int | None = None  # access/dist: CNaaS assigns it from the mgmtdomain during init
+    mgmt_ipam_id: int | None = None  # reserved in NetBox by create_switch
     loopback_ipam_id: int | None = None
     cnaas_device_id: int | None = None
     cnaas_device_type: str

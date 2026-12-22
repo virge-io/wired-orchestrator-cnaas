@@ -92,8 +92,15 @@ def get_device_by_id(device_id: int) -> dict | None:
     return devices[0] if devices else None
 
 
-def add_device(hostname: str, device_type: str, serial: str | None, management_ip: str | None, state: str) -> int:
-    """Register a device, e.g. a pre-staged core switch (state MANAGED) or a PRE_CONFIGURED placeholder."""
+def add_device(
+    hostname: str,
+    device_type: str,
+    serial: str | None,
+    management_ip: str | None,
+    state: str,
+    infra_ip: str | None = None,
+) -> int:
+    """Register a device: a pre-staged switch (state MANAGED) or the placeholder of prepare_replace (UNMANAGED)."""
     if not enabled():
         return 0
     payload = {
@@ -103,6 +110,7 @@ def add_device(hostname: str, device_type: str, serial: str | None, management_i
         "state": state,
         "serial": serial,
         "management_ip": management_ip,
+        "infra_ip": infra_ip,
     }
     body = _request("POST", "/device", json={k: v for k, v in payload.items() if v is not None})
     return body["data"]["added_device"]["id"]
@@ -138,22 +146,45 @@ def discovered_devices() -> list[dict]:
     return get_devices(state="DISCOVERED")
 
 
+def find_discovered(serial: str) -> dict | None:
+    """The DISCOVERED device with this serial. Its id changes after a failed init, the serial does not."""
+    return next((d for d in discovered_devices() if (d.get("serial") or "").upper() == serial.upper()), None)
+
+
 # --- init / sync -----------------------------------------------------------------------------------
+#
+# A normal init lets CNaaS pick the management IP itself. An init with replace_hostname takes over the
+# management IP of the UNMANAGED device with that hostname, so WFO prepares such a device with the address
+# from NetBox. A failed init uses that device up: prepare it again before every attempt.
+
+
+def prepare_replace(hostname: str, device_type: str, management_ip: str) -> int | None:
+    """Make sure CNaaS has an UNMANAGED device with this hostname and management IP, ready to be replaced."""
+    if not enabled():
+        return None
+    device = get_device(hostname)
+    if device is None:
+        return add_device(hostname, device_type, None, management_ip, "UNMANAGED")
+    if device["state"] != "UNMANAGED":
+        raise CnaasError(f"{hostname} is {device['state']} in CNaaS, expected UNMANAGED or absent")
+    if device.get("management_ip") != management_ip:
+        update_device(device["id"], management_ip=management_ip)
+    return device["id"]
 
 
 def init_check(device_id: int, hostname: str, device_type: str) -> dict:
     """Dry-run of device_init: verifies LLDP neighbours/uplinks against the expected topology."""
     if not enabled():
         return {"compatible": True, "linknets": [], "neighbors": [], "mock": True}
-    body = _request("POST", f"/device_initcheck/{device_id}", json={"hostname": hostname, "device_type": device_type})
-    return body["data"]
+    payload = {"hostname": hostname, "device_type": device_type, "replace_hostname": True}
+    return _request("POST", f"/device_initcheck/{device_id}", json=payload)["data"]
 
 
 def init_device(device_id: int, hostname: str, device_type: str) -> int | None:
     if not enabled():
         return None
-    body = _request("POST", f"/device_init/{device_id}", json={"hostname": hostname, "device_type": device_type})
-    return body["job_id"]
+    payload = {"hostname": hostname, "device_type": device_type, "replace_hostname": True}
+    return _request("POST", f"/device_init/{device_id}", json=payload)["job_id"]
 
 
 def syncto(hostname: str, dry_run: bool = True, comment: str | None = None, force: bool = False) -> int | None:

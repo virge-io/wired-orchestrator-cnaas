@@ -10,7 +10,7 @@ from pydantic import Field
 
 from pydantic_forms.types import InputForm, State, UUIDstr
 from pydantic_forms.validators import DisplaySubscription
-from services import cnaas_client, netbox
+from services import campus_ipam, cnaas_client, netbox
 from workflows.switch.shared import regenerate_cnaas_settings
 
 
@@ -30,15 +30,20 @@ def remove_from_cnaas(subscription_id: UUIDstr, factory_default: bool) -> State:
     subscription = SubscriptionModel.from_subscription(subscription_id)
     device = cnaas_client.get_device(subscription.switch.switch_name)
     if device:
-        cnaas_client.wait_for_job(cnaas_client.delete_device(device["id"], factory_default=factory_default))
+        # Only a MANAGED switch can be erased; an UNMANAGED device may be just the placeholder of ztp_switch
+        erase = factory_default and device["state"] == "MANAGED"
+        cnaas_client.wait_for_job(cnaas_client.delete_device(device["id"], factory_default=erase))
     return {"cnaas_removed": bool(device)}
 
 
 @step("Delete device from NetBox")
 def remove_from_netbox(subscription_id: UUIDstr) -> State:
     subscription = SubscriptionModel.from_subscription(subscription_id)
-    for ip_id in {subscription.switch.mgmt_ipam_id, subscription.switch.loopback_ipam_id} - {None}:
-        netbox.delete_ip_address(id=ip_id)
+    block = subscription.switch
+    if block.mgmt_ipam_id:
+        campus_ipam.release_mgmt_ip(block.mgmt_ipam_id)
+    if block.loopback_ipam_id and block.loopback_ipam_id != block.mgmt_ipam_id:
+        netbox.delete_ip_address(id=block.loopback_ipam_id)
     netbox.delete_device(id=subscription.switch.ims_id)
     return {}
 

@@ -1,6 +1,6 @@
 """Add a new campus switch.
 
-NetBox: planned device (role, type, serial, subscription_id) + loopback IP for core switches.
+NetBox: planned device (role, type, serial, subscription_id) + management IP; a core switch also gets a loopback IP.
 CNaaS: the settings repo is regenerated so the new hostname/groups exist before the switch boots.
 The subscription stays PROVISIONING until ``ztp_switch`` brings the device to MANAGED.
 """
@@ -15,7 +15,7 @@ from pydantic import ConfigDict, field_validator
 from products.product_types.switch import SwitchInactive, SwitchProvisioning
 from pydantic_forms.types import FormGenerator, State, UUIDstr
 from pydantic_forms.validators import Label
-from services import netbox
+from services import campus_ipam, netbox
 from services.cnaas_client import CNAAS_DEVICE_TYPE
 from settings import settings
 from workflows.shared import create_summary_form, customer_selector
@@ -89,6 +89,17 @@ def create_device_in_netbox(subscription: SwitchInactive) -> State:
     return {"subscription": subscription, "netbox_device_id": device.id}
 
 
+@step("Reserve management IP in NetBox")
+def reserve_mgmt_ip(subscription: SwitchInactive) -> State:
+    block = subscription.switch
+    irb = netbox.create(
+        netbox.InterfacePayload(device=block.ims_id, name=campus_ipam.irb_name(), type="virtual", enabled=True)
+    )
+    ip = campus_ipam.allocate_mgmt_ip(block.role, irb, block.switch_name)
+    block.mgmt_ipam_id = ip.id
+    return {"subscription": subscription, "mgmt_ip": str(ip.address)}
+
+
 @step("Reserve loopback address in NetBox")
 def reserve_loopback(subscription: SwitchInactive) -> State:
     block = subscription.switch
@@ -122,6 +133,7 @@ def create_switch() -> StepList:
         >> construct_switch_model
         >> store_process_subscription()
         >> create_device_in_netbox
+        >> reserve_mgmt_ip
         >> is_core(reserve_loopback)
         >> to_provisioning
         >> regenerate_cnaas_settings

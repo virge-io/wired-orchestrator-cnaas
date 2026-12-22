@@ -1,5 +1,10 @@
 {#- Core switch (CNaaS DIST). Hosts the campus management VLAN gateway; corelinks are L2 LACP trunks
-    rendered from settings devices/<hostname>/interfaces.yml (ifclass downlink + aggregate_id). -#}
+    rendered from settings devices/<hostname>/interfaces.yml (ifclass downlink + aggregate_id).
+    CNaaS passes the management VLAN of a DIST device only through its mgmtdomain. Without one the render
+    fails on purpose: a config without management IP would cut the switch off. -#}
+{% set mgmtdomain = mgmtdomains[0] %}
+{% set mgmt_vlan_id = mgmtdomain.vlan %}
+{% set mgmt_gw, mgmt_prefixlen = mgmtdomain.ipv4_gw.split('/') %}
 {% include 'base.j2' %}
 {% set aggs = {} %}
 {% for intf in interfaces | default([]) %}
@@ -50,19 +55,21 @@ interfaces {
     irb {
         unit {{ mgmt_vlan_id }} {
             family inet {
-{% for md in mgmtdomains | default([]) %}
-                address {{ md.ipv4_gw }};
-{% endfor %}
-{% if not mgmtdomains %}
-                address {{ mgmt_ipif }};
-{% endif %}
+                address {{ mgmt_ip }}/{{ mgmt_prefixlen }} {
+                    vrrp-group 1 {
+                        virtual-address {{ mgmt_gw }};
+                        {#- the lowest address, so the first core switch, is the master #}
+                        priority {{ 255 - (mgmt_ip.split('.') | last | int) }};
+                        accept-data;
+                    }
+                }
             }
         }
     }
     lo0 {
         unit 0 {
             family inet {
-                address {{ mgmt_ip }}/32;
+                address {{ infra_ip }}/32;
             }
         }
     }
