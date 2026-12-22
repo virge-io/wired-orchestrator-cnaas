@@ -25,6 +25,10 @@ interfaces {
 {%   if intf.enabled is defined and not intf.enabled %}
         disable;
 {%   endif %}
+{%   if intf.data is defined and intf.data.description is defined %}
+        {# CNaaS fills in the hostname of the LLDP neighbour #}
+        description "{{ intf.data.description }}";
+{%   endif %}
 {%   if intf.aggregate_id is defined and intf.aggregate_id is not none %}
         ether-options {
             802.3ad ae{{ intf.aggregate_id }};

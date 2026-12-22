@@ -1,7 +1,7 @@
 """Bootstrap NetBox for a campus managed through CNaaS-NMS (idempotent).
 
 Creates: Juniper manufacturer + device types (with interface templates), platform ``junos``, roles
-core/dist/access, the campus site, management/loopback prefixes, the fixed management addresses, VLAN group + management VLAN,
+core/distribution/access, the tag ``cnaas-managed``, the campus site, management/loopback prefixes, the fixed management addresses, VLAN group + management VLAN,
 custom fields ``subscription_id`` / ``os_version`` and a ``cnaas_base_system`` config context.
 """
 
@@ -26,8 +26,8 @@ JUNIPER_TYPES = {
     "QFX5120-48Y": [("xe-0/0/{}", 48, "25gbase-x-sfp28"), ("et-0/0/{}", 8, "100gbase-x-qsfp28")],
     "vJunos-switch": [("ge-0/0/{}", 10, "1000base-t")],
 }
-ROLES = {"core": "Core", "dist": "Distribution", "access": "Access"}
-ROLE_COLORS = {"core": "f44336", "dist": "2196f3", "access": "4caf50"}
+ROLES = {"core": "Core", "distribution": "Distribution", "access": "Access"}
+ROLE_COLORS = {"core": "f44336", "distribution": "2196f3", "access": "4caf50"}
 
 DEFAULT_BASE_SYSTEM = {
     "ntp_servers": [{"host": "pool.ntp.org"}],
@@ -66,9 +66,24 @@ def create_device_types() -> State:
     return {"device_types_created": created}
 
 
+def rename_dist_role() -> None:
+    """Earlier versions used the slug ``dist``. Devices refer to the role by id, so they follow the new slug."""
+    roles = netbox.api.dcim.device_roles
+    old = roles.get(slug="dist")
+    if old is None:
+        return
+    if roles.get(slug="distribution"):
+        raise ValueError(
+            "NetBox has a role dist and a role distribution: move the devices to distribution, delete dist"
+        )
+    old.update({"slug": "distribution"})
+
+
 @step("Create roles, site, prefixes, VLANs and custom fields")
 def create_campus_objects() -> State:
     api = netbox.api
+    rename_dist_role()
+    get_or_create(api.extras.tags, {"slug": netbox.MANAGED_TAG}, name=netbox.MANAGED_TAG)
     for slug, name in ROLES.items():
         get_or_create(api.dcim.device_roles, {"slug": slug}, name=name, color=ROLE_COLORS[slug])
     site = get_or_create(api.dcim.sites, {"slug": settings.CAMPUS_SITE_SLUG}, name="Campus", status="active")
@@ -118,6 +133,18 @@ def create_campus_objects() -> State:
     return {"site_id": site.id, "reserved_addresses": reserved}
 
 
+@step("Tag orchestrated switches")
+def tag_switches() -> State:
+    """Switches made before the tag existed."""
+    tagged = []
+    for device in cnaas_settings.campus_devices():
+        if device.custom_fields.get("subscription_id") and netbox.MANAGED_TAG not in [t.slug for t in device.tags]:
+            device.tags = [*({"id": t.id} for t in device.tags), {"slug": netbox.MANAGED_TAG}]
+            device.save()
+            tagged.append(device.name)
+    return {"tagged_switches": tagged}
+
+
 @step("Regenerate CNaaS settings")
 def regenerate() -> State:
     return cnaas_settings.regenerate("bootstrap campus")
@@ -125,7 +152,7 @@ def regenerate() -> State:
 
 @task()
 def task_bootstrap_campus() -> StepList:
-    return init >> create_device_types >> create_campus_objects >> regenerate >> done
+    return init >> create_device_types >> create_campus_objects >> tag_switches >> regenerate >> done
 
 
 @task()

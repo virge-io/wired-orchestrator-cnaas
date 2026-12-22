@@ -125,11 +125,11 @@ def planned_switch(ipam, role="dist", serial="ABC123"):
     ip = campus_ipam.allocate_mgmt_ip(role, 77, "sw1")
     return NS(
         switch=NS(
-            switch_name="sw1",
+            hostname="sw1",
             role=role,
             serial=serial,
-            ims_id=5,
-            mgmt_ipam_id=ip.id,
+            netbox_device_id=5,
+            mgmt_ipv4_ipam_id=ip.id,
             loopback_ipam_id=None,
             cnaas_device_id=None,
             cnaas_device_type=cnaas_client.CNAAS_DEVICE_TYPE[role],
@@ -258,7 +258,7 @@ def test_only_a_managed_switch_is_erased(monkeypatch, cnaas, state, erased):
     cnaas.add(hostname="sw1", state=state)
     calls = []
     monkeypatch.setattr(cnaas_client, "delete_device", lambda _id, factory_default: calls.append(factory_default))
-    sub = NS(switch=NS(switch_name="sw1"))
+    sub = NS(switch=NS(hostname="sw1"))
     monkeypatch.setattr(terminate_switch.SubscriptionModel, "from_subscription", lambda _id: sub)
     run(terminate_switch.remove_from_cnaas, "id", True)
     assert calls == [erased]

@@ -1,5 +1,6 @@
 """Shared forms and steps for campus switch and corelink workflows."""
 
+import re
 from typing import TypeAlias, cast
 
 from orchestrator.core.types import SubscriptionLifecycle
@@ -20,6 +21,32 @@ def juniper_type_selector() -> type[Choice]:
 
 
 RoleChoice: TypeAlias = cast(type[Choice], Choice("CampusRoleEnum", zip(CAMPUS_ROLES.keys(), CAMPUS_ROLES.items())))
+
+
+def check_hostname(hostname: str, site_slug: str, role: str) -> None:
+    """Hostname convention: {site}-{core|dist|access}-{nn}."""
+    if not re.fullmatch(rf"{re.escape(site_slug)}-{role}-\d{{2,}}", hostname) or len(hostname) > 63:
+        raise ValueError(f"Hostname must look like {site_slug}-{role}-01")
+
+
+def rack_selector(site_id: int) -> type[Choice]:
+    racks = {str(r.id): r.name for r in netbox.api.dcim.racks.filter(site_id=site_id)}
+    return cast(type[Choice], Choice("RackEnum", zip(racks.keys(), racks.items())))
+
+
+def position_selector(rack_id: int, type_id: int) -> type[Choice]:
+    """Positions where a device of this type fits. NetBox counts in half units."""
+    device_type = netbox.get_device_type(id=type_id)
+    faces = ("front", "rear") if device_type.is_full_depth else ("front",)
+    rack = netbox.api.dcim.racks.get(rack_id)
+    per_face = [{float(u.id) for u in rack.elevation.list(face=face) if not u.occupied} for face in faces]
+    free = set.intersection(*per_face)
+    halves = range(int(float(device_type.u_height) * 2))
+    fits = [u for u in sorted(free) if u.is_integer() and all(u + h / 2 in free for h in halves)]
+    if not fits:
+        raise ValueError(f"No free position for {device_type.model} in rack {rack.name}")
+    choices = {str(int(u)): f"U{int(u)}" for u in fits}
+    return cast(type[Choice], Choice("PositionEnum", zip(choices.keys(), choices.items())))
 
 
 def switch_selector(enum: str = "SwitchEnum", active_only: bool = False) -> type[Choice]:

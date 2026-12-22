@@ -31,13 +31,14 @@ If you leave `CNAAS_ENABLED=False`, the orchestrator runs in mock mode and makes
 
 ## Day-0 runbook
 
-1. Run the **Bootstrap campus** task. It creates in NetBox the Juniper device types (with interfaces), the core/dist/access roles, the campus site, the mgmt and loopback prefixes, the fixed management addresses, the mgmt VLAN, the custom fields and the `cnaas_base_system` config context. Then it generates the settings repo.
+1. Run the **Bootstrap campus** task. It creates in NetBox the Juniper device types (with interfaces), the core/distribution/access roles, the tag `cnaas-managed`, the campus site, the mgmt and loopback prefixes, the fixed management addresses, the mgmt VLAN, the custom fields and the `cnaas_base_system` config context. Then it generates the settings repo.
 2. Edit NTP, DNS, syslog and users in the NetBox config context `cnaas-base-system-campus`, then run **Regenerate CNaaS settings**.
 3. **Core pair** (no ZTP): run `create_switch` with role core. The process shows the management IP. Put a minimal config on the switch: that address on `irb.<mgmt VLAN>`, the mgmt VLAN on the trunks, and SSH and NETCONF access for the CNaaS user. Then run `ztp_switch` with `adopt_existing`. Once both cores are MANAGED, the workflow creates the CNaaS mgmtdomain. Do this before the first config sync: without a mgmtdomain, `core.j2` does not render.
-4. **Distribution/access switch**: `create_switch` with role dist or access and the chassis **serial**. This creates a planned NetBox device with a management IP, and a PROVISIONING subscription.
+4. **Distribution/access switch**: `create_switch` with role dist or access and the chassis **serial**. The hostname must follow `{site}-{core|dist|access}-{nn}`, for example `campus-dist-01`. If you choose a rack, the next page offers the positions where the switch fits. This creates a planned NetBox device with a management IP, and a PROVISIONING subscription.
 5. Cable the new switch and power it on. It DHCP-boots, fetches the bootstrap, and CNaaS marks it **DISCOVERED**.
 6. In WFO UI go to **NMS → Discovered** and click **Start ZTP**. The discovered serial is matched to the planned subscription. `ztp_switch` hands the management IP to CNaaS, runs `device_initcheck` (LLDP) and `device_init`, and waits until the switch is MANAGED. If CNaaS uses another IP than NetBox reserved, it stops. Otherwise it writes the status and OS version to NetBox, and the subscription becomes ACTIVE. After a failed init, retry the failed step: it finds the switch again by serial number.
 7. **Corelink**: `create_corelink` picks switch A and B and 1 to 8 member port pairs. It creates the aeN LAGs, the members and one cable per member in NetBox, regenerates settings, shows a dry-run diff for confirmation, and then commits on both ends.
+8. **Remove a switch**: terminate its corelinks first, then run `terminate_switch`. It removes the switch from CNaaS and the settings and releases its IPs. The NetBox device stays with status `decommissioning`, because the hardware is still in the rack. Delete it in NetBox after you have removed the switch; until then its hostname cannot be used again.
 
 ## Ownership rules
 
@@ -59,9 +60,19 @@ CNaaS does not accept a management IP in a normal init. It does keep the IP of a
 
 **Existing deployments:** the default `CAMPUS_MGMT_VLAN` changed from 10 to 100. Keep `CAMPUS_MGMT_VLAN=10` in `.env` if the campus already uses VLAN 10. Run **Bootstrap campus** again to reserve the fixed addresses; it stops if `.1` is assigned to an interface. Switches that were planned before this change have no management IP: terminate them and run `create_switch` again.
 
+### Upgrade to the names of the technical design
+
+A database migration renames three fields of the Switch block: `switch_name` to `hostname`, `ims_id` to `netbox_device_id` and `mgmt_ipam_id` to `mgmt_ipv4_ipam_id`.
+
+1. Finish or abort running switch and corelink processes. Their saved state still has the old names.
+2. Start the new version; the migration runs by itself.
+3. Run **Bootstrap campus** again before any other switch workflow. It renames the NetBox role slug `dist` to `distribution` and tags the existing switches with `cnaas-managed`.
+
+Existing switches keep their hostname, also if it does not follow the convention.
+
 ## Role mapping
 
-| Campus role | CNaaS device_type | Template | Corelink config |
+| Campus role (NetBox slug of `dist`: `distribution`) | CNaaS device_type | Template | Corelink config |
 |---|---|---|---|
 | core | DIST | `core.j2` | `devices/<core>/interfaces.yml`: members get `ifclass: downlink` with an `aggregate_id` |
 | dist, access | ACCESS | `access.j2` | Uplinks are detected by LLDP and bundled into `ae0` |

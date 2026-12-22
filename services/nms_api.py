@@ -48,13 +48,13 @@ def _row(sub: SwitchProvisioning, nb_device, cnaas: dict | None) -> dict[str, An
     block = sub.switch
     return {
         "subscription_id": str(sub.subscription_id),
-        "hostname": block.switch_name,
+        "hostname": block.hostname,
         "role": block.role,
         "site": nb_device.site.name if nb_device else None,
         "mgmt_ip": str(nb_device.primary_ip4).split("/")[0] if nb_device and nb_device.primary_ip4 else None,
         "serial": block.serial,
         "model": nb_device.device_type.model if nb_device else None,
-        "netbox_id": block.ims_id,
+        "netbox_id": block.netbox_device_id,
         "netbox_status": nb_device.status.value if nb_device else None,
         "cnaas_id": cnaas.get("id") if cnaas else None,
         "cnaas_state": cnaas.get("state") if cnaas else ("MOCK" if not cnaas_client.enabled() else None),
@@ -65,30 +65,31 @@ def _row(sub: SwitchProvisioning, nb_device, cnaas: dict | None) -> dict[str, An
 
 def _switches() -> list[dict]:
     subs = _switch_subscriptions()
-    nb = {d.id: d for d in netbox.get_devices(id=[s.switch.ims_id for s in subs])} if subs else {}
+    nb = {d.id: d for d in netbox.get_devices(id=[s.switch.netbox_device_id for s in subs])} if subs else {}
     cnaas = _cnaas_by_hostname()
     return sorted(
-        (_row(s, nb.get(s.switch.ims_id), cnaas.get(s.switch.switch_name)) for s in subs), key=lambda r: r["hostname"]
+        (_row(s, nb.get(s.switch.netbox_device_id), cnaas.get(s.switch.hostname)) for s in subs),
+        key=lambda r: r["hostname"],
     )
 
 
 def _switch_detail(hostname: str) -> dict:
-    sub = next((s for s in _switch_subscriptions() if s.switch.switch_name == hostname), None)
+    sub = next((s for s in _switch_subscriptions() if s.switch.hostname == hostname), None)
     if sub is None:
         raise HTTPException(404, f"No switch subscription for {hostname}")
-    device = netbox.get_device(id=sub.switch.ims_id)
+    device = netbox.get_device(id=sub.switch.netbox_device_id)
     cnaas = cnaas_client.get_device(hostname)
     corelinks = []
     for s in subscriptions_by_product_type("Corelink", LIFECYCLES):
         link = SubscriptionModel.from_subscription(s.subscription_id).corelink
         a, b = link.aggregates
-        if hostname in (a.switch.switch_name, b.switch.switch_name):
+        if hostname in (a.switch.hostname, b.switch.hostname):
             corelinks.append(
                 {
                     "subscription_id": str(s.subscription_id),
                     "description": s.description,
-                    "a_side": f"{a.switch.switch_name}:{a.lag_name}",
-                    "b_side": f"{b.switch.switch_name}:{b.lag_name}",
+                    "a_side": f"{a.switch.hostname}:{a.lag_name}",
+                    "b_side": f"{b.switch.hostname}:{b.lag_name}",
                     "members": len(link.members),
                 }
             )
