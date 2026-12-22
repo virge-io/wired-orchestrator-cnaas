@@ -10,7 +10,8 @@ Mapping NetBox -> CNaaS settings:
 NetBox                                             CNaaS settings file
 =================================================  ============================================
 config context ``cnaas_base_system`` (site)       global/base_system.yml (ntp, dns, syslog, users...)
-VLANs in VLAN group ``campus``                     global/vxlans.yml (vlan_id/vlan_name, vni=10000+vid)
+VLANs in VLAN group ``campus``                     global/vxlans.yml (vlan_id/vlan_name, vni=10000+vid),
+                                                   without the management VLAN
 devices with role core|dist|access                 global/groups.yml (CORE / DIST / ACCESS groups)
 core switch LAG + member interfaces                devices/<core>/interfaces.yml (downlink + aggregate_id)
 =================================================  ============================================
@@ -53,13 +54,28 @@ def base_system() -> dict:
 
 
 def vxlans() -> dict:
+    """Campus VLANs without the management VLAN.
+
+    CNaaS-NMS takes the management VLAN from the mgmtdomain and rejects the settings if it is listed here
+    too. ``vlans.j2`` adds it to every switch as ``mgmt``.
+    """
     result: dict = {}
+    used_names = {"mgmt": settings.CAMPUS_MGMT_VLAN}
+    used_vids: set[int] = set()
     for vlan in netbox.get_vlans(group=settings.CAMPUS_SITE_SLUG):
-        name = re.sub(r"[^A-Za-z0-9_]", "_", vlan.name)
+        if vlan.vid == settings.CAMPUS_MGMT_VLAN:
+            continue
+        if vlan.vid in used_vids:
+            raise ValueError(f"VLAN id {vlan.vid} is used more than once in VLAN group {settings.CAMPUS_SITE_SLUG}")
+        name = re.sub(r"[^A-Za-z0-9_]", "_", vlan.name)[:32]
+        if name in used_names:
+            raise ValueError(f"VLANs {used_names[name]} and {vlan.vid} both get the name {name} in CNaaS, rename one")
+        used_vids.add(vlan.vid)
+        used_names[name] = vlan.vid
         result[name] = {
             "vni": 10000 + vlan.vid,
             "vlan_id": vlan.vid,
-            "vlan_name": name[:32],
+            "vlan_name": name,
             "groups": ["ALL"],
         }
     return {"vxlans": result}

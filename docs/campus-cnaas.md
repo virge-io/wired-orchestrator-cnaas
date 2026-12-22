@@ -41,7 +41,7 @@ If you leave `CNAAS_ENABLED=False`, the orchestrator runs in mock mode and makes
 
 ## Ownership rules
 
-- **NetBox** owns devices, serials, racks, IPs, VLANs, LAGs and cables. Never edit CNaaS settings by hand: `services/cnaas_settings.py` overwrites them.
+- **NetBox** owns devices, serials, racks, IPs, VLANs, LAGs and cables. Never edit CNaaS settings by hand: `services/cnaas_settings.py` overwrites them. It leaves out the management VLAN, because CNaaS-NMS takes that from the mgmtdomain. It stops when two VLANs have the same id, or the same name after special characters are replaced and the name is cut to 32 characters.
 - **WFO** owns subscriptions and the workflow history.
 - **CNaaS** owns the device state machine, config rendering and pushes, and jobs.
 

@@ -34,6 +34,21 @@ def test_wait_for_job_raises_on_exception(monkeypatch):
         cnaas_client.wait_for_job(7)
 
 
+@pytest.mark.parametrize(
+    "vlans, message",
+    [
+        ([(200, "staff"), (200, "guest")], "VLAN id 200 is used more than once"),
+        ([(200, "Staff WiFi"), (201, "Staff-WiFi")], "VLANs 200 and 201 both get the name Staff_WiFi"),
+        ([(200, "a" * 32 + "1"), (201, "a" * 32 + "2")], "VLANs 200 and 201 both get the name"),
+        ([(200, "mgmt")], "VLANs 100 and 200 both get the name mgmt"),
+    ],
+)
+def test_conflicting_vlans_are_reported(monkeypatch, vlans, message):
+    monkeypatch.setattr(cnaas_settings.netbox, "get_vlans", lambda **kw: [NS(vid=v, name=n) for v, n in vlans])
+    with pytest.raises(ValueError, match=message):
+        cnaas_settings.vxlans()
+
+
 def _fake_netbox(monkeypatch):
     core = NS(id=1, name="core1", role=NS(slug="core"))
     dist = NS(id=2, name="dist1", role=NS(slug="dist"))
@@ -48,7 +63,7 @@ def _fake_netbox(monkeypatch):
 
     nb = cnaas_settings.netbox
     monkeypatch.setattr(nb, "get_interfaces", get_interfaces)
-    monkeypatch.setattr(nb, "get_vlans", lambda **kw: [NS(vid=10, name="mgmt"), NS(vid=100, name="Staff WiFi")])
+    monkeypatch.setattr(nb, "get_vlans", lambda **kw: [NS(vid=100, name="mgmt"), NS(vid=200, name="Staff WiFi")])
     monkeypatch.setattr(cnaas_settings, "campus_devices", lambda: [core, dist])
     monkeypatch.setattr(cnaas_settings, "base_system", lambda: {"ntp_servers": [{"host": "10.0.0.1"}]})
 
@@ -72,7 +87,8 @@ def test_render_maps_netbox_to_cnaas_settings(monkeypatch):
         },
     ]
     vx = yaml.safe_load(files["global/vxlans.yml"])["vxlans"]
-    assert vx["Staff_WiFi"] == {"vni": 10100, "vlan_id": 100, "vlan_name": "Staff_WiFi", "groups": ["ALL"]}
+    # Without the management VLAN: CNaaS-NMS rejects a VLAN that is also in a mgmtdomain
+    assert vx == {"Staff_WiFi": {"vni": 10200, "vlan_id": 200, "vlan_name": "Staff_WiFi", "groups": ["ALL"]}}
     groups = {g["group"]["name"]: g["group"] for g in yaml.safe_load(files["global/groups.yml"])["groups"]}
     assert groups["CORE"]["devices"] == ["core1"] and groups["DIST"]["devices"] == ["dist1"]
     assert "devices/dist1/interfaces.yml" not in files  # access-type devices get uplinks via LLDP
