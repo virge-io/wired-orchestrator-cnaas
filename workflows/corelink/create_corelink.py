@@ -50,13 +50,13 @@ def initial_input_form_generator(product_name: str) -> FormGenerator:
     b = SubscriptionModel.from_subscription(switches.side_b)
 
     class SelectMembers(FormPage):
-        model_config = ConfigDict(title=f"Members {a.switch.switch_name} - {b.switch.switch_name}")
+        model_config = ConfigDict(title=f"Members {a.switch.hostname} - {b.switch.hostname}")
 
         a_ports: choice_list(  # type: ignore[valid-type]
-            free_interface_selector(a.switch.switch_name, "APortsEnum"), min_items=1, max_items=8, unique_items=True
+            free_interface_selector(a.switch.hostname, "APortsEnum"), min_items=1, max_items=8, unique_items=True
         )
         b_ports: choice_list(  # type: ignore[valid-type]
-            free_interface_selector(b.switch.switch_name, "BPortsEnum"), min_items=1, max_items=8, unique_items=True
+            free_interface_selector(b.switch.hostname, "BPortsEnum"), min_items=1, max_items=8, unique_items=True
         )
 
         @model_validator(mode="after")
@@ -82,7 +82,7 @@ def construct_corelink_model(
     link.under_maintenance = False
     for agg, switch_id in zip(link.aggregates, (side_a, side_b)):
         agg.switch = SubscriptionModel.from_subscription(switch_id).switch
-        agg.lag_name = next_ae(agg.switch.ims_id)
+        agg.lag_name = next_ae(agg.switch.netbox_device_id)
     link.members = [
         CorelinkMemberBlockInactive.new(
             subscription_id=subscription.subscription_id, a_port_name=str(a), b_port_name=str(b)
@@ -102,7 +102,7 @@ def construct_corelink_model(
 def create_in_netbox(subscription: CorelinkProvisioning) -> State:
     a, b = subscription.corelink.aggregates
     for agg, peer in ((a, b), (b, a)):
-        create_lag(agg, f"corelink to {peer.switch.switch_name}:{peer.lag_name}")
+        create_lag(agg, f"corelink to {peer.switch.hostname}:{peer.lag_name}")
     for member in subscription.corelink.members:
         add_member(a, b, member)
     return {"subscription": subscription}

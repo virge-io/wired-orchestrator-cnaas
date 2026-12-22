@@ -28,6 +28,10 @@ from utils.singledispatch import single_dispatch_base
 
 logger = structlog.get_logger(__name__)
 
+# Campus conventions. Subscriptions and hostnames use the short role, NetBox the slug.
+MANAGED_TAG = "cnaas-managed"
+ROLE_SLUGS = {"core": "core", "dist": "distribution", "access": "access"}
+
 api = pynetbox_api(url=settings.NETBOX_URL, token=settings.NETBOX_TOKEN)
 
 

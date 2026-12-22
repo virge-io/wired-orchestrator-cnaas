@@ -17,7 +17,7 @@ def next_ae(device_id: int) -> str:
 def create_lag(agg: CorelinkAggregateBlockProvisioning, description: str) -> None:
     agg.lag_ims_id = netbox.create(
         netbox.InterfacePayload(
-            device=agg.switch.ims_id, name=agg.lag_name, type="lag", enabled=True, description=description
+            device=agg.switch.netbox_device_id, name=agg.lag_name, type="lag", enabled=True, description=description
         )
     )
 
@@ -34,8 +34,8 @@ def add_member(
     b: CorelinkAggregateBlockProvisioning,
     member: CorelinkMemberBlockProvisioning,
 ) -> None:
-    a_if = interface(a.switch.ims_id, member.a_port_name)
-    b_if = interface(b.switch.ims_id, member.b_port_name)
+    a_if = interface(a.switch.netbox_device_id, member.a_port_name)
+    b_if = interface(b.switch.netbox_device_id, member.b_port_name)
     for iface, agg in ((a_if, a), (b_if, b)):
         iface.lag = agg.lag_ims_id
         iface.description = f"corelink member {agg.lag_name}"
@@ -44,7 +44,7 @@ def add_member(
         a_terminations=[{"object_type": "dcim.interface", "object_id": a_if.id}],
         b_terminations=[{"object_type": "dcim.interface", "object_id": b_if.id}],
         status="connected",
-        label=f"{a.switch.switch_name}:{member.a_port_name}-{b.switch.switch_name}:{member.b_port_name}",
+        label=f"{a.switch.hostname}:{member.a_port_name}-{b.switch.hostname}:{member.b_port_name}",
     )
     member.a_port_ims_id, member.b_port_ims_id, member.cable_ims_id = a_if.id, b_if.id, cable.id
 
@@ -65,18 +65,18 @@ def managed_hostnames(aggregates) -> list[str]:
     """Only switches CNaaS already manages get a config push; others pick the corelink up during ZTP."""
     names = []
     for agg in aggregates:
-        device = cnaas_client.get_device(agg.switch.switch_name)
+        device = cnaas_client.get_device(agg.switch.hostname)
         if device and device.get("state") == "MANAGED" or not cnaas_client.enabled():
-            names.append(agg.switch.switch_name)
+            names.append(agg.switch.hostname)
     return names
 
 
 def refresh_access_uplinks(aggregates) -> dict:
     jobs = {}
     for agg in aggregates:
-        if agg.switch.cnaas_device_type == "ACCESS" and agg.switch.switch_name in managed_hostnames([agg]):
-            jobs[agg.switch.switch_name] = cnaas_client.wait_for_job(
-                cnaas_client.update_interfaces(agg.switch.switch_name)
+        if agg.switch.cnaas_device_type == "ACCESS" and agg.switch.hostname in managed_hostnames([agg]):
+            jobs[agg.switch.hostname] = cnaas_client.wait_for_job(
+                cnaas_client.update_interfaces(agg.switch.hostname)
             ).get("status")
     return jobs
 

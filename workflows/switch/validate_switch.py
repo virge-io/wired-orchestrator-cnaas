@@ -11,12 +11,12 @@ from workflows.switch.modify_switch_sync import syncto_dry_run
 
 @step("Validate switch in NetBox")
 def validate_netbox(subscription: Switch) -> State:
-    device = netbox.get_device(id=subscription.switch.ims_id)
+    device = netbox.get_device(id=subscription.switch.netbox_device_id)
     errors = []
     if device is None:
-        raise ValueError(f"NetBox device {subscription.switch.ims_id} missing")
-    if device.name != subscription.switch.switch_name:
-        errors.append(f"name {device.name} != {subscription.switch.switch_name}")
+        raise ValueError(f"NetBox device {subscription.switch.netbox_device_id} missing")
+    if device.name != subscription.switch.hostname:
+        errors.append(f"name {device.name} != {subscription.switch.hostname}")
     if device.status.value != "active":
         errors.append(f"status {device.status.value}")
     if device.serial != subscription.switch.serial:
@@ -30,7 +30,7 @@ def validate_netbox(subscription: Switch) -> State:
 def validate_cnaas(subscription: Switch) -> State:
     if not cnaas_client.enabled():
         return {"cnaas": "mock"}
-    device = cnaas_client.get_device(subscription.switch.switch_name)
+    device = cnaas_client.get_device(subscription.switch.hostname)
     if device is None or device["state"] != "MANAGED":
         raise ValueError(f"CNaaS device state: {device and device['state']}")
     return {"cnaas": {"state": device["state"], "synchronized": device.get("synchronized")}}
@@ -38,7 +38,7 @@ def validate_cnaas(subscription: Switch) -> State:
 
 @step("Check configuration drift")
 def check_drift(subscription: Switch) -> State:
-    diffs = syncto_dry_run([subscription.switch.switch_name], "validate")
+    diffs = syncto_dry_run([subscription.switch.hostname], "validate")
     drift = {h: d for h, d in diffs.items() if d}
     if drift:
         raise ValueError(f"Configuration drift detected:\n{drift}")

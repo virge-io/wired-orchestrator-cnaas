@@ -76,7 +76,7 @@ class CorelinkBlockProvisioning(CorelinkBlockInactive, lifecycle=[SubscriptionLi
     @property
     def title(self) -> str:
         a, b = self.aggregates
-        return f"corelink {a.switch.switch_name}:{a.lag_name} - {b.switch.switch_name}:{b.lag_name}"
+        return f"corelink {a.switch.hostname}:{a.lag_name} - {b.switch.hostname}:{b.lag_name}"
 
 
 class CorelinkBlock(CorelinkBlockProvisioning, lifecycle=[SubscriptionLifecycle.ACTIVE]):

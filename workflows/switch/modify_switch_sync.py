@@ -37,7 +37,7 @@ def syncto_commit(hostnames: list[str], comment: str | None) -> dict:
 
 @step("Dry-run config sync")
 def dry_run(subscription: Switch, comment: str | None = None) -> State:
-    return {"config_diff": syncto_dry_run([subscription.switch.switch_name], comment)}
+    return {"config_diff": syncto_dry_run([subscription.switch.hostname], comment)}
 
 
 @inputstep("Confirm config diff", assignee="SYSTEM")
@@ -56,7 +56,7 @@ def confirm_diff(config_diff: dict) -> FormGenerator:
 
 @step("Commit config sync (commit confirmed)")
 def commit(subscription: Switch, comment: str | None = None) -> State:
-    return {"sync_result": syncto_commit([subscription.switch.switch_name], comment)}
+    return {"sync_result": syncto_commit([subscription.switch.hostname], comment)}
 
 
 @modify_workflow(initial_input_form=initial_input_form_generator)

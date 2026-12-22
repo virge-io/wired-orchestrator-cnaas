@@ -35,10 +35,10 @@ def initial_input_form_generator(subscription_id: UUIDstr) -> FormGenerator:
             Choice("RemoveEnum", zip(current.keys(), current.items())), min_items=0, max_items=count
         ) = []
         add_a_ports: choice_list(  # type: ignore[valid-type]
-            free_interface_selector(a.switch.switch_name, "AddAEnum"), min_items=0, max_items=8, unique_items=True
+            free_interface_selector(a.switch.hostname, "AddAEnum"), min_items=0, max_items=8, unique_items=True
         ) = []
         add_b_ports: choice_list(  # type: ignore[valid-type]
-            free_interface_selector(b.switch.switch_name, "AddBEnum"), min_items=0, max_items=8, unique_items=True
+            free_interface_selector(b.switch.hostname, "AddBEnum"), min_items=0, max_items=8, unique_items=True
         ) = []
 
         @model_validator(mode="after")

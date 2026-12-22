@@ -12,7 +12,8 @@ NetBox                                             CNaaS settings file
 config context ``cnaas_base_system`` (site)       global/base_system.yml (ntp, dns, syslog, users...)
 VLANs in VLAN group ``campus``                     global/vxlans.yml (vlan_id/vlan_name, vni=10000+vid),
                                                    without the management VLAN
-devices with role core|dist|access                 global/groups.yml (CORE / DIST / ACCESS groups)
+devices with role core|distribution|access,        global/groups.yml (CORE / DIST / ACCESS groups)
+not decommissioning
 core switch LAG + member interfaces                devices/<core>/interfaces.yml (downlink + aggregate_id)
 =================================================  ============================================
 """
@@ -30,8 +31,6 @@ from services import cnaas_client, netbox
 from settings import settings
 
 logger = structlog.get_logger(__name__)
-
-CAMPUS_ROLES = ("core", "dist", "access")
 
 
 def _dump(data: dict) -> str:
@@ -82,13 +81,12 @@ def vxlans() -> dict:
 
 
 def campus_devices() -> list:
-    return [d for d in netbox.get_devices(role=list(CAMPUS_ROLES), site=settings.CAMPUS_SITE_SLUG)]
+    devices = netbox.get_devices(role=list(netbox.ROLE_SLUGS.values()), site=settings.CAMPUS_SITE_SLUG)
+    return [d for d in devices if d.status.value != "decommissioning"]
 
 
 def groups(devices: list) -> dict:
-    by_role: dict[str, list[str]] = {role: [] for role in CAMPUS_ROLES}
-    for device in devices:
-        by_role[device.role.slug].append(device.name)
+    by_role = {role: [d.name for d in devices if d.role.slug == slug] for role, slug in netbox.ROLE_SLUGS.items()}
     return {
         "groups": [
             {"group": {"name": "ALL", "device_filter": {"hostname": ".*"}}},
@@ -109,7 +107,6 @@ def core_interfaces(device) -> dict:
                     "name": iface.name,
                     "ifclass": "downlink",
                     "aggregate_id": int(ae.removeprefix("ae")),
-                    "cli_append_str": f'description "{lags[iface.lag.id].description or ae}"',
                 }
             )
     return {"interfaces": sorted(interfaces, key=lambda i: i["name"])}
