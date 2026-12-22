@@ -11,6 +11,7 @@ Example workflow orchestrator implementation based on the
     - [Using the example orchestrator](#using-the-example-orchestrator)
   - [Testing](#testing)
   - [Syncing with upstream](#syncing-with-upstream)
+  - [License](#license)
   - [Summary](#summary)
   - [Introduction](#introduction)
   - [Example orchestrator](#example-orchestrator)
@@ -219,6 +220,11 @@ claude
 The skill works in a separate worktree, so your checkout stays as it is. It opens a pull request per repo and merges only
 after CI is green and you agree. Merge these pull requests with a merge commit: a squash or rebase makes the next sync
 repeat the same conflicts.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2019-2026 SURF.
+Some files also name GÉANT or ESnet as copyright holder in their header; those notices stay valid.
 
 ## Summary
 
