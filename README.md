@@ -10,6 +10,7 @@ Example workflow orchestrator implementation based on the
     - [Start application](#start-application)
     - [Using the example orchestrator](#using-the-example-orchestrator)
   - [Testing](#testing)
+  - [Syncing with upstream](#syncing-with-upstream)
   - [Summary](#summary)
   - [Introduction](#introduction)
   - [Example orchestrator](#example-orchestrator)
@@ -196,6 +197,28 @@ uv run pytest tests/e2e/
 ```
 
 See [`docs/tests/e2e.md`](docs/tests/e2e.md) for full details on local setup and available options.
+
+## Syncing with upstream
+
+This repo is a fork of [example-orchestrator](https://github.com/workfloworchestrator/example-orchestrator).
+The `sync-upstream` skill for [Claude Code](https://claude.com/claude-code) merges upstream changes into it. The skill lives in
+[wired-plan](https://github.com/virge-io/wired-plan) and expects the folder layout from that repo's README. Start Claude Code in `wired-plan`:
+
+```bash
+cd wired/wired-plan
+claude
+```
+
+| Command | What it does |
+| --- | --- |
+| `/sync-upstream status` | Show how far each fork is behind and which files conflict; changes nothing |
+| `/sync-upstream cnaas` | Sync this repo and its counterpart `wired-orchestrator-ui-cnaas` |
+| `/sync-upstream wired-orchestrator-cnaas` | Sync only this repo |
+| `/sync-upstream` | Sync all four CNaaS and LSO repos |
+
+The skill works in a separate worktree, so your checkout stays as it is. It opens a pull request per repo and merges only
+after CI is green and you agree. Merge these pull requests with a merge commit: a squash or rebase makes the next sync
+repeat the same conflicts.
 
 ## Summary
 
