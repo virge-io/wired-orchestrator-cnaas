@@ -16,7 +16,7 @@ from settings import settings
 
 def group_members(campus, name):
     groups = yaml.safe_load(campus.repo.files()["global/groups.yml"])["groups"]
-    return next((g["group"]["devices"] for g in groups if g["group"]["name"] == name), [])
+    return next((g["devices"] for g in groups if g["name"] == name), [])
 
 
 # --- create_switch -----------------------------------------------------------------------------------

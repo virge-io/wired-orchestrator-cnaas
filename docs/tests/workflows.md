@@ -25,3 +25,9 @@ NETBOX_TEST_URL=http://localhost:8000 NETBOX_TEST_TOKEN=nbt_... uv run pytest te
 ```
 
 There is no such option for CNaaS-NMS: a real one also needs switches.
+
+## The settings check with the real CNaaS-NMS code
+
+`test_cnaas_settings.py` clones CNaaS-NMS v1.9.0 and lets its own code read the settings that the workflows generated for a small campus. It needs internet access; `uv` installs Python 3.14 for it. CNaaS-NMS ignores keys it does not know, so the test is stricter and fails on them.
+
+When you upgrade CNaaS-NMS, change the tag and commit at the top of that file as well.

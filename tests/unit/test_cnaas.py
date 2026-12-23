@@ -87,7 +87,7 @@ def test_render_maps_netbox_to_cnaas_settings(monkeypatch):
     vx = yaml.safe_load(files["global/vxlans.yml"])["vxlans"]
     # Without the management VLAN: CNaaS-NMS rejects a VLAN that is also in a mgmtdomain
     assert vx == {"Staff_WiFi": {"vni": 10200, "vlan_id": 200, "vlan_name": "Staff_WiFi", "groups": ["ALL"]}}
-    groups = {g["group"]["name"]: g["group"] for g in yaml.safe_load(files["global/groups.yml"])["groups"]}
+    groups = {g["name"]: g for g in yaml.safe_load(files["global/groups.yml"])["groups"]}
     assert groups["CORE"]["devices"] == ["core1"] and groups["DIST"]["devices"] == ["dist1"]
     assert "devices/dist1/interfaces.yml" not in files  # access-type devices get uplinks via LLDP
 
@@ -99,7 +99,7 @@ def test_decommissioned_switch_leaves_the_settings(monkeypatch):
     ]
     monkeypatch.setattr(cnaas_settings.netbox, "get_devices", lambda **kw: devices)
     groups = cnaas_settings.groups(cnaas_settings.campus_devices())["groups"]
-    assert groups[1:] == [{"group": {"name": "DIST", "devices": ["a", "c"]}}]
+    assert groups[1:] == [{"name": "DIST", "devices": ["a", "c"]}]
 
 
 def test_commit_to_bare_repo_is_idempotent(monkeypatch, tmp_path):

@@ -44,7 +44,7 @@ Workflows run in the `orchestrator-worker` container, so look there for workflow
 
 ## Ownership rules
 
-- **NetBox** owns devices, serials, racks, IPs, VLANs, LAGs and cables. Never edit CNaaS settings by hand: `services/cnaas_settings.py` overwrites them. It leaves out the management VLAN, because CNaaS-NMS takes that from the mgmtdomain. It stops when two VLANs have the same id, or the same name after special characters are replaced and the name is cut to 32 characters.
+- **NetBox** owns devices, serials, racks, IPs, VLANs, LAGs and cables. Never edit CNaaS settings by hand: `services/cnaas_settings.py` overwrites them. A test runs the generated settings through the code of CNaaS-NMS v1.9.0 (`tests/workflows/test_cnaas_settings.py`). It leaves out the management VLAN, because CNaaS-NMS takes that from the mgmtdomain. It stops when two VLANs have the same id, or the same name after special characters are replaced and the name is cut to 32 characters.
 - **WFO** owns subscriptions and the workflow history.
 - **CNaaS** owns the device state machine, config rendering and pushes, and jobs.
 
