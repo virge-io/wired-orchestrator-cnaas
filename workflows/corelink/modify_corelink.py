@@ -5,7 +5,7 @@ from orchestrator.core.workflow import StepList, begin, step
 from orchestrator.core.workflows.utils import modify_workflow
 from pydantic import model_validator
 
-from products.product_blocks.corelink import CorelinkMemberBlockInactive
+from products.product_blocks.corelink import CorelinkMemberBlock, CorelinkMemberBlockInactive
 from products.product_types.corelink import Corelink
 from pydantic_forms.types import FormGenerator, State, UUIDstr
 from pydantic_forms.validators import Choice, choice_list
@@ -74,7 +74,13 @@ def update_members(
             subscription_id=subscription.subscription_id, a_port_name=str(a_port), b_port_name=str(b_port)
         )
         add_member(a, b, member)
-        link.members.append(member)
+        # An active subscription only takes members that are complete
+        link.members.append(
+            CorelinkMemberBlock.new(
+                subscription_id=subscription.subscription_id,
+                **{name: getattr(member, name) for name in CorelinkMemberBlock._non_product_block_fields_},
+            )
+        )
     return {"subscription": subscription, "members_removed": len(removed), "members_added": len(add_a_ports)}
 
 

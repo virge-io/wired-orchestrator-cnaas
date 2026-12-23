@@ -36,8 +36,20 @@ jobs:
         run: uv run pre-commit run --all-files
 
   unit-tests:
-    name: Run unit tests
+    name: Run unit and workflow tests
     runs-on: ubuntu-26.04
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: nwa
+          POSTGRES_PASSWORD: nwa
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U nwa" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
 
     steps:
       - uses: actions/checkout@v6
@@ -53,6 +65,12 @@ jobs:
 
       - name: Run unit tests
         run: uv run pytest tests/unit
+
+      - name: Run workflow tests
+        run: uv run pytest tests/workflows
+        env:
+          DATABASE_URI: postgresql+psycopg://nwa:nwa@localhost:5432/workflow-test
+          CACHE_URI: redis://localhost:6379/0
 
   validate-compose-and-e2e-tests:
     # Validates the Docker Compose stack is healthy and runs the e2e test suite against it.
