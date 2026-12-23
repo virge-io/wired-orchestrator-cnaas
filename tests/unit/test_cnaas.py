@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 from types import SimpleNamespace as NS
 
+import httpx
 import pytest
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -32,6 +33,25 @@ def test_wait_for_job_raises_on_exception(monkeypatch):
     monkeypatch.setattr(cnaas_client, "get_job", lambda job_id: {"status": "EXCEPTION", "exception": "boom"})
     with pytest.raises(cnaas_client.CnaasError, match="boom"):
         cnaas_client.wait_for_job(7)
+
+
+def test_only_a_404_means_that_cnaas_has_no_such_device(monkeypatch):
+    answers = iter([404, 502, 401])
+    transport = httpx.MockTransport(lambda _: httpx.Response(next(answers), json={"status": "error", "data": "x"}))
+    monkeypatch.setattr(settings, "CNAAS_ENABLED", True)
+    monkeypatch.setattr(cnaas_client, "_client", lambda: httpx.Client(base_url="https://cnaas", transport=transport))
+    assert cnaas_client.get_device("sw1") is None
+    for _ in range(2):
+        with pytest.raises(cnaas_client.CnaasError):
+            cnaas_client.get_device("sw1")
+
+
+def test_wait_for_state_survives_a_short_outage(monkeypatch):
+    answers = iter([httpx.Response(502), httpx.Response(200, json={"data": {"devices": [{"state": "MANAGED"}]}})])
+    transport = httpx.MockTransport(lambda _: next(answers))
+    monkeypatch.setattr(settings, "CNAAS_ENABLED", True)
+    monkeypatch.setattr(cnaas_client, "_client", lambda: httpx.Client(base_url="https://cnaas", transport=transport))
+    assert cnaas_client.wait_for_state("sw1", "MANAGED", interval=0)["state"] == "MANAGED"
 
 
 @pytest.mark.parametrize(
