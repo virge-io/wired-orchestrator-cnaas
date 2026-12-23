@@ -12,6 +12,7 @@ from orchestrator.core.workflows.utils import task
 from pydantic_forms.types import State
 from services import campus_ipam, cnaas_settings, netbox
 from settings import settings
+from workflows.switch.shared import lock_campus
 
 logger = structlog.get_logger(__name__)
 
@@ -147,6 +148,7 @@ def tag_switches() -> State:
 
 @step("Regenerate CNaaS settings")
 def regenerate() -> State:
+    lock_campus()
     return cnaas_settings.regenerate("bootstrap campus")
 
 

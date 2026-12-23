@@ -14,7 +14,7 @@ from pydantic import Field
 from pydantic_forms.types import InputForm, State, UUIDstr
 from pydantic_forms.validators import DisplaySubscription
 from services import campus_ipam, cnaas_client, netbox
-from workflows.switch.shared import regenerate_cnaas_settings
+from workflows.switch.shared import lock_campus, regenerate_cnaas_settings
 
 
 def terminate_initial_input_form_generator(subscription_id: UUIDstr) -> InputForm:
@@ -49,6 +49,7 @@ def decommission_in_netbox(subscription_id: UUIDstr) -> State:
         device.tags = [{"id": tag.id} for tag in device.tags if tag.slug != netbox.MANAGED_TAG]
         device.save()
     if block.mgmt_ipv4_ipam_id:
+        lock_campus()
         campus_ipam.release_mgmt_ip(block.mgmt_ipv4_ipam_id)
     if block.loopback_ipam_id and block.loopback_ipam_id != block.mgmt_ipv4_ipam_id:
         netbox.delete_ip_address(id=block.loopback_ipam_id)

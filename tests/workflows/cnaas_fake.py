@@ -21,7 +21,7 @@ class FakeCnaas:
         self.diffs: dict[str, str] = {}  # hostname -> what the next sync would change
         self.lldp: dict[str, dict] = {}
         self.init_compatible = True
-        self.fail_next: Counter[str] = Counter()  # job type -> number of jobs that end in EXCEPTION
+        self.fail_next: Counter[str] = Counter()  # job type or "refresh" -> number of failures
         self.override_mgmt_ip: str | None = None  # an address CNaaS picks instead of the planned one
         self.last_id = 0
 
@@ -171,4 +171,7 @@ class FakeCnaas:
 
     def _put_repository(self, argument: str, body: dict, params: dict) -> tuple[int, Any, dict]:
         assert (argument, body) == ("settings", {"action": "refresh"})
+        if self.fail_next["refresh"] > 0:
+            self.fail_next["refresh"] -= 1
+            return 500, "injected failure", {}
         return 200, "Commit fake master by wfo", {}

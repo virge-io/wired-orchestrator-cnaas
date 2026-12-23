@@ -59,6 +59,7 @@ def test_terminate_keeps_the_device_in_netbox(monkeypatch):
     released = []
     monkeypatch.setattr(netbox, "get_device", lambda **kw: device)
     monkeypatch.setattr(terminate_switch.campus_ipam, "release_mgmt_ip", released.append)
+    monkeypatch.setattr(terminate_switch, "lock_campus", lambda: None)  # needs a database
     sub = NS(switch=NS(netbox_device_id=5, mgmt_ipv4_ipam_id=7, loopback_ipam_id=None))
     monkeypatch.setattr(terminate_switch.SubscriptionModel, "from_subscription", lambda _id: sub)
     step = terminate_switch.decommission_in_netbox

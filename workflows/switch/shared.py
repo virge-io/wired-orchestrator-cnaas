@@ -3,8 +3,10 @@
 import re
 from typing import TypeAlias, cast
 
+from orchestrator.core.db import db
 from orchestrator.core.types import SubscriptionLifecycle
 from orchestrator.core.workflow import step
+from sqlalchemy import func, select
 
 from pydantic_forms.types import State
 from pydantic_forms.validators import Choice
@@ -12,7 +14,17 @@ from services import cnaas_settings, netbox
 from settings import settings
 from workflows.shared import subscriptions_by_product_type
 
+CAMPUS_LOCK = 0x43616D70  # any fixed number, as long as every process uses the same one
 CAMPUS_ROLES = {"core": "Core", "dist": "Distribution", "access": "Access"}
+
+
+def lock_campus() -> None:
+    """Let one step at a time read and then write shared campus state: the settings repo and the management addresses.
+
+    The worker runs several processes at once. Postgres releases the lock when the transaction of the step ends, also
+    when the step fails or the worker dies. Call it before the first read, and only inside a step.
+    """
+    db.session.execute(select(func.pg_advisory_xact_lock(CAMPUS_LOCK)))
 
 
 def juniper_type_selector() -> type[Choice]:
@@ -81,4 +93,5 @@ def campus_site():
 
 @step("Regenerate CNaaS settings from NetBox")
 def regenerate_cnaas_settings(subscription_description: str | None = None) -> State:
+    lock_campus()
     return cnaas_settings.regenerate(subscription_description or "workflow")
