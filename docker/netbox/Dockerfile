@@ -1,4 +1,4 @@
-FROM netboxcommunity/netbox:v4.5-4.0.2
+FROM netboxcommunity/netbox:v4.7.8-5.1.2
 
 # NOTE: when updating the Netbox version, remember to update the database snapshot. See docker/postgresql/README.md for details
 

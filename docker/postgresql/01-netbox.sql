@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict 1m8jA9R8BKYOP6LunkbQyolOQtQKPMaPzDT1qxB6GYvER2lBazVbKuCpQ8N07uO
+\restrict 2xO8KOICzoij8nrZ5qjhNhpSvsH6b8fcn12Q9dANe9wgJMwCSj8O3SLwSbWNVzs
 
--- Dumped from database version 17.9 (Debian 17.9-1.pgdg12+1)
--- Dumped by pg_dump version 17.9 (Debian 17.9-1.pgdg12+1)
+-- Dumped from database version 17.12 (Debian 17.12-1.pgdg12+1)
+-- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg12+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -28,9 +28,9 @@ CREATE DATABASE netbox WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROVID
 
 ALTER DATABASE netbox OWNER TO nwa;
 
-\unrestrict 1m8jA9R8BKYOP6LunkbQyolOQtQKPMaPzDT1qxB6GYvER2lBazVbKuCpQ8N07uO
+\unrestrict 2xO8KOICzoij8nrZ5qjhNhpSvsH6b8fcn12Q9dANe9wgJMwCSj8O3SLwSbWNVzs
 \connect netbox
-\restrict 1m8jA9R8BKYOP6LunkbQyolOQtQKPMaPzDT1qxB6GYvER2lBazVbKuCpQ8N07uO
+\restrict 2xO8KOICzoij8nrZ5qjhNhpSvsH6b8fcn12Q9dANe9wgJMwCSj8O3SLwSbWNVzs
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -52,6 +52,1706 @@ CREATE COLLATION public.natural_sort (provider = icu, locale = 'und-u-kn');
 
 
 ALTER COLLATION public.natural_sort OWNER TO nwa;
+
+--
+-- Name: ltree; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS ltree WITH SCHEMA public;
+
+
+--
+-- Name: EXTENSION ltree; Type: COMMENT; Schema: -; Owner: 
+--
+
+COMMENT ON EXTENSION ltree IS 'data type for hierarchical tree-like structures';
+
+
+--
+-- Name: circuits_circuittermination_denorm_from_dcim_location_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.circuits_circuittermination_denorm_from_dcim_location_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "circuits_circuittermination"
+                   SET "_site_id" = NEW."site_id", ("_region_id", "_site_group_id") = (SELECT "region_id", "group_id" FROM "dcim_site" WHERE id = NEW."site_id")
+                 WHERE "_location_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.circuits_circuittermination_denorm_from_dcim_location_fn() OWNER TO nwa;
+
+--
+-- Name: circuits_circuittermination_denorm_from_dcim_site_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.circuits_circuittermination_denorm_from_dcim_site_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "circuits_circuittermination"
+                   SET "_region_id" = NEW."region_id", "_site_group_id" = NEW."group_id"
+                 WHERE "_site_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.circuits_circuittermination_denorm_from_dcim_site_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_cabletermination_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_cabletermination_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_cabletermination"
+                   SET "_rack_id" = NEW."rack_id", "_location_id" = NEW."location_id", "_site_id" = NEW."site_id"
+                 WHERE "_device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_cabletermination_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_cabletermination_denorm_from_dcim_location_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_cabletermination_denorm_from_dcim_location_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_cabletermination"
+                   SET "_site_id" = NEW."site_id"
+                 WHERE "_location_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_cabletermination_denorm_from_dcim_location_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_cabletermination_denorm_from_dcim_rack_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_cabletermination_denorm_from_dcim_rack_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_cabletermination"
+                   SET "_location_id" = NEW."location_id", "_site_id" = NEW."site_id"
+                 WHERE "_rack_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_cabletermination_denorm_from_dcim_rack_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_consoleport_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_consoleport_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_consoleport"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_consoleport_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_consoleserverport_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_consoleserverport_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_consoleserverport"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_consoleserverport_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_coolingintake_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_coolingintake_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_coolingintake"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_coolingintake_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_coolingoutflow_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_coolingoutflow_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_coolingoutflow"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_coolingoutflow_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_devicebay_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_devicebay_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_devicebay"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_devicebay_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_devicerole_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_devicerole_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_devicerole_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_devicerole_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_devicerole_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_devicerole_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_frontport_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_frontport_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_frontport"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_frontport_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_interface_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_interface_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_interface"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_interface_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_inventoryitem_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_inventoryitem_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_inventoryitem"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_inventoryitem_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_inventoryitem_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_inventoryitem_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET path = $1 || subpath(path, nlevel($2))'
+        ' WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_inventoryitem_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_inventoryitem_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_inventoryitem_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path USING NEW.parent_id;
+        -- Cycle guard. The Python LtreeModel.save() also rejects cyclic moves,
+        -- but a QuerySet.update() / bulk_update() bypasses save() entirely, so
+        -- catch the case here as a last line of defense. A cycle exists iff
+        -- this row's own label appears anywhere in parent_path (the row would
+        -- become its own ancestor). Match the label as any segment via lquery.
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_inventoryitem_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_inventoryitemtemplate_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_inventoryitemtemplate_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET path = $1 || subpath(path, nlevel($2))'
+        ' WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_inventoryitemtemplate_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_inventoryitemtemplate_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_inventoryitemtemplate_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path USING NEW.parent_id;
+        -- Cycle guard. The Python LtreeModel.save() also rejects cyclic moves,
+        -- but a QuerySet.update() / bulk_update() bypasses save() entirely, so
+        -- catch the case here as a last line of defense. A cycle exists iff
+        -- this row's own label appears anywhere in parent_path (the row would
+        -- become its own ancestor). Match the label as any segment via lquery.
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_inventoryitemtemplate_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_location_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_location_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_location_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_location_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_location_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_location_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_modulebay_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_modulebay_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_modulebay"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_modulebay_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_modulebay_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_modulebay_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_modulebay_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_modulebay_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_modulebay_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_modulebay_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_platform_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_platform_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_platform_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_platform_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_platform_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_platform_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_poweroutlet_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_poweroutlet_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_poweroutlet"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_poweroutlet_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_powerport_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_powerport_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_powerport"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_powerport_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_rearport_denorm_from_dcim_device_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_rearport_denorm_from_dcim_device_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "dcim_rearport"
+                   SET "_site_id" = NEW."site_id", "_location_id" = NEW."location_id", "_rack_id" = NEW."rack_id"
+                 WHERE "device_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.dcim_rearport_denorm_from_dcim_device_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_region_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_region_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_region_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_region_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_region_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_region_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_sitegroup_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_sitegroup_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_sitegroup_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: dcim_sitegroup_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.dcim_sitegroup_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.dcim_sitegroup_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: ipam_prefix_denorm_from_dcim_location_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.ipam_prefix_denorm_from_dcim_location_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "ipam_prefix"
+                   SET "_site_id" = NEW."site_id", ("_region_id", "_site_group_id") = (SELECT "region_id", "group_id" FROM "dcim_site" WHERE id = NEW."site_id")
+                 WHERE "_location_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.ipam_prefix_denorm_from_dcim_location_fn() OWNER TO nwa;
+
+--
+-- Name: ipam_prefix_denorm_from_dcim_site_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.ipam_prefix_denorm_from_dcim_site_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "ipam_prefix"
+                   SET "_region_id" = NEW."region_id", "_site_group_id" = NEW."group_id"
+                 WHERE "_site_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.ipam_prefix_denorm_from_dcim_site_fn() OWNER TO nwa;
+
+--
+-- Name: tenancy_contactgroup_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.tenancy_contactgroup_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.tenancy_contactgroup_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: tenancy_contactgroup_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.tenancy_contactgroup_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.tenancy_contactgroup_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: tenancy_tenantgroup_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.tenancy_tenantgroup_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.tenancy_tenantgroup_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: tenancy_tenantgroup_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.tenancy_tenantgroup_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.tenancy_tenantgroup_ltree_compute_path_fn() OWNER TO nwa;
+
+--
+-- Name: virtualization_cluster_denorm_from_dcim_location_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.virtualization_cluster_denorm_from_dcim_location_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "virtualization_cluster"
+                   SET "_site_id" = NEW."site_id", ("_region_id", "_site_group_id") = (SELECT "region_id", "group_id" FROM "dcim_site" WHERE id = NEW."site_id")
+                 WHERE "_location_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.virtualization_cluster_denorm_from_dcim_location_fn() OWNER TO nwa;
+
+--
+-- Name: virtualization_cluster_denorm_from_dcim_site_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.virtualization_cluster_denorm_from_dcim_site_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "virtualization_cluster"
+                   SET "_region_id" = NEW."region_id", "_site_group_id" = NEW."group_id"
+                 WHERE "_site_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.virtualization_cluster_denorm_from_dcim_site_fn() OWNER TO nwa;
+
+--
+-- Name: wireless_wirelesslan_denorm_from_dcim_location_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.wireless_wirelesslan_denorm_from_dcim_location_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "wireless_wirelesslan"
+                   SET "_site_id" = NEW."site_id", ("_region_id", "_site_group_id") = (SELECT "region_id", "group_id" FROM "dcim_site" WHERE id = NEW."site_id")
+                 WHERE "_location_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.wireless_wirelesslan_denorm_from_dcim_location_fn() OWNER TO nwa;
+
+--
+-- Name: wireless_wirelesslan_denorm_from_dcim_site_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.wireless_wirelesslan_denorm_from_dcim_site_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+            BEGIN
+                UPDATE "wireless_wirelesslan"
+                   SET "_region_id" = NEW."region_id", "_site_group_id" = NEW."group_id"
+                 WHERE "_site_id" = NEW.id;
+                RETURN NULL;
+            END
+            $$;
+
+
+ALTER FUNCTION public.wireless_wirelesslan_denorm_from_dcim_site_fn() OWNER TO nwa;
+
+--
+-- Name: wireless_wirelesslangroup_ltree_cascade_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.wireless_wirelesslangroup_ltree_cascade_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+BEGIN
+    -- COALESCE guards against a NULL sort_path slipping in via a raw write that
+    -- bypassed the BEFORE trigger: without it, length(NULL)/substring(... FROM NULL)
+    -- would cascade NULL to every descendant's sort_path in one shot.
+    -- `nlevel($2) > 0` guards against an empty OLD.path ('', reachable only via a
+    -- trigger-bypassing raw write): `path <@ ''` is true for EVERY row, so without
+    -- this the cascade would rewrite the entire table on one reparent.
+    EXECUTE format(
+        'UPDATE %I SET '
+        '  path = $1 || subpath(path, nlevel($2)), '
+        '  sort_path = COALESCE($4, '''') || substring(COALESCE(sort_path, '''') FROM length(COALESCE($5, '''')) + 1) '
+        'WHERE nlevel($2) > 0 AND path <@ $2 AND id != $3',
+        TG_TABLE_NAME
+    ) USING NEW.path, OLD.path, NEW.id, NEW.sort_path, OLD.sort_path;
+    RETURN NULL;
+END
+$_$;
+
+
+ALTER FUNCTION public.wireless_wirelesslangroup_ltree_cascade_path_fn() OWNER TO nwa;
+
+--
+-- Name: wireless_wirelesslangroup_ltree_compute_path_fn(); Type: FUNCTION; Schema: public; Owner: nwa
+--
+
+CREATE FUNCTION public.wireless_wirelesslangroup_ltree_compute_path_fn() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $_$
+DECLARE
+    parent_path ltree;
+    parent_sort_path text;
+    dest_root text;
+    old_root text;
+    key_dest bigint;
+    key_old bigint;
+BEGIN
+
+    -- A brand-new root (INSERT with parent_id IS NULL) starts its own singleton
+    -- tree that no concurrent transaction can yet see (MVCC: the uncommitted row
+    -- is invisible) or reference (no other transaction has its PK). For such a
+    -- row this BEFORE function reads no other row (the parent lookup below is
+    -- gated on parent_id) and the AFTER cascade fires only on UPDATE, so the
+    -- insert touches solely its own NEW row -- there is nothing to serialize
+    -- against, and the advisory lock it would otherwise take can never contend.
+    -- Skipping it here is what stops a bulk import of many top-level objects from
+    -- taking one xact-lock per root and exhausting the shared lock table
+    -- (sized by max_locks_per_transaction). Every other case still locks below:
+    -- a child insert, any reparent, and a reparent-to-root (TG_OP = UPDATE, where
+    -- the existing row has a real subtree the AFTER cascade must rewrite).
+    IF NOT (TG_OP = 'INSERT' AND NEW.parent_id IS NULL) THEN
+        -- Destination tree root: the parent's root label, or this row's own label
+        -- when it is (or becomes) a root. The CASE guards against a parent whose path
+        -- is the empty ltree '' (reachable only via a trigger-bypassing raw write):
+        -- subltree('', 0, 1) would raise 'invalid positions', so fall back to the
+        -- child's own label as the lock key rather than aborting the insert/move.
+        IF NEW.parent_id IS NOT NULL THEN
+            EXECUTE format(
+                'SELECT CASE WHEN nlevel(path) > 0 THEN subltree(path, 0, 1)::text END'
+                ' FROM %I WHERE id = $1',
+                TG_TABLE_NAME
+            ) INTO dest_root USING NEW.parent_id;
+        END IF;
+        dest_root := COALESCE(dest_root, lpad(NEW.id::text, 19, '0'));
+        -- Source tree root (moves only): this row's current root, which the AFTER
+        -- cascade will rewrite.
+        IF TG_OP = 'UPDATE' AND OLD.path IS NOT NULL AND nlevel(OLD.path) > 0 THEN
+            old_root := subltree(OLD.path, 0, 1)::text;
+        END IF;
+        key_dest := hashtextextended(TG_TABLE_NAME || ':' || dest_root, 0);
+        IF old_root IS NOT NULL AND old_root <> dest_root THEN
+            -- Cross-tree move: lock both roots, ascending, to avoid deadlock between
+            -- two concurrent moves that touch the same pair.
+            key_old := hashtextextended(TG_TABLE_NAME || ':' || old_root, 0);
+            PERFORM pg_advisory_xact_lock(LEAST(key_dest, key_old));
+            PERFORM pg_advisory_xact_lock(GREATEST(key_dest, key_old));
+        ELSE
+            PERFORM pg_advisory_xact_lock(key_dest);
+        END IF;
+    END IF;
+
+    -- sort_path joins ancestor names with chr(9) (TAB); a literal tab in a name
+    -- would inject a spurious separator and corrupt sibling ordering for the node
+    -- and its descendants. LtreeModel.clean() rejects this for forms/serializers;
+    -- this is the backstop for bulk_create / scripts / raw writes that bypass clean().
+    IF position(chr(9) in COALESCE(NEW."name", '')) > 0 THEN
+        RAISE EXCEPTION 'name contains a tab character, which is not allowed'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.parent_id IS NOT NULL THEN
+        EXECUTE format('SELECT path, sort_path FROM %I WHERE id = $1', TG_TABLE_NAME)
+            INTO parent_path, parent_sort_path USING NEW.parent_id;
+        -- Cycle guard. See _COMPUTE_PATH_ONLY_FN for the rationale; this catches
+        -- raw UPDATE / bulk_update paths that bypass LtreeModel.save().
+        IF parent_path ~ ('*.' || lpad(NEW.id::text, 19, '0') || '.*')::lquery
+            OR parent_path = lpad(NEW.id::text, 19, '0')::ltree THEN
+            RAISE EXCEPTION 'cycle detected: % cannot be its own ancestor', TG_TABLE_NAME
+                USING ERRCODE = 'check_violation';
+        END IF;
+        NEW.path := parent_path || lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := parent_sort_path || chr(9) || NEW."name";
+    ELSE
+        NEW.path := lpad(NEW.id::text, 19, '0')::ltree;
+        NEW.sort_path := NEW."name";
+    END IF;
+    RETURN NEW;
+END
+$_$;
+
+
+ALTER FUNCTION public.wireless_wirelesslangroup_ltree_compute_path_fn() OWNER TO nwa;
 
 SET default_tablespace = '';
 
@@ -706,6 +2406,8 @@ CREATE TABLE public.core_job (
     error text NOT NULL,
     log_entries jsonb[] NOT NULL,
     queue_name character varying(100) NOT NULL,
+    notifications character varying(30) NOT NULL,
+    execution_time interval,
     CONSTRAINT core_job_interval_check CHECK (("interval" >= 0)),
     CONSTRAINT core_job_object_id_check CHECK ((object_id >= 0))
 );
@@ -829,12 +2531,13 @@ CREATE TABLE public.dcim_cable (
     color character varying(6) NOT NULL,
     length numeric(8,2),
     length_unit character varying(50),
-    _abs_length numeric(10,4),
+    _abs_length numeric(14,4),
     tenant_id bigint,
     comments text NOT NULL,
     description character varying(200) NOT NULL,
     owner_id bigint,
-    profile character varying(50) NOT NULL
+    profile character varying(50) NOT NULL,
+    bundle_id bigint
 );
 
 
@@ -846,6 +2549,38 @@ ALTER TABLE public.dcim_cable OWNER TO nwa;
 
 ALTER TABLE public.dcim_cable ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
     SEQUENCE NAME public.dcim_cable_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_cablebundle; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_cablebundle (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    description character varying(200) NOT NULL,
+    comments text NOT NULL,
+    name character varying(100) NOT NULL,
+    owner_id bigint
+);
+
+
+ALTER TABLE public.dcim_cablebundle OWNER TO nwa;
+
+--
+-- Name: dcim_cablebundle_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_cablebundle ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_cablebundle_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1084,6 +2819,247 @@ ALTER TABLE public.dcim_consoleserverporttemplate ALTER COLUMN id ADD GENERATED 
 
 
 --
+-- Name: dcim_coolingfeed; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_coolingfeed (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    max_flow numeric(8,2),
+    max_flow_unit character varying(50),
+    _abs_max_flow numeric(13,4),
+    description character varying(200) NOT NULL,
+    comments text NOT NULL,
+    name character varying(100) NOT NULL COLLATE public.natural_sort,
+    status character varying(50) NOT NULL,
+    cooling_capacity numeric(10,2),
+    owner_id bigint,
+    rack_id bigint,
+    tenant_id bigint,
+    cooling_source_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.dcim_coolingfeed OWNER TO nwa;
+
+--
+-- Name: dcim_coolingfeed_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_coolingfeed ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_coolingfeed_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_coolingintake; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_coolingintake (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    diameter numeric(8,2),
+    diameter_unit character varying(50),
+    _abs_diameter numeric(13,4),
+    max_flow numeric(8,2),
+    max_flow_unit character varying(50),
+    _abs_max_flow numeric(13,4),
+    name character varying(64) NOT NULL COLLATE public.natural_sort,
+    label character varying(64) NOT NULL,
+    description character varying(200) NOT NULL,
+    type character varying(50),
+    _location_id bigint,
+    _rack_id bigint,
+    _site_id bigint,
+    device_id bigint NOT NULL,
+    module_id bigint,
+    owner_id bigint,
+    cooling_outflow_id bigint
+);
+
+
+ALTER TABLE public.dcim_coolingintake OWNER TO nwa;
+
+--
+-- Name: dcim_coolingintake_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_coolingintake ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_coolingintake_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_coolingintaketemplate; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_coolingintaketemplate (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    diameter numeric(8,2),
+    diameter_unit character varying(50),
+    _abs_diameter numeric(13,4),
+    max_flow numeric(8,2),
+    max_flow_unit character varying(50),
+    _abs_max_flow numeric(13,4),
+    name character varying(64) NOT NULL COLLATE public.natural_sort,
+    label character varying(64) NOT NULL,
+    description character varying(200) NOT NULL,
+    type character varying(50),
+    device_type_id bigint,
+    module_type_id bigint
+);
+
+
+ALTER TABLE public.dcim_coolingintaketemplate OWNER TO nwa;
+
+--
+-- Name: dcim_coolingintaketemplate_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_coolingintaketemplate ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_coolingintaketemplate_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_coolingoutflow; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_coolingoutflow (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    diameter numeric(8,2),
+    diameter_unit character varying(50),
+    _abs_diameter numeric(13,4),
+    name character varying(64) NOT NULL COLLATE public.natural_sort,
+    label character varying(64) NOT NULL,
+    description character varying(200) NOT NULL,
+    type character varying(50),
+    _location_id bigint,
+    _rack_id bigint,
+    _site_id bigint,
+    device_id bigint NOT NULL,
+    module_id bigint,
+    owner_id bigint,
+    cooling_intake_id bigint
+);
+
+
+ALTER TABLE public.dcim_coolingoutflow OWNER TO nwa;
+
+--
+-- Name: dcim_coolingoutflow_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_coolingoutflow ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_coolingoutflow_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_coolingoutflowtemplate (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    diameter numeric(8,2),
+    diameter_unit character varying(50),
+    _abs_diameter numeric(13,4),
+    name character varying(64) NOT NULL COLLATE public.natural_sort,
+    label character varying(64) NOT NULL,
+    description character varying(200) NOT NULL,
+    type character varying(50),
+    device_type_id bigint,
+    module_type_id bigint,
+    cooling_intake_id bigint
+);
+
+
+ALTER TABLE public.dcim_coolingoutflowtemplate OWNER TO nwa;
+
+--
+-- Name: dcim_coolingoutflowtemplate_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_coolingoutflowtemplate ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_coolingoutflowtemplate_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_coolingsource; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_coolingsource (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    description character varying(200) NOT NULL,
+    comments text NOT NULL,
+    name character varying(100) NOT NULL COLLATE public.natural_sort,
+    type character varying(50) NOT NULL,
+    status character varying(50) NOT NULL,
+    fluid_type character varying(50),
+    cooling_capacity numeric(10,2),
+    location_id bigint,
+    owner_id bigint,
+    site_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.dcim_coolingsource OWNER TO nwa;
+
+--
+-- Name: dcim_coolingsource_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_coolingsource ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_coolingsource_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: dcim_device; Type: TABLE; Schema: public; Owner: nwa
 --
 
@@ -1130,6 +3106,12 @@ CREATE TABLE public.dcim_device (
     module_bay_count bigint NOT NULL,
     inventory_item_count bigint NOT NULL,
     owner_id bigint,
+    _config_context_data jsonb,
+    _config_context_generation bigint NOT NULL,
+    cooling_method character varying(50),
+    cooling_outflow_count bigint NOT NULL,
+    cooling_intake_count bigint NOT NULL,
+    CONSTRAINT dcim_device__config_context_generation_check CHECK ((_config_context_generation >= 0)),
     CONSTRAINT dcim_device_vc_position_check CHECK ((vc_position >= 0)),
     CONSTRAINT dcim_device_vc_priority_check CHECK ((vc_priority >= 0))
 );
@@ -1168,7 +3150,8 @@ CREATE TABLE public.dcim_devicebay (
     _location_id bigint,
     _rack_id bigint,
     _site_id bigint,
-    owner_id bigint
+    owner_id bigint,
+    enabled boolean NOT NULL
 );
 
 
@@ -1199,7 +3182,8 @@ CREATE TABLE public.dcim_devicebaytemplate (
     name character varying(64) NOT NULL COLLATE public.natural_sort,
     label character varying(64) NOT NULL,
     description character varying(200) NOT NULL,
-    device_type_id bigint NOT NULL
+    device_type_id bigint NOT NULL,
+    enabled boolean NOT NULL
 );
 
 
@@ -1234,17 +3218,11 @@ CREATE TABLE public.dcim_devicerole (
     vm_role boolean NOT NULL,
     description character varying(200) NOT NULL,
     config_template_id bigint,
-    level integer NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
     parent_id bigint,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT dcim_devicerole_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_devicerole_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_devicerole_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_devicerole_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL
 );
 
 
@@ -1302,6 +3280,10 @@ CREATE TABLE public.dcim_devicetype (
     exclude_from_utilization boolean NOT NULL,
     owner_id bigint,
     device_count bigint NOT NULL,
+    end_of_life date,
+    cooling_method character varying(50),
+    cooling_outflow_template_count bigint NOT NULL,
+    cooling_intake_template_count bigint NOT NULL,
     CONSTRAINT dcim_devicetype__abs_weight_check CHECK ((_abs_weight >= 0))
 );
 
@@ -1434,7 +3416,7 @@ CREATE TABLE public.dcim_interface (
     bridge_id bigint,
     rf_role character varying(30),
     rf_channel character varying(50),
-    rf_channel_frequency numeric(7,2),
+    rf_channel_frequency numeric(8,3),
     rf_channel_width numeric(7,3),
     tx_power smallint,
     wireless_link_id bigint,
@@ -1454,7 +3436,11 @@ CREATE TABLE public.dcim_interface (
     owner_id bigint,
     cable_connector smallint,
     cable_positions smallint[],
+    channel_id smallint,
+    channels smallint,
     CONSTRAINT dcim_interface_cable_connector_check CHECK ((cable_connector >= 0)),
+    CONSTRAINT dcim_interface_channel_id_check CHECK ((channel_id >= 0)),
+    CONSTRAINT dcim_interface_channels_check CHECK ((channels >= 0)),
     CONSTRAINT dcim_interface_mtu_check CHECK ((mtu >= 0)),
     CONSTRAINT dcim_interface_speed_check CHECK ((speed >= 0))
 );
@@ -1577,7 +3563,12 @@ CREATE TABLE public.dcim_interfacetemplate (
     poe_type character varying(50),
     enabled boolean NOT NULL,
     bridge_id bigint,
-    rf_role character varying(30)
+    rf_role character varying(30),
+    parent_id bigint,
+    channel_id smallint,
+    channels smallint,
+    CONSTRAINT dcim_interfacetemplate_channel_id_check CHECK ((channel_id >= 0)),
+    CONSTRAINT dcim_interfacetemplate_channels_check CHECK ((channels >= 0))
 );
 
 
@@ -1613,10 +3604,6 @@ CREATE TABLE public.dcim_inventoryitem (
     serial character varying(50) NOT NULL,
     asset_tag character varying(50),
     discovered boolean NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     device_id bigint NOT NULL,
     manufacturer_id bigint,
     parent_id bigint,
@@ -1628,11 +3615,8 @@ CREATE TABLE public.dcim_inventoryitem (
     _rack_id bigint,
     _site_id bigint,
     owner_id bigint,
-    CONSTRAINT dcim_inventoryitem_component_id_check CHECK ((component_id >= 0)),
-    CONSTRAINT dcim_inventoryitem_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_inventoryitem_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_inventoryitem_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_inventoryitem_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    CONSTRAINT dcim_inventoryitem_component_id_check CHECK ((component_id >= 0))
 );
 
 
@@ -1699,20 +3683,13 @@ CREATE TABLE public.dcim_inventoryitemtemplate (
     description character varying(200) NOT NULL,
     component_id bigint,
     part_id character varying(50) NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     component_type_id integer,
     device_type_id bigint NOT NULL,
     manufacturer_id bigint,
     parent_id bigint,
     role_id bigint,
-    CONSTRAINT dcim_inventoryitemtemplate_component_id_check CHECK ((component_id >= 0)),
-    CONSTRAINT dcim_inventoryitemtemplate_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_inventoryitemtemplate_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_inventoryitemtemplate_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_inventoryitemtemplate_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    CONSTRAINT dcim_inventoryitemtemplate_component_id_check CHECK ((component_id >= 0))
 );
 
 
@@ -1744,10 +3721,6 @@ CREATE TABLE public.dcim_location (
     name character varying(100) NOT NULL,
     slug character varying(100) NOT NULL,
     description character varying(200) NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     parent_id bigint,
     site_id bigint NOT NULL,
     tenant_id bigint,
@@ -1755,10 +3728,8 @@ CREATE TABLE public.dcim_location (
     facility character varying(50) NOT NULL,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT dcim_location_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_location_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_location_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_location_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL
 );
 
 
@@ -1855,7 +3826,6 @@ CREATE TABLE public.dcim_module (
     created timestamp with time zone,
     last_updated timestamp with time zone,
     custom_field_data jsonb NOT NULL,
-    local_context_data jsonb,
     serial character varying(50) NOT NULL,
     asset_tag character varying(50),
     comments text NOT NULL,
@@ -1898,20 +3868,15 @@ CREATE TABLE public.dcim_modulebay (
     "position" character varying(30) NOT NULL,
     description character varying(200) NOT NULL,
     device_id bigint NOT NULL,
-    level integer NOT NULL,
-    lft integer NOT NULL,
     module_id bigint,
     parent_id bigint,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
     _location_id bigint,
     _rack_id bigint,
     _site_id bigint,
     owner_id bigint,
-    CONSTRAINT dcim_modulebay_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_modulebay_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_modulebay_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_modulebay_tree_id_check CHECK ((tree_id >= 0))
+    enabled boolean NOT NULL,
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL COLLATE public.natural_sort
 );
 
 
@@ -1923,6 +3888,33 @@ ALTER TABLE public.dcim_modulebay OWNER TO nwa;
 
 ALTER TABLE public.dcim_modulebay ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
     SEQUENCE NAME public.dcim_modulebay_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_modulebay_module_bay_types; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_modulebay_module_bay_types (
+    id bigint NOT NULL,
+    modulebay_id bigint NOT NULL,
+    modulebaytype_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.dcim_modulebay_module_bay_types OWNER TO nwa;
+
+--
+-- Name: dcim_modulebay_module_bay_types_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_modulebay_module_bay_types ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_modulebay_module_bay_types_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1944,7 +3936,8 @@ CREATE TABLE public.dcim_modulebaytemplate (
     "position" character varying(30) NOT NULL,
     description character varying(200) NOT NULL,
     device_type_id bigint,
-    module_type_id bigint
+    module_type_id bigint,
+    enabled boolean NOT NULL
 );
 
 
@@ -1956,6 +3949,68 @@ ALTER TABLE public.dcim_modulebaytemplate OWNER TO nwa;
 
 ALTER TABLE public.dcim_modulebaytemplate ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
     SEQUENCE NAME public.dcim_modulebaytemplate_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_modulebaytemplate_module_bay_types; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_modulebaytemplate_module_bay_types (
+    id bigint NOT NULL,
+    modulebaytemplate_id bigint NOT NULL,
+    modulebaytype_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.dcim_modulebaytemplate_module_bay_types OWNER TO nwa;
+
+--
+-- Name: dcim_modulebaytemplate_module_bay_types_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_modulebaytemplate_module_bay_types ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_modulebaytemplate_module_bay_types_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_modulebaytype; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_modulebaytype (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    description character varying(200) NOT NULL,
+    comments text NOT NULL,
+    name character varying(100) NOT NULL,
+    slug character varying(100) NOT NULL,
+    color character varying(6) NOT NULL,
+    manufacturer_id bigint,
+    owner_id bigint
+);
+
+
+ALTER TABLE public.dcim_modulebaytype OWNER TO nwa;
+
+--
+-- Name: dcim_modulebaytype_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_modulebaytype ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_modulebaytype_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -1986,6 +4041,18 @@ CREATE TABLE public.dcim_moduletype (
     profile_id bigint,
     owner_id bigint,
     module_count bigint NOT NULL,
+    console_port_template_count bigint NOT NULL,
+    console_server_port_template_count bigint NOT NULL,
+    front_port_template_count bigint NOT NULL,
+    interface_template_count bigint NOT NULL,
+    module_bay_template_count bigint NOT NULL,
+    power_outlet_template_count bigint NOT NULL,
+    power_port_template_count bigint NOT NULL,
+    rear_port_template_count bigint NOT NULL,
+    end_of_life date,
+    cooling_method character varying(50),
+    cooling_outflow_template_count bigint NOT NULL,
+    cooling_intake_template_count bigint NOT NULL,
     CONSTRAINT dcim_moduletype__abs_weight_check CHECK ((_abs_weight >= 0))
 );
 
@@ -1998,6 +4065,33 @@ ALTER TABLE public.dcim_moduletype OWNER TO nwa;
 
 ALTER TABLE public.dcim_moduletype ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
     SEQUENCE NAME public.dcim_moduletype_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_moduletype_module_bay_types; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_moduletype_module_bay_types (
+    id bigint NOT NULL,
+    moduletype_id bigint NOT NULL,
+    modulebaytype_id bigint NOT NULL
+);
+
+
+ALTER TABLE public.dcim_moduletype_module_bay_types OWNER TO nwa;
+
+--
+-- Name: dcim_moduletype_module_bay_types_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_moduletype_module_bay_types ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_moduletype_module_bay_types_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2054,16 +4148,10 @@ CREATE TABLE public.dcim_platform (
     manufacturer_id bigint,
     config_template_id bigint,
     parent_id bigint,
-    level integer NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT dcim_platform_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_platform_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_platform_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_platform_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL
 );
 
 
@@ -2094,6 +4182,8 @@ CREATE TABLE public.dcim_portmapping (
     device_id bigint NOT NULL,
     front_port_id bigint NOT NULL,
     rear_port_id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
     CONSTRAINT dcim_portmapping_front_port_position_check CHECK ((front_port_position >= 0)),
     CONSTRAINT dcim_portmapping_rear_port_position_check CHECK ((rear_port_position >= 0))
 );
@@ -2127,6 +4217,8 @@ CREATE TABLE public.dcim_porttemplatemapping (
     module_type_id bigint,
     front_port_id bigint NOT NULL,
     rear_port_id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
     CONSTRAINT dcim_porttemplatemapping_front_port_position_check CHECK ((front_port_position >= 0)),
     CONSTRAINT dcim_porttemplatemapping_rear_port_position_check CHECK ((rear_port_position >= 0))
 );
@@ -2444,6 +4536,9 @@ CREATE TABLE public.dcim_rack (
     airflow character varying(50),
     outer_height smallint,
     owner_id bigint,
+    group_id bigint,
+    cooling_capability character varying(50),
+    cooling_capacity numeric(10,2),
     CONSTRAINT dcim_rack__abs_max_weight_check CHECK ((_abs_max_weight >= 0)),
     CONSTRAINT dcim_rack__abs_weight_check CHECK ((_abs_weight >= 0)),
     CONSTRAINT dcim_rack_max_weight_check CHECK ((max_weight >= 0)),
@@ -2465,6 +4560,39 @@ ALTER TABLE public.dcim_rack OWNER TO nwa;
 
 ALTER TABLE public.dcim_rack ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
     SEQUENCE NAME public.dcim_rack_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: dcim_rackgroup; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.dcim_rackgroup (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    name character varying(100) NOT NULL,
+    slug character varying(100) NOT NULL,
+    description character varying(200) NOT NULL,
+    comments text NOT NULL,
+    owner_id bigint
+);
+
+
+ALTER TABLE public.dcim_rackgroup OWNER TO nwa;
+
+--
+-- Name: dcim_rackgroup_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.dcim_rackgroup ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.dcim_rackgroup_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -2574,6 +4702,8 @@ CREATE TABLE public.dcim_racktype (
     outer_height smallint,
     owner_id bigint,
     rack_count bigint NOT NULL,
+    cooling_capability character varying(50),
+    cooling_capacity numeric(10,2),
     CONSTRAINT dcim_racktype__abs_max_weight_check CHECK ((_abs_max_weight >= 0)),
     CONSTRAINT dcim_racktype__abs_weight_check CHECK ((_abs_weight >= 0)),
     CONSTRAINT dcim_racktype_max_weight_check CHECK ((max_weight >= 0)),
@@ -2698,17 +4828,11 @@ CREATE TABLE public.dcim_region (
     name character varying(100) NOT NULL,
     slug character varying(100) NOT NULL,
     description character varying(200) NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     parent_id bigint,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT dcim_region_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_region_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_region_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_region_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL
 );
 
 
@@ -2810,17 +4934,11 @@ CREATE TABLE public.dcim_sitegroup (
     name character varying(100) NOT NULL,
     slug character varying(100) NOT NULL,
     description character varying(200) NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     parent_id bigint,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT dcim_sitegroup_level_check CHECK ((level >= 0)),
-    CONSTRAINT dcim_sitegroup_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT dcim_sitegroup_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT dcim_sitegroup_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL
 );
 
 
@@ -3496,7 +5614,8 @@ CREATE TABLE public.extras_configtemplate (
     file_extension character varying(15) NOT NULL,
     file_name character varying(200) NOT NULL,
     mime_type character varying(50) NOT NULL,
-    owner_id bigint
+    owner_id bigint,
+    debug boolean NOT NULL
 );
 
 
@@ -3546,6 +5665,9 @@ CREATE TABLE public.extras_customfield (
     "unique" boolean NOT NULL,
     related_object_filter jsonb,
     owner_id bigint,
+    validation_schema jsonb,
+    nulls_first boolean NOT NULL,
+    status character varying(50) NOT NULL,
     CONSTRAINT extras_customfield_search_weight_check CHECK ((search_weight >= 0)),
     CONSTRAINT extras_customfield_weight_check CHECK ((weight >= 0))
 );
@@ -3607,7 +5729,8 @@ CREATE TABLE public.extras_customfieldchoiceset (
     base_choices character varying(50),
     extra_choices character varying(100)[],
     order_alphabetically boolean NOT NULL,
-    owner_id bigint
+    owner_id bigint,
+    choice_colors jsonb NOT NULL
 );
 
 
@@ -3732,11 +5855,11 @@ CREATE TABLE public.extras_eventrule (
     description character varying(200) NOT NULL,
     enabled boolean NOT NULL,
     conditions jsonb,
-    action_type character varying(30) NOT NULL,
+    action_type character varying(100) NOT NULL,
     action_object_id bigint,
     action_data jsonb,
     comments text NOT NULL,
-    action_object_type_id integer NOT NULL,
+    action_object_type_id integer,
     event_types character varying(50)[] NOT NULL,
     owner_id bigint,
     CONSTRAINT extras_eventrule_action_object_id_check CHECK ((action_object_id >= 0))
@@ -3869,7 +5992,9 @@ CREATE TABLE public.extras_imageattachment (
     object_type_id integer NOT NULL,
     last_updated timestamp with time zone,
     description character varying(200) NOT NULL,
+    image_size bigint,
     CONSTRAINT extras_imageattachment_image_height_check CHECK ((image_height >= 0)),
+    CONSTRAINT extras_imageattachment_image_size_check CHECK ((image_size >= 0)),
     CONSTRAINT extras_imageattachment_image_width_check CHECK ((image_width >= 0)),
     CONSTRAINT extras_imageattachment_object_id_check CHECK ((object_id >= 0))
 );
@@ -4267,10 +6392,11 @@ ALTER TABLE public.extras_tag_object_types ALTER COLUMN id ADD GENERATED BY DEFA
 --
 
 CREATE TABLE public.extras_taggeditem (
-    object_id integer NOT NULL,
+    object_id bigint NOT NULL,
     id bigint NOT NULL,
     content_type_id integer NOT NULL,
-    tag_id bigint NOT NULL
+    tag_id bigint NOT NULL,
+    CONSTRAINT extras_taggeditem_object_id_31b2aa77_check CHECK ((object_id >= 0))
 );
 
 
@@ -4309,7 +6435,9 @@ CREATE TABLE public.extras_webhook (
     last_updated timestamp with time zone,
     custom_field_data jsonb NOT NULL,
     description character varying(200) NOT NULL,
-    owner_id bigint
+    owner_id bigint,
+    timeout smallint,
+    CONSTRAINT extras_webhook_timeout_check CHECK ((timeout >= 0))
 );
 
 
@@ -4378,7 +6506,8 @@ CREATE TABLE public.ipam_asn (
     rir_id bigint NOT NULL,
     tenant_id bigint,
     comments text NOT NULL,
-    owner_id bigint
+    owner_id bigint,
+    role_id bigint
 );
 
 
@@ -4749,13 +6878,12 @@ CREATE TABLE public.ipam_service (
     custom_field_data jsonb NOT NULL,
     id bigint NOT NULL,
     name character varying(100) NOT NULL,
-    protocol character varying(50) NOT NULL,
-    ports integer[] NOT NULL,
     description character varying(200) NOT NULL,
     comments text NOT NULL,
     parent_object_id bigint NOT NULL,
     parent_object_type_id integer NOT NULL,
     owner_id bigint,
+    port_mappings character varying(63)[] NOT NULL,
     CONSTRAINT ipam_service_parent_object_id_check CHECK ((parent_object_id >= 0))
 );
 
@@ -4812,12 +6940,11 @@ CREATE TABLE public.ipam_servicetemplate (
     created timestamp with time zone,
     last_updated timestamp with time zone,
     custom_field_data jsonb NOT NULL,
-    protocol character varying(50) NOT NULL,
-    ports integer[] NOT NULL,
     description character varying(200) NOT NULL,
     name character varying(100) NOT NULL,
     comments text NOT NULL,
-    owner_id bigint
+    owner_id bigint,
+    port_mappings character varying(63)[] NOT NULL
 );
 
 
@@ -4893,11 +7020,11 @@ CREATE TABLE public.ipam_vlangroup (
     description character varying(200) NOT NULL,
     scope_type_id integer,
     vid_ranges int4range[] NOT NULL,
-    _total_vlan_ids bigint NOT NULL,
+    total_vlan_ids bigint NOT NULL,
     tenant_id bigint,
     owner_id bigint,
     comments text NOT NULL,
-    CONSTRAINT ipam_vlangroup__total_vlan_ids_check CHECK ((_total_vlan_ids >= 0)),
+    CONSTRAINT ipam_vlangroup__total_vlan_ids_check CHECK ((total_vlan_ids >= 0)),
     CONSTRAINT ipam_vlangroup_scope_id_check CHECK ((scope_id >= 0))
 );
 
@@ -5389,17 +7516,11 @@ CREATE TABLE public.tenancy_contactgroup (
     name character varying(100) NOT NULL,
     slug character varying(100) NOT NULL,
     description character varying(200) NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     parent_id bigint,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT tenancy_contactgroup_level_check CHECK ((level >= 0)),
-    CONSTRAINT tenancy_contactgroup_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT tenancy_contactgroup_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT tenancy_contactgroup_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL
 );
 
 
@@ -5498,17 +7619,11 @@ CREATE TABLE public.tenancy_tenantgroup (
     name character varying(100) NOT NULL COLLATE public.natural_sort,
     slug character varying(100) NOT NULL,
     description character varying(200) NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     parent_id bigint,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT tenancy_tenantgroup_level_check CHECK ((level >= 0)),
-    CONSTRAINT tenancy_tenantgroup_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT tenancy_tenantgroup_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT tenancy_tenantgroup_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL COLLATE public.natural_sort
 );
 
 
@@ -6144,6 +8259,10 @@ CREATE TABLE public.virtualization_virtualmachine (
     serial character varying(50) NOT NULL,
     owner_id bigint,
     start_on_boot character varying(32) NOT NULL,
+    virtual_machine_type_id bigint,
+    _config_context_data jsonb,
+    _config_context_generation bigint NOT NULL,
+    CONSTRAINT virtualization_virtualmachine__config_context_generation_check CHECK ((_config_context_generation >= 0)),
     CONSTRAINT virtualization_virtualmachine_disk_check CHECK ((disk >= 0)),
     CONSTRAINT virtualization_virtualmachine_memory_check CHECK ((memory >= 0))
 );
@@ -6157,6 +8276,44 @@ ALTER TABLE public.virtualization_virtualmachine OWNER TO nwa;
 
 ALTER TABLE public.virtualization_virtualmachine ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
     SEQUENCE NAME public.virtualization_virtualmachine_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: virtualization_virtualmachinetype; Type: TABLE; Schema: public; Owner: nwa
+--
+
+CREATE TABLE public.virtualization_virtualmachinetype (
+    id bigint NOT NULL,
+    created timestamp with time zone,
+    last_updated timestamp with time zone,
+    custom_field_data jsonb NOT NULL,
+    description character varying(200) NOT NULL,
+    comments text NOT NULL,
+    name character varying(100) NOT NULL,
+    slug character varying(100) NOT NULL,
+    default_vcpus numeric(6,2),
+    default_memory integer,
+    virtual_machine_count bigint NOT NULL,
+    default_platform_id bigint,
+    owner_id bigint,
+    CONSTRAINT virtualization_virtualmachinetype_default_memory_check CHECK ((default_memory >= 0))
+);
+
+
+ALTER TABLE public.virtualization_virtualmachinetype OWNER TO nwa;
+
+--
+-- Name: virtualization_virtualmachinetype_id_seq; Type: SEQUENCE; Schema: public; Owner: nwa
+--
+
+ALTER TABLE public.virtualization_virtualmachinetype ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.virtualization_virtualmachinetype_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -6759,17 +8916,11 @@ CREATE TABLE public.wireless_wirelesslangroup (
     name character varying(100) NOT NULL COLLATE public.natural_sort,
     slug character varying(100) NOT NULL,
     description character varying(200) NOT NULL,
-    lft integer NOT NULL,
-    rght integer NOT NULL,
-    tree_id integer NOT NULL,
-    level integer NOT NULL,
     parent_id bigint,
     comments text NOT NULL,
     owner_id bigint,
-    CONSTRAINT wireless_wirelesslangroup_level_check CHECK ((level >= 0)),
-    CONSTRAINT wireless_wirelesslangroup_lft_check CHECK ((lft >= 0)),
-    CONSTRAINT wireless_wirelesslangroup_rght_check CHECK ((rght >= 0)),
-    CONSTRAINT wireless_wirelesslangroup_tree_id_check CHECK ((tree_id >= 0))
+    path public.ltree NOT NULL,
+    sort_path text NOT NULL COLLATE public.natural_sort
 );
 
 
@@ -6906,563 +9057,606 @@ COPY public.auth_permission (id, name, content_type_id, codename) FROM stdin;
 50	Can change data source	29	change_datasource
 51	Can delete data source	29	delete_datasource
 52	Can view data source	29	view_datasource
-53	Can add data file	30	add_datafile
-54	Can change data file	30	change_datafile
-55	Can delete data file	30	delete_datafile
-56	Can view data file	30	view_datafile
-57	Can add auto sync record	31	add_autosyncrecord
-58	Can change auto sync record	31	change_autosyncrecord
-59	Can delete auto sync record	31	delete_autosyncrecord
-60	Can view auto sync record	31	view_autosyncrecord
-61	Can add managed file	5	add_managedfile
-62	Can change managed file	5	change_managedfile
-63	Can delete managed file	5	delete_managedfile
-64	Can view managed file	5	view_managedfile
-65	Can add job	32	add_job
-66	Can change job	32	change_job
-67	Can delete job	32	delete_job
-68	Can view job	32	view_job
-69	Can add config revision	28	add_configrevision
-70	Can change config revision	28	change_configrevision
-71	Can delete config revision	28	delete_configrevision
-72	Can view config revision	28	view_configrevision
-73	Can add object change	27	add_objectchange
-74	Can change object change	27	change_objectchange
-75	Can delete object change	27	delete_objectchange
-76	Can view object change	27	view_objectchange
-77	Can add object type	26	add_objecttype
-78	Can change object type	26	change_objecttype
-79	Can delete object type	26	delete_objecttype
-80	Can view object type	26	view_objecttype
-81	Can add token	33	add_usertoken
-82	Can change token	33	change_usertoken
-83	Can delete token	33	delete_usertoken
-84	Can view token	33	view_usertoken
-85	Can add circuit	10	add_circuit
-86	Can change circuit	10	change_circuit
-87	Can delete circuit	10	delete_circuit
-88	Can view circuit	10	view_circuit
-89	Can add circuit termination	37	add_circuittermination
-90	Can change circuit termination	37	change_circuittermination
-91	Can delete circuit termination	37	delete_circuittermination
-92	Can view circuit termination	37	view_circuittermination
-93	Can add circuit type	34	add_circuittype
-94	Can change circuit type	34	change_circuittype
-95	Can delete circuit type	34	delete_circuittype
-96	Can view circuit type	34	view_circuittype
-97	Can add provider	38	add_provider
-98	Can change provider	38	change_provider
-99	Can delete provider	38	delete_provider
-100	Can view provider	38	view_provider
-101	Can add provider network	9	add_providernetwork
-102	Can change provider network	9	change_providernetwork
-103	Can delete provider network	9	delete_providernetwork
-104	Can view provider network	9	view_providernetwork
-105	Can add provider account	39	add_provideraccount
-106	Can change provider account	39	change_provideraccount
-107	Can delete provider account	39	delete_provideraccount
-108	Can view provider account	39	view_provideraccount
-109	Can add Circuit group	35	add_circuitgroup
-110	Can change Circuit group	35	change_circuitgroup
-111	Can delete Circuit group	35	delete_circuitgroup
-112	Can view Circuit group	35	view_circuitgroup
-113	Can add Circuit group assignment	36	add_circuitgroupassignment
-114	Can change Circuit group assignment	36	change_circuitgroupassignment
-115	Can delete Circuit group assignment	36	delete_circuitgroupassignment
-116	Can view Circuit group assignment	36	view_circuitgroupassignment
-117	Can add virtual circuit type	40	add_virtualcircuittype
-118	Can change virtual circuit type	40	change_virtualcircuittype
-119	Can delete virtual circuit type	40	delete_virtualcircuittype
-120	Can view virtual circuit type	40	view_virtualcircuittype
-121	Can add circuit	41	add_virtualcircuit
-122	Can change circuit	41	change_virtualcircuit
-123	Can delete circuit	41	delete_virtualcircuit
-124	Can view circuit	41	view_virtualcircuit
-125	Can add virtual circuit termination	42	add_virtualcircuittermination
-126	Can change virtual circuit termination	42	change_virtualcircuittermination
-127	Can delete virtual circuit termination	42	delete_virtualcircuittermination
-128	Can view virtual circuit termination	42	view_virtualcircuittermination
-129	Can add cable	54	add_cable
-130	Can change cable	54	change_cable
-131	Can delete cable	54	delete_cable
-132	Can view cable	54	view_cable
-133	Can add cable path	56	add_cablepath
-134	Can change cable path	56	change_cablepath
-135	Can delete cable path	56	delete_cablepath
-136	Can view cable path	56	view_cablepath
-137	Can add console port	43	add_consoleport
-138	Can change console port	43	change_consoleport
-139	Can delete console port	43	delete_consoleport
-140	Can view console port	43	view_consoleport
-141	Can add console port template	57	add_consoleporttemplate
-142	Can change console port template	57	change_consoleporttemplate
-143	Can delete console port template	57	delete_consoleporttemplate
-144	Can view console port template	57	view_consoleporttemplate
-145	Can add console server port	44	add_consoleserverport
-146	Can change console server port	44	change_consoleserverport
-147	Can delete console server port	44	delete_consoleserverport
-148	Can view console server port	44	view_consoleserverport
-149	Can add console server port template	58	add_consoleserverporttemplate
-150	Can change console server port template	58	change_consoleserverporttemplate
-151	Can delete console server port template	58	delete_consoleserverporttemplate
-152	Can view console server port template	58	view_consoleserverporttemplate
-153	Can add device	12	add_device
-154	Can change device	12	change_device
-155	Can delete device	12	delete_device
-156	Can view device	12	view_device
-157	Can add device bay	51	add_devicebay
-158	Can change device bay	51	change_devicebay
-159	Can delete device bay	51	delete_devicebay
-160	Can view device bay	51	view_devicebay
-161	Can add device bay template	66	add_devicebaytemplate
-162	Can change device bay template	66	change_devicebaytemplate
-163	Can delete device bay template	66	delete_devicebaytemplate
-164	Can view device bay template	66	view_devicebaytemplate
-165	Can add device role	72	add_devicerole
-166	Can change device role	72	change_devicerole
-167	Can delete device role	72	delete_devicerole
-168	Can view device role	72	view_devicerole
-169	Can add device type	71	add_devicetype
-170	Can change device type	71	change_devicetype
-171	Can delete device type	71	delete_devicetype
-172	Can view device type	71	view_devicetype
-173	Can add front port	48	add_frontport
-174	Can change front port	48	change_frontport
-175	Can delete front port	48	delete_frontport
-176	Can view front port	48	view_frontport
-177	Can add front port template	63	add_frontporttemplate
-178	Can change front port template	63	change_frontporttemplate
-179	Can delete front port template	63	delete_frontporttemplate
-180	Can view front port template	63	view_frontporttemplate
-181	Can add interface	7	add_interface
-182	Can change interface	7	change_interface
-183	Can delete interface	7	delete_interface
-184	Can view interface	7	view_interface
-185	Can add interface template	61	add_interfacetemplate
-186	Can change interface template	61	change_interfacetemplate
-187	Can delete interface template	61	delete_interfacetemplate
-188	Can view interface template	61	view_interfacetemplate
-189	Can add inventory item	53	add_inventoryitem
-190	Can change inventory item	53	change_inventoryitem
-191	Can delete inventory item	53	delete_inventoryitem
-192	Can view inventory item	53	view_inventoryitem
-193	Can add location	85	add_location
-194	Can change location	85	change_location
-195	Can delete location	85	delete_location
-196	Can view location	85	view_location
-197	Can add manufacturer	70	add_manufacturer
-198	Can change manufacturer	70	change_manufacturer
-199	Can delete manufacturer	70	delete_manufacturer
-200	Can view manufacturer	70	view_manufacturer
-201	Can add platform	73	add_platform
-202	Can change platform	73	change_platform
-203	Can delete platform	73	delete_platform
-204	Can view platform	73	view_platform
-205	Can add power feed	78	add_powerfeed
-206	Can change power feed	78	change_powerfeed
-207	Can delete power feed	78	delete_powerfeed
-208	Can view power feed	78	view_powerfeed
-209	Can add power outlet	46	add_poweroutlet
-210	Can change power outlet	46	change_poweroutlet
-211	Can delete power outlet	46	delete_poweroutlet
-212	Can view power outlet	46	view_poweroutlet
-213	Can add power outlet template	60	add_poweroutlettemplate
-214	Can change power outlet template	60	change_poweroutlettemplate
-215	Can delete power outlet template	60	delete_poweroutlettemplate
-216	Can view power outlet template	60	view_poweroutlettemplate
-217	Can add power panel	77	add_powerpanel
-218	Can change power panel	77	change_powerpanel
-219	Can delete power panel	77	delete_powerpanel
-220	Can view power panel	77	view_powerpanel
-221	Can add power port	45	add_powerport
-222	Can change power port	45	change_powerport
-223	Can delete power port	45	delete_powerport
-224	Can view power port	45	view_powerport
-225	Can add power port template	59	add_powerporttemplate
-226	Can change power port template	59	change_powerporttemplate
-227	Can delete power port template	59	delete_powerporttemplate
-228	Can view power port template	59	view_powerporttemplate
-229	Can add rack	81	add_rack
-230	Can change rack	81	change_rack
-231	Can delete rack	81	delete_rack
-232	Can view rack	81	view_rack
-233	Can add rack reservation	82	add_rackreservation
-234	Can change rack reservation	82	change_rackreservation
-235	Can delete rack reservation	82	delete_rackreservation
-236	Can view rack reservation	82	view_rackreservation
-237	Can add rack role	80	add_rackrole
-238	Can change rack role	80	change_rackrole
-239	Can delete rack role	80	delete_rackrole
-240	Can view rack role	80	view_rackrole
-241	Can add rear port	49	add_rearport
-242	Can change rear port	49	change_rearport
-243	Can delete rear port	49	delete_rearport
-244	Can view rear port	49	view_rearport
-245	Can add rear port template	64	add_rearporttemplate
-246	Can change rear port template	64	change_rearporttemplate
-247	Can delete rear port template	64	delete_rearporttemplate
-248	Can view rear port template	64	view_rearporttemplate
-249	Can add region	83	add_region
-250	Can change region	83	change_region
-251	Can delete region	83	delete_region
-252	Can view region	83	view_region
-253	Can add site	6	add_site
-254	Can change site	6	change_site
-255	Can delete site	6	delete_site
-256	Can view site	6	view_site
-257	Can add site group	84	add_sitegroup
-258	Can change site group	84	change_sitegroup
-259	Can delete site group	84	delete_sitegroup
-260	Can view site group	84	view_sitegroup
-261	Can add virtual chassis	74	add_virtualchassis
-262	Can change virtual chassis	74	change_virtualchassis
-263	Can delete virtual chassis	74	delete_virtualchassis
-264	Can view virtual chassis	74	view_virtualchassis
-265	Can add module type	68	add_moduletype
-266	Can change module type	68	change_moduletype
-267	Can delete module type	68	delete_moduletype
-268	Can view module type	68	view_moduletype
-269	Can add module bay	50	add_modulebay
-270	Can change module bay	50	change_modulebay
-271	Can delete module bay	50	delete_modulebay
-272	Can view module bay	50	view_modulebay
-273	Can add module	69	add_module
-274	Can change module	69	change_module
-275	Can delete module	69	delete_module
-276	Can view module	69	view_module
-277	Can add inventory item role	52	add_inventoryitemrole
-278	Can change inventory item role	52	change_inventoryitemrole
-279	Can delete inventory item role	52	delete_inventoryitemrole
-280	Can view inventory item role	52	view_inventoryitemrole
-281	Can add inventory item template	67	add_inventoryitemtemplate
-282	Can change inventory item template	67	change_inventoryitemtemplate
-283	Can delete inventory item template	67	delete_inventoryitemtemplate
-284	Can view inventory item template	67	view_inventoryitemtemplate
-285	Can add module bay template	65	add_modulebaytemplate
-286	Can change module bay template	65	change_modulebaytemplate
-287	Can delete module bay template	65	delete_modulebaytemplate
-288	Can view module bay template	65	view_modulebaytemplate
-289	Can add cable termination	55	add_cabletermination
-290	Can change cable termination	55	change_cabletermination
-291	Can delete cable termination	55	delete_cabletermination
-292	Can view cable termination	55	view_cabletermination
-293	Can add virtual device context	75	add_virtualdevicecontext
-294	Can change virtual device context	75	change_virtualdevicecontext
-295	Can delete virtual device context	75	delete_virtualdevicecontext
-296	Can view virtual device context	75	view_virtualdevicecontext
-297	Can add racktype	79	add_racktype
-298	Can change racktype	79	change_racktype
-299	Can delete racktype	79	delete_racktype
-300	Can view racktype	79	view_racktype
-301	Can add MAC address	76	add_macaddress
-302	Can change MAC address	76	change_macaddress
-303	Can delete MAC address	76	delete_macaddress
-304	Can view MAC address	76	view_macaddress
-305	Can add module type profile	8	add_moduletypeprofile
-306	Can change module type profile	8	change_moduletypeprofile
-307	Can delete module type profile	8	delete_moduletypeprofile
-308	Can view module type profile	8	view_moduletypeprofile
-309	Can add port template mapping	62	add_porttemplatemapping
-310	Can change port template mapping	62	change_porttemplatemapping
-311	Can delete port template mapping	62	delete_porttemplatemapping
-312	Can view port template mapping	62	view_porttemplatemapping
-313	Can add port mapping	47	add_portmapping
-314	Can change port mapping	47	change_portmapping
-315	Can delete port mapping	47	delete_portmapping
-316	Can view port mapping	47	view_portmapping
-317	Can add aggregate	91	add_aggregate
-318	Can change aggregate	91	change_aggregate
-319	Can delete aggregate	91	delete_aggregate
-320	Can view aggregate	91	view_aggregate
-321	Can add IP address	95	add_ipaddress
-322	Can change IP address	95	change_ipaddress
-323	Can delete IP address	95	delete_ipaddress
-324	Can view IP address	95	view_ipaddress
-325	Can add prefix	93	add_prefix
-326	Can change prefix	93	change_prefix
-327	Can delete prefix	93	delete_prefix
-328	Can view prefix	93	view_prefix
-329	Can add RIR	90	add_rir
-330	Can change RIR	90	change_rir
-331	Can delete RIR	90	delete_rir
-332	Can view RIR	90	view_rir
-333	Can add role	92	add_role
-334	Can change role	92	change_role
-335	Can delete role	92	delete_role
-336	Can view role	92	view_role
-337	Can add route target	103	add_routetarget
-338	Can change route target	103	change_routetarget
-339	Can delete route target	103	delete_routetarget
-340	Can view route target	103	view_routetarget
-341	Can add VRF	102	add_vrf
-342	Can change VRF	102	change_vrf
-343	Can delete VRF	102	delete_vrf
-344	Can view VRF	102	view_vrf
-345	Can add VLAN group	98	add_vlangroup
-346	Can change VLAN group	98	change_vlangroup
-347	Can delete VLAN group	98	delete_vlangroup
-348	Can view VLAN group	98	view_vlangroup
-349	Can add VLAN	99	add_vlan
-350	Can change VLAN	99	change_vlan
-351	Can delete VLAN	99	delete_vlan
-352	Can view VLAN	99	view_vlan
-353	Can add service	97	add_service
-354	Can change service	97	change_service
-355	Can delete service	97	delete_service
-356	Can view service	97	view_service
-357	Can add IP range	94	add_iprange
-358	Can change IP range	94	change_iprange
-359	Can delete IP range	94	delete_iprange
-360	Can view IP range	94	view_iprange
-361	Can add FHRP group	88	add_fhrpgroup
-362	Can change FHRP group	88	change_fhrpgroup
-363	Can delete FHRP group	88	delete_fhrpgroup
-364	Can view FHRP group	88	view_fhrpgroup
-365	Can add FHRP group assignment	89	add_fhrpgroupassignment
-366	Can change FHRP group assignment	89	change_fhrpgroupassignment
-367	Can delete FHRP group assignment	89	delete_fhrpgroupassignment
-368	Can view FHRP group assignment	89	view_fhrpgroupassignment
-369	Can add ASN	87	add_asn
-370	Can change ASN	87	change_asn
-371	Can delete ASN	87	delete_asn
-372	Can view ASN	87	view_asn
-373	Can add service template	96	add_servicetemplate
-374	Can change service template	96	change_servicetemplate
-375	Can delete service template	96	delete_servicetemplate
-376	Can view service template	96	view_servicetemplate
-377	Can add ASN range	86	add_asnrange
-378	Can change ASN range	86	change_asnrange
-379	Can delete ASN range	86	delete_asnrange
-380	Can view ASN range	86	view_asnrange
-381	Can add VLAN translation policy	100	add_vlantranslationpolicy
-382	Can change VLAN translation policy	100	change_vlantranslationpolicy
-383	Can delete VLAN translation policy	100	delete_vlantranslationpolicy
-384	Can view VLAN translation policy	100	view_vlantranslationpolicy
-385	Can add VLAN translation rule	101	add_vlantranslationrule
-386	Can change VLAN translation rule	101	change_vlantranslationrule
-387	Can delete VLAN translation rule	101	delete_vlantranslationrule
-388	Can view VLAN translation rule	101	view_vlantranslationrule
-389	Can add script	2	add_script
-390	Can change script	2	change_script
-391	Can delete script	2	delete_script
-392	Can view script	2	view_script
-393	Can add config context	107	add_configcontext
-394	Can change config context	107	change_configcontext
-395	Can delete config context	107	delete_configcontext
-396	Can view config context	107	view_configcontext
-397	Can add tag	104	add_tag
-398	Can change tag	104	change_tag
-399	Can delete tag	104	delete_tag
-400	Can view tag	104	view_tag
-401	Can add webhook	1	add_webhook
-402	Can change webhook	1	change_webhook
-403	Can delete webhook	1	delete_webhook
-404	Can view webhook	1	view_webhook
-405	Can add tagged item	105	add_taggeditem
-406	Can change tagged item	105	change_taggeditem
-407	Can delete tagged item	105	delete_taggeditem
-408	Can view tagged item	105	view_taggeditem
-409	Can add journal entry	118	add_journalentry
-410	Can change journal entry	118	change_journalentry
-411	Can delete journal entry	118	delete_journalentry
-412	Can view journal entry	118	view_journalentry
-413	Can add image attachment	117	add_imageattachment
-414	Can change image attachment	117	change_imageattachment
-415	Can delete image attachment	117	delete_imageattachment
-416	Can view image attachment	117	view_imageattachment
-417	Can add export template	114	add_exporttemplate
-418	Can change export template	114	change_exporttemplate
-419	Can delete export template	114	delete_exporttemplate
-420	Can view export template	114	view_exporttemplate
-421	Can add custom link	113	add_customlink
-422	Can change custom link	113	change_customlink
-423	Can delete custom link	113	delete_customlink
-424	Can view custom link	113	view_customlink
-425	Can add custom field	109	add_customfield
-426	Can change custom field	109	change_customfield
-427	Can delete custom field	109	delete_customfield
-428	Can view custom field	109	view_customfield
-429	Can add saved filter	115	add_savedfilter
-430	Can change saved filter	115	change_savedfilter
-431	Can delete saved filter	115	delete_savedfilter
-432	Can view saved filter	115	view_savedfilter
-433	Can add cached value	123	add_cachedvalue
-434	Can change cached value	123	change_cachedvalue
-435	Can delete cached value	123	delete_cachedvalue
-436	Can view cached value	123	view_cachedvalue
-437	Can add config template	108	add_configtemplate
-438	Can change config template	108	change_configtemplate
-439	Can delete config template	108	delete_configtemplate
-440	Can view config template	108	view_configtemplate
-441	Can add dashboard	111	add_dashboard
-442	Can change dashboard	111	change_dashboard
-443	Can delete dashboard	111	delete_dashboard
-444	Can view dashboard	111	view_dashboard
-445	Can add script module	3	add_scriptmodule
-446	Can change script module	3	change_scriptmodule
-447	Can delete script module	3	delete_scriptmodule
-448	Can view script module	3	view_scriptmodule
-449	Can add bookmark	119	add_bookmark
-450	Can change bookmark	119	change_bookmark
-451	Can delete bookmark	119	delete_bookmark
-452	Can view bookmark	119	view_bookmark
-453	Can add custom field choice set	110	add_customfieldchoiceset
-454	Can change custom field choice set	110	change_customfieldchoiceset
-455	Can delete custom field choice set	110	delete_customfieldchoiceset
-456	Can view custom field choice set	110	view_customfieldchoiceset
-457	Can add eventrule	112	add_eventrule
-458	Can change eventrule	112	change_eventrule
-459	Can delete eventrule	112	delete_eventrule
-460	Can view eventrule	112	view_eventrule
-461	Can add notification group	121	add_notificationgroup
-462	Can change notification group	121	change_notificationgroup
-463	Can delete notification group	121	delete_notificationgroup
-464	Can view notification group	121	view_notificationgroup
-465	Can add subscription	122	add_subscription
-466	Can change subscription	122	change_subscription
-467	Can delete subscription	122	delete_subscription
-468	Can view subscription	122	view_subscription
-469	Can add notification	120	add_notification
-470	Can change notification	120	change_notification
-471	Can delete notification	120	delete_notification
-472	Can view notification	120	view_notification
-473	Can add table config	116	add_tableconfig
-474	Can change table config	116	change_tableconfig
-475	Can delete table config	116	delete_tableconfig
-476	Can view table config	116	view_tableconfig
-477	Can add config context profile	106	add_configcontextprofile
-478	Can change config context profile	106	change_configcontextprofile
-479	Can delete config context profile	106	delete_configcontextprofile
-480	Can view config context profile	106	view_configcontextprofile
-481	Can add tenant group	128	add_tenantgroup
-482	Can change tenant group	128	change_tenantgroup
-483	Can delete tenant group	128	delete_tenantgroup
-484	Can view tenant group	128	view_tenantgroup
-485	Can add tenant	129	add_tenant
-486	Can change tenant	129	change_tenant
-487	Can delete tenant	129	delete_tenant
-488	Can view tenant	129	view_tenant
-489	Can add contact role	125	add_contactrole
-490	Can change contact role	125	change_contactrole
-491	Can delete contact role	125	delete_contactrole
-492	Can view contact role	125	view_contactrole
-493	Can add contact group	124	add_contactgroup
-494	Can change contact group	124	change_contactgroup
-495	Can delete contact group	124	delete_contactgroup
-496	Can view contact group	124	view_contactgroup
-497	Can add contact	126	add_contact
-498	Can change contact	126	change_contact
-499	Can delete contact	126	delete_contact
-500	Can view contact	126	view_contact
-501	Can add contact assignment	127	add_contactassignment
-502	Can change contact assignment	127	change_contactassignment
-503	Can delete contact assignment	127	delete_contactassignment
-504	Can view contact assignment	127	view_contactassignment
-505	Can add user	136	add_user
-506	Can change user	136	change_user
-507	Can delete user	136	delete_user
-508	Can view user	136	view_user
-509	Can add User Preferences	133	add_userconfig
-510	Can change User Preferences	133	change_userconfig
-511	Can delete User Preferences	133	delete_userconfig
-512	Can view User Preferences	133	view_userconfig
-513	Can add token	134	add_token
-514	Can change token	134	change_token
-515	Can delete token	134	delete_token
-516	Can view token	134	view_token
-517	Can add permission	132	add_objectpermission
-518	Can change permission	132	change_objectpermission
-519	Can delete permission	132	delete_objectpermission
-520	Can view permission	132	view_objectpermission
-521	Can add group	135	add_group
-522	Can change group	135	change_group
-523	Can delete group	135	delete_group
-524	Can view group	135	view_group
-525	Can add owner group	130	add_ownergroup
-526	Can change owner group	130	change_ownergroup
-527	Can delete owner group	130	delete_ownergroup
-528	Can view owner group	130	view_ownergroup
-529	Can add owner	131	add_owner
-530	Can change owner	131	change_owner
-531	Can delete owner	131	delete_owner
-532	Can view owner	131	view_owner
-533	Can add cluster	139	add_cluster
-534	Can change cluster	139	change_cluster
-535	Can delete cluster	139	delete_cluster
-536	Can view cluster	139	view_cluster
-537	Can add cluster group	138	add_clustergroup
-538	Can change cluster group	138	change_clustergroup
-539	Can delete cluster group	138	delete_clustergroup
-540	Can view cluster group	138	view_clustergroup
-541	Can add cluster type	137	add_clustertype
-542	Can change cluster type	137	change_clustertype
-543	Can delete cluster type	137	delete_clustertype
-544	Can view cluster type	137	view_clustertype
-545	Can add virtual machine	13	add_virtualmachine
-546	Can change virtual machine	13	change_virtualmachine
-547	Can delete virtual machine	13	delete_virtualmachine
-548	Can view virtual machine	13	view_virtualmachine
-549	Can add interface	11	add_vminterface
-550	Can change interface	11	change_vminterface
-551	Can delete interface	11	delete_vminterface
-552	Can view interface	11	view_vminterface
-553	Can add virtual disk	140	add_virtualdisk
-554	Can change virtual disk	140	change_virtualdisk
-555	Can delete virtual disk	140	delete_virtualdisk
-556	Can view virtual disk	140	view_virtualdisk
-557	Can add IKE proposal	141	add_ikeproposal
-558	Can change IKE proposal	141	change_ikeproposal
-559	Can delete IKE proposal	141	delete_ikeproposal
-560	Can view IKE proposal	141	view_ikeproposal
-561	Can add IKE policy	142	add_ikepolicy
-562	Can change IKE policy	142	change_ikepolicy
-563	Can delete IKE policy	142	delete_ikepolicy
-564	Can view IKE policy	142	view_ikepolicy
-565	Can add IPSec proposal	143	add_ipsecproposal
-566	Can change IPSec proposal	143	change_ipsecproposal
-567	Can delete IPSec proposal	143	delete_ipsecproposal
-568	Can view IPSec proposal	143	view_ipsecproposal
-569	Can add IPSec policy	144	add_ipsecpolicy
-570	Can change IPSec policy	144	change_ipsecpolicy
-571	Can delete IPSec policy	144	delete_ipsecpolicy
-572	Can view IPSec policy	144	view_ipsecpolicy
-573	Can add IPSec profile	145	add_ipsecprofile
-574	Can change IPSec profile	145	change_ipsecprofile
-575	Can delete IPSec profile	145	delete_ipsecprofile
-576	Can view IPSec profile	145	view_ipsecprofile
-577	Can add tunnel group	148	add_tunnelgroup
-578	Can change tunnel group	148	change_tunnelgroup
-579	Can delete tunnel group	148	delete_tunnelgroup
-580	Can view tunnel group	148	view_tunnelgroup
-581	Can add tunnel	149	add_tunnel
-582	Can change tunnel	149	change_tunnel
-583	Can delete tunnel	149	delete_tunnel
-584	Can view tunnel	149	view_tunnel
-585	Can add tunnel termination	150	add_tunneltermination
-586	Can change tunnel termination	150	change_tunneltermination
-587	Can delete tunnel termination	150	delete_tunneltermination
-588	Can view tunnel termination	150	view_tunneltermination
-589	Can add L2VPN	146	add_l2vpn
-590	Can change L2VPN	146	change_l2vpn
-591	Can delete L2VPN	146	delete_l2vpn
-592	Can view L2VPN	146	view_l2vpn
-593	Can add L2VPN termination	147	add_l2vpntermination
-594	Can change L2VPN termination	147	change_l2vpntermination
-595	Can delete L2VPN termination	147	delete_l2vpntermination
-596	Can view L2VPN termination	147	view_l2vpntermination
-597	Can add Wireless LAN Group	151	add_wirelesslangroup
-598	Can change Wireless LAN Group	151	change_wirelesslangroup
-599	Can delete Wireless LAN Group	151	delete_wirelesslangroup
-600	Can view Wireless LAN Group	151	view_wirelesslangroup
-601	Can add Wireless LAN	152	add_wirelesslan
-602	Can change Wireless LAN	152	change_wirelesslan
-603	Can delete Wireless LAN	152	delete_wirelesslan
-604	Can view Wireless LAN	152	view_wirelesslan
-605	Can add wireless link	153	add_wirelesslink
-606	Can change wireless link	153	change_wirelesslink
-607	Can delete wireless link	153	delete_wirelesslink
-608	Can view wireless link	153	view_wirelesslink
-609	Access admin page	154	view
+53	Synchronize data from remote source	29	sync
+54	Can add data file	30	add_datafile
+55	Can change data file	30	change_datafile
+56	Can delete data file	30	delete_datafile
+57	Can view data file	30	view_datafile
+58	Can add auto sync record	31	add_autosyncrecord
+59	Can change auto sync record	31	change_autosyncrecord
+60	Can delete auto sync record	31	delete_autosyncrecord
+61	Can view auto sync record	31	view_autosyncrecord
+62	Can add managed file	5	add_managedfile
+63	Can change managed file	5	change_managedfile
+64	Can delete managed file	5	delete_managedfile
+65	Can view managed file	5	view_managedfile
+66	Can add job	32	add_job
+67	Can change job	32	change_job
+68	Can delete job	32	delete_job
+69	Can view job	32	view_job
+70	Can add config revision	28	add_configrevision
+71	Can change config revision	28	change_configrevision
+72	Can delete config revision	28	delete_configrevision
+73	Can view config revision	28	view_configrevision
+74	Can add object change	27	add_objectchange
+75	Can change object change	27	change_objectchange
+76	Can delete object change	27	delete_objectchange
+77	Can view object change	27	view_objectchange
+78	Can add object type	26	add_objecttype
+79	Can change object type	26	change_objecttype
+80	Can delete object type	26	delete_objecttype
+81	Can view object type	26	view_objecttype
+82	Can add token	33	add_usertoken
+83	Can change token	33	change_usertoken
+84	Can delete token	33	delete_usertoken
+85	Can view token	33	view_usertoken
+86	Can add circuit	12	add_circuit
+87	Can change circuit	12	change_circuit
+88	Can delete circuit	12	delete_circuit
+89	Can view circuit	12	view_circuit
+90	Can add circuit termination	37	add_circuittermination
+91	Can change circuit termination	37	change_circuittermination
+92	Can delete circuit termination	37	delete_circuittermination
+93	Can view circuit termination	37	view_circuittermination
+94	Can add circuit type	34	add_circuittype
+95	Can change circuit type	34	change_circuittype
+96	Can delete circuit type	34	delete_circuittype
+97	Can view circuit type	34	view_circuittype
+98	Can add provider	38	add_provider
+99	Can change provider	38	change_provider
+100	Can delete provider	38	delete_provider
+101	Can view provider	38	view_provider
+102	Can add provider network	11	add_providernetwork
+103	Can change provider network	11	change_providernetwork
+104	Can delete provider network	11	delete_providernetwork
+105	Can view provider network	11	view_providernetwork
+106	Can add provider account	39	add_provideraccount
+107	Can change provider account	39	change_provideraccount
+108	Can delete provider account	39	delete_provideraccount
+109	Can view provider account	39	view_provideraccount
+110	Can add Circuit group	35	add_circuitgroup
+111	Can change Circuit group	35	change_circuitgroup
+112	Can delete Circuit group	35	delete_circuitgroup
+113	Can view Circuit group	35	view_circuitgroup
+114	Can add Circuit group assignment	36	add_circuitgroupassignment
+115	Can change Circuit group assignment	36	change_circuitgroupassignment
+116	Can delete Circuit group assignment	36	delete_circuitgroupassignment
+117	Can view Circuit group assignment	36	view_circuitgroupassignment
+118	Can add virtual circuit type	40	add_virtualcircuittype
+119	Can change virtual circuit type	40	change_virtualcircuittype
+120	Can delete virtual circuit type	40	delete_virtualcircuittype
+121	Can view virtual circuit type	40	view_virtualcircuittype
+122	Can add circuit	41	add_virtualcircuit
+123	Can change circuit	41	change_virtualcircuit
+124	Can delete circuit	41	delete_virtualcircuit
+125	Can view circuit	41	view_virtualcircuit
+126	Can add virtual circuit termination	42	add_virtualcircuittermination
+127	Can change virtual circuit termination	42	change_virtualcircuittermination
+128	Can delete virtual circuit termination	42	delete_virtualcircuittermination
+129	Can view virtual circuit termination	42	view_virtualcircuittermination
+130	Can add cable	57	add_cable
+131	Can change cable	57	change_cable
+132	Can delete cable	57	delete_cable
+133	Can view cable	57	view_cable
+134	Can add cable path	59	add_cablepath
+135	Can change cable path	59	change_cablepath
+136	Can delete cable path	59	delete_cablepath
+137	Can view cable path	59	view_cablepath
+138	Can add console port	43	add_consoleport
+139	Can change console port	43	change_consoleport
+140	Can delete console port	43	delete_consoleport
+141	Can view console port	43	view_consoleport
+142	Can add console port template	62	add_consoleporttemplate
+143	Can change console port template	62	change_consoleporttemplate
+144	Can delete console port template	62	delete_consoleporttemplate
+145	Can view console port template	62	view_consoleporttemplate
+146	Can add console server port	44	add_consoleserverport
+147	Can change console server port	44	change_consoleserverport
+148	Can delete console server port	44	delete_consoleserverport
+149	Can view console server port	44	view_consoleserverport
+150	Can add console server port template	63	add_consoleserverporttemplate
+151	Can change console server port template	63	change_consoleserverporttemplate
+152	Can delete console server port template	63	delete_consoleserverporttemplate
+153	Can view console server port template	63	view_consoleserverporttemplate
+154	Can add device	9	add_device
+155	Can change device	9	change_device
+156	Can delete device	9	delete_device
+157	Can view device	9	view_device
+158	Render configuration	9	render_config
+159	Can add device bay	53	add_devicebay
+160	Can change device bay	53	change_devicebay
+161	Can delete device bay	53	delete_devicebay
+162	Can view device bay	53	view_devicebay
+163	Can add device bay template	73	add_devicebaytemplate
+164	Can change device bay template	73	change_devicebaytemplate
+165	Can delete device bay template	73	delete_devicebaytemplate
+166	Can view device bay template	73	view_devicebaytemplate
+167	Can add device role	81	add_devicerole
+168	Can change device role	81	change_devicerole
+169	Can delete device role	81	delete_devicerole
+170	Can view device role	81	view_devicerole
+171	Can add device type	80	add_devicetype
+172	Can change device type	80	change_devicetype
+173	Can delete device type	80	delete_devicetype
+174	Can view device type	80	view_devicetype
+175	Can add front port	50	add_frontport
+176	Can change front port	50	change_frontport
+177	Can delete front port	50	delete_frontport
+178	Can view front port	50	view_frontport
+179	Can add front port template	70	add_frontporttemplate
+180	Can change front port template	70	change_frontporttemplate
+181	Can delete front port template	70	delete_frontporttemplate
+182	Can view front port template	70	view_frontporttemplate
+183	Can add interface	8	add_interface
+184	Can change interface	8	change_interface
+185	Can delete interface	8	delete_interface
+186	Can view interface	8	view_interface
+187	Can add interface template	68	add_interfacetemplate
+188	Can change interface template	68	change_interfacetemplate
+189	Can delete interface template	68	delete_interfacetemplate
+190	Can view interface template	68	view_interfacetemplate
+191	Can add inventory item	55	add_inventoryitem
+192	Can change inventory item	55	change_inventoryitem
+193	Can delete inventory item	55	delete_inventoryitem
+194	Can view inventory item	55	view_inventoryitem
+195	Can add location	95	add_location
+196	Can change location	95	change_location
+197	Can delete location	95	delete_location
+198	Can view location	95	view_location
+199	Can add manufacturer	79	add_manufacturer
+200	Can change manufacturer	79	change_manufacturer
+201	Can delete manufacturer	79	delete_manufacturer
+202	Can view manufacturer	79	view_manufacturer
+203	Can add platform	82	add_platform
+204	Can change platform	82	change_platform
+205	Can delete platform	82	delete_platform
+206	Can view platform	82	view_platform
+207	Can add power feed	87	add_powerfeed
+208	Can change power feed	87	change_powerfeed
+209	Can delete power feed	87	delete_powerfeed
+210	Can view power feed	87	view_powerfeed
+211	Can add power outlet	46	add_poweroutlet
+212	Can change power outlet	46	change_poweroutlet
+213	Can delete power outlet	46	delete_poweroutlet
+214	Can view power outlet	46	view_poweroutlet
+215	Can add power outlet template	65	add_poweroutlettemplate
+216	Can change power outlet template	65	change_poweroutlettemplate
+217	Can delete power outlet template	65	delete_poweroutlettemplate
+218	Can view power outlet template	65	view_poweroutlettemplate
+219	Can add power panel	86	add_powerpanel
+220	Can change power panel	86	change_powerpanel
+221	Can delete power panel	86	delete_powerpanel
+222	Can view power panel	86	view_powerpanel
+223	Can add power port	45	add_powerport
+224	Can change power port	45	change_powerport
+225	Can delete power port	45	delete_powerport
+226	Can view power port	45	view_powerport
+227	Can add power port template	64	add_powerporttemplate
+228	Can change power port template	64	change_powerporttemplate
+229	Can delete power port template	64	delete_powerporttemplate
+230	Can view power port template	64	view_powerporttemplate
+231	Can add rack	91	add_rack
+232	Can change rack	91	change_rack
+233	Can delete rack	91	delete_rack
+234	Can view rack	91	view_rack
+235	Can add rack reservation	92	add_rackreservation
+236	Can change rack reservation	92	change_rackreservation
+237	Can delete rack reservation	92	delete_rackreservation
+238	Can view rack reservation	92	view_rackreservation
+239	Can add rack role	90	add_rackrole
+240	Can change rack role	90	change_rackrole
+241	Can delete rack role	90	delete_rackrole
+242	Can view rack role	90	view_rackrole
+243	Can add rear port	51	add_rearport
+244	Can change rear port	51	change_rearport
+245	Can delete rear port	51	delete_rearport
+246	Can view rear port	51	view_rearport
+247	Can add rear port template	71	add_rearporttemplate
+248	Can change rear port template	71	change_rearporttemplate
+249	Can delete rear port template	71	delete_rearporttemplate
+250	Can view rear port template	71	view_rearporttemplate
+251	Can add region	93	add_region
+252	Can change region	93	change_region
+253	Can delete region	93	delete_region
+254	Can view region	93	view_region
+255	Can add site	6	add_site
+256	Can change site	6	change_site
+257	Can delete site	6	delete_site
+258	Can view site	6	view_site
+259	Can add site group	94	add_sitegroup
+260	Can change site group	94	change_sitegroup
+261	Can delete site group	94	delete_sitegroup
+262	Can view site group	94	view_sitegroup
+263	Can add virtual chassis	83	add_virtualchassis
+264	Can change virtual chassis	83	change_virtualchassis
+265	Can delete virtual chassis	83	delete_virtualchassis
+266	Can view virtual chassis	83	view_virtualchassis
+267	Can add module type	77	add_moduletype
+268	Can change module type	77	change_moduletype
+269	Can delete module type	77	delete_moduletype
+270	Can view module type	77	view_moduletype
+271	Can add module bay	52	add_modulebay
+272	Can change module bay	52	change_modulebay
+273	Can delete module bay	52	delete_modulebay
+274	Can view module bay	52	view_modulebay
+275	Can add module	78	add_module
+276	Can change module	78	change_module
+277	Can delete module	78	delete_module
+278	Can view module	78	view_module
+279	Can add inventory item role	54	add_inventoryitemrole
+280	Can change inventory item role	54	change_inventoryitemrole
+281	Can delete inventory item role	54	delete_inventoryitemrole
+282	Can view inventory item role	54	view_inventoryitemrole
+283	Can add inventory item template	74	add_inventoryitemtemplate
+284	Can change inventory item template	74	change_inventoryitemtemplate
+285	Can delete inventory item template	74	delete_inventoryitemtemplate
+286	Can view inventory item template	74	view_inventoryitemtemplate
+287	Can add module bay template	72	add_modulebaytemplate
+288	Can change module bay template	72	change_modulebaytemplate
+289	Can delete module bay template	72	delete_modulebaytemplate
+290	Can view module bay template	72	view_modulebaytemplate
+291	Can add cable termination	58	add_cabletermination
+292	Can change cable termination	58	change_cabletermination
+293	Can delete cable termination	58	delete_cabletermination
+294	Can view cable termination	58	view_cabletermination
+295	Can add virtual device context	84	add_virtualdevicecontext
+296	Can change virtual device context	84	change_virtualdevicecontext
+297	Can delete virtual device context	84	delete_virtualdevicecontext
+298	Can view virtual device context	84	view_virtualdevicecontext
+299	Can add racktype	89	add_racktype
+300	Can change racktype	89	change_racktype
+301	Can delete racktype	89	delete_racktype
+302	Can view racktype	89	view_racktype
+303	Can add MAC address	85	add_macaddress
+304	Can change MAC address	85	change_macaddress
+305	Can delete MAC address	85	delete_macaddress
+306	Can view MAC address	85	view_macaddress
+307	Can add module type profile	76	add_moduletypeprofile
+308	Can change module type profile	76	change_moduletypeprofile
+309	Can delete module type profile	76	delete_moduletypeprofile
+310	Can view module type profile	76	view_moduletypeprofile
+311	Can add port template mapping	69	add_porttemplatemapping
+312	Can change port template mapping	69	change_porttemplatemapping
+313	Can delete port template mapping	69	delete_porttemplatemapping
+314	Can view port template mapping	69	view_porttemplatemapping
+315	Can add port mapping	49	add_portmapping
+316	Can change port mapping	49	change_portmapping
+317	Can delete port mapping	49	delete_portmapping
+318	Can view port mapping	49	view_portmapping
+319	Can add rack group	88	add_rackgroup
+320	Can change rack group	88	change_rackgroup
+321	Can delete rack group	88	delete_rackgroup
+322	Can view rack group	88	view_rackgroup
+323	Can add cable bundle	56	add_cablebundle
+324	Can change cable bundle	56	change_cablebundle
+325	Can delete cable bundle	56	delete_cablebundle
+326	Can view cable bundle	56	view_cablebundle
+327	Can add module bay type	75	add_modulebaytype
+328	Can change module bay type	75	change_modulebaytype
+329	Can delete module bay type	75	delete_modulebaytype
+330	Can view module bay type	75	view_modulebaytype
+331	Can add cooling intake	47	add_coolingintake
+332	Can change cooling intake	47	change_coolingintake
+333	Can delete cooling intake	47	delete_coolingintake
+334	Can view cooling intake	47	view_coolingintake
+335	Can add cooling outflow	48	add_coolingoutflow
+336	Can change cooling outflow	48	change_coolingoutflow
+337	Can delete cooling outflow	48	delete_coolingoutflow
+338	Can view cooling outflow	48	view_coolingoutflow
+339	Can add cooling intake template	66	add_coolingintaketemplate
+340	Can change cooling intake template	66	change_coolingintaketemplate
+341	Can delete cooling intake template	66	delete_coolingintaketemplate
+342	Can view cooling intake template	66	view_coolingintaketemplate
+343	Can add cooling outflow template	67	add_coolingoutflowtemplate
+344	Can change cooling outflow template	67	change_coolingoutflowtemplate
+345	Can delete cooling outflow template	67	delete_coolingoutflowtemplate
+346	Can view cooling outflow template	67	view_coolingoutflowtemplate
+347	Can add cooling source	60	add_coolingsource
+348	Can change cooling source	60	change_coolingsource
+349	Can delete cooling source	60	delete_coolingsource
+350	Can view cooling source	60	view_coolingsource
+351	Can add cooling feed	61	add_coolingfeed
+352	Can change cooling feed	61	change_coolingfeed
+353	Can delete cooling feed	61	delete_coolingfeed
+354	Can view cooling feed	61	view_coolingfeed
+355	Can add aggregate	101	add_aggregate
+356	Can change aggregate	101	change_aggregate
+357	Can delete aggregate	101	delete_aggregate
+358	Can view aggregate	101	view_aggregate
+359	Can add IP address	105	add_ipaddress
+360	Can change IP address	105	change_ipaddress
+361	Can delete IP address	105	delete_ipaddress
+362	Can view IP address	105	view_ipaddress
+363	Can add prefix	103	add_prefix
+364	Can change prefix	103	change_prefix
+365	Can delete prefix	103	delete_prefix
+366	Can view prefix	103	view_prefix
+367	Can add RIR	100	add_rir
+368	Can change RIR	100	change_rir
+369	Can delete RIR	100	delete_rir
+370	Can view RIR	100	view_rir
+371	Can add role	102	add_role
+372	Can change role	102	change_role
+373	Can delete role	102	delete_role
+374	Can view role	102	view_role
+375	Can add route target	113	add_routetarget
+376	Can change route target	113	change_routetarget
+377	Can delete route target	113	delete_routetarget
+378	Can view route target	113	view_routetarget
+379	Can add VRF	112	add_vrf
+380	Can change VRF	112	change_vrf
+381	Can delete VRF	112	delete_vrf
+382	Can view VRF	112	view_vrf
+383	Can add VLAN group	108	add_vlangroup
+384	Can change VLAN group	108	change_vlangroup
+385	Can delete VLAN group	108	delete_vlangroup
+386	Can view VLAN group	108	view_vlangroup
+387	Can add VLAN	109	add_vlan
+388	Can change VLAN	109	change_vlan
+389	Can delete VLAN	109	delete_vlan
+390	Can view VLAN	109	view_vlan
+391	Can add service	107	add_service
+392	Can change service	107	change_service
+393	Can delete service	107	delete_service
+394	Can view service	107	view_service
+395	Can add IP range	104	add_iprange
+396	Can change IP range	104	change_iprange
+397	Can delete IP range	104	delete_iprange
+398	Can view IP range	104	view_iprange
+399	Can add FHRP group	98	add_fhrpgroup
+400	Can change FHRP group	98	change_fhrpgroup
+401	Can delete FHRP group	98	delete_fhrpgroup
+402	Can view FHRP group	98	view_fhrpgroup
+403	Can add FHRP group assignment	99	add_fhrpgroupassignment
+404	Can change FHRP group assignment	99	change_fhrpgroupassignment
+405	Can delete FHRP group assignment	99	delete_fhrpgroupassignment
+406	Can view FHRP group assignment	99	view_fhrpgroupassignment
+407	Can add ASN	97	add_asn
+408	Can change ASN	97	change_asn
+409	Can delete ASN	97	delete_asn
+410	Can view ASN	97	view_asn
+411	Can add service template	106	add_servicetemplate
+412	Can change service template	106	change_servicetemplate
+413	Can delete service template	106	delete_servicetemplate
+414	Can view service template	106	view_servicetemplate
+415	Can add ASN range	96	add_asnrange
+416	Can change ASN range	96	change_asnrange
+417	Can delete ASN range	96	delete_asnrange
+418	Can view ASN range	96	view_asnrange
+419	Can add VLAN translation policy	110	add_vlantranslationpolicy
+420	Can change VLAN translation policy	110	change_vlantranslationpolicy
+421	Can delete VLAN translation policy	110	delete_vlantranslationpolicy
+422	Can view VLAN translation policy	110	view_vlantranslationpolicy
+423	Can add VLAN translation rule	111	add_vlantranslationrule
+424	Can change VLAN translation rule	111	change_vlantranslationrule
+425	Can delete VLAN translation rule	111	delete_vlantranslationrule
+426	Can view VLAN translation rule	111	view_vlantranslationrule
+427	Can add script	2	add_script
+428	Can change script	2	change_script
+429	Can delete script	2	delete_script
+430	Can view script	2	view_script
+431	Can add config context	117	add_configcontext
+432	Can change config context	117	change_configcontext
+433	Can delete config context	117	delete_configcontext
+434	Can view config context	117	view_configcontext
+435	Can add tag	114	add_tag
+436	Can change tag	114	change_tag
+437	Can delete tag	114	delete_tag
+438	Can view tag	114	view_tag
+439	Can add webhook	1	add_webhook
+440	Can change webhook	1	change_webhook
+441	Can delete webhook	1	delete_webhook
+442	Can view webhook	1	view_webhook
+443	Can add tagged item	115	add_taggeditem
+444	Can change tagged item	115	change_taggeditem
+445	Can delete tagged item	115	delete_taggeditem
+446	Can view tagged item	115	view_taggeditem
+447	Can add journal entry	128	add_journalentry
+448	Can change journal entry	128	change_journalentry
+449	Can delete journal entry	128	delete_journalentry
+450	Can view journal entry	128	view_journalentry
+451	Can add image attachment	127	add_imageattachment
+452	Can change image attachment	127	change_imageattachment
+453	Can delete image attachment	127	delete_imageattachment
+454	Can view image attachment	127	view_imageattachment
+455	Can add export template	124	add_exporttemplate
+456	Can change export template	124	change_exporttemplate
+457	Can delete export template	124	delete_exporttemplate
+458	Can view export template	124	view_exporttemplate
+459	Can add custom link	123	add_customlink
+460	Can change custom link	123	change_customlink
+461	Can delete custom link	123	delete_customlink
+462	Can view custom link	123	view_customlink
+463	Can add custom field	119	add_customfield
+464	Can change custom field	119	change_customfield
+465	Can delete custom field	119	delete_customfield
+466	Can view custom field	119	view_customfield
+467	Can add saved filter	125	add_savedfilter
+468	Can change saved filter	125	change_savedfilter
+469	Can delete saved filter	125	delete_savedfilter
+470	Can view saved filter	125	view_savedfilter
+471	Can add cached value	133	add_cachedvalue
+472	Can change cached value	133	change_cachedvalue
+473	Can delete cached value	133	delete_cachedvalue
+474	Can view cached value	133	view_cachedvalue
+475	Can add config template	118	add_configtemplate
+476	Can change config template	118	change_configtemplate
+477	Can delete config template	118	delete_configtemplate
+478	Can view config template	118	view_configtemplate
+479	Can add dashboard	121	add_dashboard
+480	Can change dashboard	121	change_dashboard
+481	Can delete dashboard	121	delete_dashboard
+482	Can view dashboard	121	view_dashboard
+483	Can add script module	3	add_scriptmodule
+484	Can change script module	3	change_scriptmodule
+485	Can delete script module	3	delete_scriptmodule
+486	Can view script module	3	view_scriptmodule
+487	Can add bookmark	129	add_bookmark
+488	Can change bookmark	129	change_bookmark
+489	Can delete bookmark	129	delete_bookmark
+490	Can view bookmark	129	view_bookmark
+491	Can add custom field choice set	120	add_customfieldchoiceset
+492	Can change custom field choice set	120	change_customfieldchoiceset
+493	Can delete custom field choice set	120	delete_customfieldchoiceset
+494	Can view custom field choice set	120	view_customfieldchoiceset
+495	Can add eventrule	122	add_eventrule
+496	Can change eventrule	122	change_eventrule
+497	Can delete eventrule	122	delete_eventrule
+498	Can view eventrule	122	view_eventrule
+499	Can add notification group	131	add_notificationgroup
+500	Can change notification group	131	change_notificationgroup
+501	Can delete notification group	131	delete_notificationgroup
+502	Can view notification group	131	view_notificationgroup
+503	Can add subscription	132	add_subscription
+504	Can change subscription	132	change_subscription
+505	Can delete subscription	132	delete_subscription
+506	Can view subscription	132	view_subscription
+507	Can add notification	130	add_notification
+508	Can change notification	130	change_notification
+509	Can delete notification	130	delete_notification
+510	Can view notification	130	view_notification
+511	Can add table config	126	add_tableconfig
+512	Can change table config	126	change_tableconfig
+513	Can delete table config	126	delete_tableconfig
+514	Can view table config	126	view_tableconfig
+515	Can add config context profile	116	add_configcontextprofile
+516	Can change config context profile	116	change_configcontextprofile
+517	Can delete config context profile	116	delete_configcontextprofile
+518	Can view config context profile	116	view_configcontextprofile
+519	Can add tenant group	138	add_tenantgroup
+520	Can change tenant group	138	change_tenantgroup
+521	Can delete tenant group	138	delete_tenantgroup
+522	Can view tenant group	138	view_tenantgroup
+523	Can add tenant	139	add_tenant
+524	Can change tenant	139	change_tenant
+525	Can delete tenant	139	delete_tenant
+526	Can view tenant	139	view_tenant
+527	Can add contact role	135	add_contactrole
+528	Can change contact role	135	change_contactrole
+529	Can delete contact role	135	delete_contactrole
+530	Can view contact role	135	view_contactrole
+531	Can add contact group	134	add_contactgroup
+532	Can change contact group	134	change_contactgroup
+533	Can delete contact group	134	delete_contactgroup
+534	Can view contact group	134	view_contactgroup
+535	Can add contact	136	add_contact
+536	Can change contact	136	change_contact
+537	Can delete contact	136	delete_contact
+538	Can view contact	136	view_contact
+539	Can add contact assignment	137	add_contactassignment
+540	Can change contact assignment	137	change_contactassignment
+541	Can delete contact assignment	137	delete_contactassignment
+542	Can view contact assignment	137	view_contactassignment
+543	Can add user	146	add_user
+544	Can change user	146	change_user
+545	Can delete user	146	delete_user
+546	Can view user	146	view_user
+547	Can add User Preferences	143	add_userconfig
+548	Can change User Preferences	143	change_userconfig
+549	Can delete User Preferences	143	delete_userconfig
+550	Can view User Preferences	143	view_userconfig
+551	Can add token	144	add_token
+552	Can change token	144	change_token
+553	Can delete token	144	delete_token
+554	Can view token	144	view_token
+555	Can add permission	142	add_objectpermission
+556	Can change permission	142	change_objectpermission
+557	Can delete permission	142	delete_objectpermission
+558	Can view permission	142	view_objectpermission
+559	Can add group	145	add_group
+560	Can change group	145	change_group
+561	Can delete group	145	delete_group
+562	Can view group	145	view_group
+563	Can add owner group	140	add_ownergroup
+564	Can change owner group	140	change_ownergroup
+565	Can delete owner group	140	delete_ownergroup
+566	Can view owner group	140	view_ownergroup
+567	Can add owner	141	add_owner
+568	Can change owner	141	change_owner
+569	Can delete owner	141	delete_owner
+570	Can view owner	141	view_owner
+571	Can add cluster	149	add_cluster
+572	Can change cluster	149	change_cluster
+573	Can delete cluster	149	delete_cluster
+574	Can view cluster	149	view_cluster
+575	Can add cluster group	148	add_clustergroup
+576	Can change cluster group	148	change_clustergroup
+577	Can delete cluster group	148	delete_clustergroup
+578	Can view cluster group	148	view_clustergroup
+579	Can add cluster type	147	add_clustertype
+580	Can change cluster type	147	change_clustertype
+581	Can delete cluster type	147	delete_clustertype
+582	Can view cluster type	147	view_clustertype
+583	Can add virtual machine	10	add_virtualmachine
+584	Can change virtual machine	10	change_virtualmachine
+585	Can delete virtual machine	10	delete_virtualmachine
+586	Can view virtual machine	10	view_virtualmachine
+587	Render configuration	10	render_config
+588	Can add interface	7	add_vminterface
+589	Can change interface	7	change_vminterface
+590	Can delete interface	7	delete_vminterface
+591	Can view interface	7	view_vminterface
+592	Can add virtual disk	151	add_virtualdisk
+593	Can change virtual disk	151	change_virtualdisk
+594	Can delete virtual disk	151	delete_virtualdisk
+595	Can view virtual disk	151	view_virtualdisk
+596	Can add virtual machine type	150	add_virtualmachinetype
+597	Can change virtual machine type	150	change_virtualmachinetype
+598	Can delete virtual machine type	150	delete_virtualmachinetype
+599	Can view virtual machine type	150	view_virtualmachinetype
+600	Can add IKE proposal	152	add_ikeproposal
+601	Can change IKE proposal	152	change_ikeproposal
+602	Can delete IKE proposal	152	delete_ikeproposal
+603	Can view IKE proposal	152	view_ikeproposal
+604	Can add IKE policy	153	add_ikepolicy
+605	Can change IKE policy	153	change_ikepolicy
+606	Can delete IKE policy	153	delete_ikepolicy
+607	Can view IKE policy	153	view_ikepolicy
+608	Can add IPSec proposal	154	add_ipsecproposal
+609	Can change IPSec proposal	154	change_ipsecproposal
+610	Can delete IPSec proposal	154	delete_ipsecproposal
+611	Can view IPSec proposal	154	view_ipsecproposal
+612	Can add IPSec policy	155	add_ipsecpolicy
+613	Can change IPSec policy	155	change_ipsecpolicy
+614	Can delete IPSec policy	155	delete_ipsecpolicy
+615	Can view IPSec policy	155	view_ipsecpolicy
+616	Can add IPSec profile	156	add_ipsecprofile
+617	Can change IPSec profile	156	change_ipsecprofile
+618	Can delete IPSec profile	156	delete_ipsecprofile
+619	Can view IPSec profile	156	view_ipsecprofile
+620	Can add tunnel group	159	add_tunnelgroup
+621	Can change tunnel group	159	change_tunnelgroup
+622	Can delete tunnel group	159	delete_tunnelgroup
+623	Can view tunnel group	159	view_tunnelgroup
+624	Can add tunnel	160	add_tunnel
+625	Can change tunnel	160	change_tunnel
+626	Can delete tunnel	160	delete_tunnel
+627	Can view tunnel	160	view_tunnel
+628	Can add tunnel termination	161	add_tunneltermination
+629	Can change tunnel termination	161	change_tunneltermination
+630	Can delete tunnel termination	161	delete_tunneltermination
+631	Can view tunnel termination	161	view_tunneltermination
+632	Can add L2VPN	157	add_l2vpn
+633	Can change L2VPN	157	change_l2vpn
+634	Can delete L2VPN	157	delete_l2vpn
+635	Can view L2VPN	157	view_l2vpn
+636	Can add L2VPN termination	158	add_l2vpntermination
+637	Can change L2VPN termination	158	change_l2vpntermination
+638	Can delete L2VPN termination	158	delete_l2vpntermination
+639	Can view L2VPN termination	158	view_l2vpntermination
+640	Can add Wireless LAN Group	162	add_wirelesslangroup
+641	Can change Wireless LAN Group	162	change_wirelesslangroup
+642	Can delete Wireless LAN Group	162	delete_wirelesslangroup
+643	Can view Wireless LAN Group	162	view_wirelesslangroup
+644	Can add Wireless LAN	163	add_wirelesslan
+645	Can change Wireless LAN	163	change_wirelesslan
+646	Can delete Wireless LAN	163	delete_wirelesslan
+647	Can view Wireless LAN	163	view_wirelesslan
+648	Can add wireless link	164	add_wirelesslink
+649	Can change wireless link	164	change_wirelesslink
+650	Can delete wireless link	164	delete_wirelesslink
+651	Can view wireless link	164	view_wirelesslink
+652	Access admin page	13	admin
 \.
 
 
@@ -7598,7 +9792,7 @@ COPY public.core_datasource (id, created, last_updated, custom_field_data, descr
 -- Data for Name: core_job; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.core_job (id, object_id, name, created, scheduled, "interval", started, completed, status, data, job_id, object_type_id, user_id, error, log_entries, queue_name) FROM stdin;
+COPY public.core_job (id, object_id, name, created, scheduled, "interval", started, completed, status, data, job_id, object_type_id, user_id, error, log_entries, queue_name, notifications, execution_time) FROM stdin;
 \.
 
 
@@ -7645,13 +9839,13 @@ COPY public.core_objecttype (contenttype_ptr_id, public, features) FROM stdin;
 32	t	{}
 33	f	{}
 34	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-10	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+12	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
 35	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 36	t	{change_logging,custom_fields,custom_validation,event_rules,export_templates,tags}
 37	t	{change_logging,custom_fields,custom_links,custom_validation,event_rules,export_templates,tags}
 38	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 39	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-9	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+11	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 40	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 41	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 42	t	{change_logging,custom_fields,custom_links,custom_validation,event_rules,export_templates,tags}
@@ -7659,123 +9853,133 @@ COPY public.core_objecttype (contenttype_ptr_id, public, features) FROM stdin;
 44	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 45	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 46	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-7	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-47	f	{}
+47	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 48	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-49	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+8	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+49	f	{change_logging}
 50	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 51	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 52	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 53	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 54	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-55	t	{change_logging,custom_validation,event_rules}
-56	f	{}
-57	t	{change_logging,custom_validation,event_rules}
+55	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+56	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+57	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 58	t	{change_logging,custom_validation,event_rules}
-59	t	{change_logging,custom_validation,event_rules}
-60	t	{change_logging,custom_validation,event_rules}
-61	t	{change_logging,custom_validation,event_rules}
-62	f	{}
+59	f	{}
+137	t	{change_logging,custom_fields,custom_validation,event_rules,export_templates,tags}
+60	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+61	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+62	t	{change_logging,custom_validation,event_rules}
 63	t	{change_logging,custom_validation,event_rules}
 64	t	{change_logging,custom_validation,event_rules}
 65	t	{change_logging,custom_validation,event_rules}
 66	t	{change_logging,custom_validation,event_rules}
 67	t	{change_logging,custom_validation,event_rules}
-8	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-68	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
-69	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-70	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-71	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
-72	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-73	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-12	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
-74	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+68	t	{change_logging,custom_validation,event_rules}
+69	f	{change_logging}
+70	t	{change_logging,custom_validation,event_rules}
+71	t	{change_logging,custom_validation,event_rules}
+72	t	{change_logging,custom_validation,event_rules}
+73	t	{change_logging,custom_validation,event_rules}
+74	t	{change_logging,custom_validation,event_rules}
 75	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 76	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-77	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+77	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
 78	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-79	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
-80	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-81	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+79	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+80	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+81	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 82	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-83	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-84	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-6	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
-85	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
-86	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-87	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+9	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+83	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+84	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+85	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+86	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+87	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 88	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-89	t	{change_logging,custom_validation,event_rules}
+89	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
 90	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-91	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+91	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
 92	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 93	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 94	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-95	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+6	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+95	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
 96	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 97	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 98	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-99	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+99	t	{change_logging,custom_validation,event_rules}
 100	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-101	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+101	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 102	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-103	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-104	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
-105	f	{}
-106	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,synced_data,tags}
-107	t	{change_logging,cloning,custom_links,custom_validation,event_rules,synced_data}
-108	t	{change_logging,custom_links,custom_validation,event_rules,export_templates,synced_data,tags}
-109	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
-110	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
-111	t	{}
-112	t	{change_logging,custom_fields,custom_validation,event_rules,export_templates,tags}
+103	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+104	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+105	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+106	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+107	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+108	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+109	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+110	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+111	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+112	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+113	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+114	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
+115	f	{}
+116	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,synced_data,tags}
+117	t	{change_logging,cloning,custom_links,custom_validation,event_rules,synced_data}
+118	t	{change_logging,custom_links,custom_validation,event_rules,export_templates,synced_data,tags}
+119	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
+120	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
+121	t	{}
+122	t	{change_logging,custom_fields,custom_validation,event_rules,export_templates,tags}
 1	t	{change_logging,custom_fields,custom_validation,event_rules,export_templates,tags}
-113	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
-114	t	{change_logging,cloning,custom_validation,event_rules,export_templates,synced_data}
-115	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
-116	t	{change_logging,cloning,custom_validation,event_rules}
-117	t	{change_logging,custom_validation,event_rules}
-118	t	{change_logging,custom_fields,custom_links,custom_validation,event_rules,export_templates,tags}
-119	t	{}
-120	t	{}
-121	t	{change_logging,custom_validation,event_rules}
-122	t	{}
+123	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
+124	t	{change_logging,cloning,custom_validation,event_rules,export_templates,synced_data}
+125	t	{change_logging,cloning,custom_validation,event_rules,export_templates}
+126	t	{change_logging,cloning,custom_validation,event_rules}
+127	t	{change_logging,custom_validation,event_rules}
+128	t	{change_logging,custom_fields,custom_links,custom_validation,event_rules,export_templates,tags}
+129	t	{}
+130	t	{}
+131	t	{change_logging,custom_validation,event_rules}
+132	t	{}
 2	t	{event_rules,jobs}
 3	f	{jobs,synced_data}
-123	f	{}
-124	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-125	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-126	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-127	t	{change_logging,custom_fields,custom_validation,event_rules,export_templates,tags}
-128	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-129	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-130	t	{bookmarks,cloning,custom_links,custom_validation,event_rules,export_templates,notifications}
-131	t	{bookmarks,cloning,custom_links,custom_validation,event_rules,export_templates,notifications}
-132	t	{cloning}
 133	f	{}
-134	t	{}
-135	t	{}
-136	t	{}
-137	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-138	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+134	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+135	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+136	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+138	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 139	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-13	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
-11	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-140	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-141	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-142	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-143	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-144	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-145	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-146	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+140	t	{bookmarks,cloning,custom_links,custom_validation,event_rules,export_templates,notifications}
+141	t	{bookmarks,cloning,custom_links,custom_validation,event_rules,export_templates,notifications}
+142	t	{cloning}
+143	f	{}
+144	t	{}
+145	t	{}
+146	t	{}
 147	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 148	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 149	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-150	t	{change_logging,custom_fields,custom_links,custom_validation,event_rules,tags}
+150	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+10	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,image_attachments,journaling,notifications,tags}
+7	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 151	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 152	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
 153	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
-154	f	{}
+154	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+155	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+156	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+157	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+158	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+159	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+160	t	{bookmarks,change_logging,cloning,contacts,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+161	t	{change_logging,custom_fields,custom_links,custom_validation,event_rules,tags}
+162	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+163	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+164	t	{bookmarks,change_logging,cloning,custom_fields,custom_links,custom_validation,event_rules,export_templates,journaling,notifications,tags}
+13	f	{}
 \.
 
 
@@ -7783,7 +9987,15 @@ COPY public.core_objecttype (contenttype_ptr_id, public, features) FROM stdin;
 -- Data for Name: dcim_cable; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_cable (created, last_updated, custom_field_data, id, type, status, label, color, length, length_unit, _abs_length, tenant_id, comments, description, owner_id, profile) FROM stdin;
+COPY public.dcim_cable (created, last_updated, custom_field_data, id, type, status, label, color, length, length_unit, _abs_length, tenant_id, comments, description, owner_id, profile, bundle_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_cablebundle; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_cablebundle (id, created, last_updated, custom_field_data, description, comments, name, owner_id) FROM stdin;
 \.
 
 
@@ -7836,10 +10048,58 @@ COPY public.dcim_consoleserverporttemplate (created, last_updated, id, name, lab
 
 
 --
+-- Data for Name: dcim_coolingfeed; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_coolingfeed (id, created, last_updated, custom_field_data, max_flow, max_flow_unit, _abs_max_flow, description, comments, name, status, cooling_capacity, owner_id, rack_id, tenant_id, cooling_source_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_coolingintake; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_coolingintake (id, created, last_updated, custom_field_data, diameter, diameter_unit, _abs_diameter, max_flow, max_flow_unit, _abs_max_flow, name, label, description, type, _location_id, _rack_id, _site_id, device_id, module_id, owner_id, cooling_outflow_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_coolingintaketemplate; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_coolingintaketemplate (id, created, last_updated, diameter, diameter_unit, _abs_diameter, max_flow, max_flow_unit, _abs_max_flow, name, label, description, type, device_type_id, module_type_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_coolingoutflow; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_coolingoutflow (id, created, last_updated, custom_field_data, diameter, diameter_unit, _abs_diameter, name, label, description, type, _location_id, _rack_id, _site_id, device_id, module_id, owner_id, cooling_intake_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_coolingoutflowtemplate; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_coolingoutflowtemplate (id, created, last_updated, diameter, diameter_unit, _abs_diameter, name, label, description, type, device_type_id, module_type_id, cooling_intake_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_coolingsource; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_coolingsource (id, created, last_updated, custom_field_data, description, comments, name, type, status, fluid_type, cooling_capacity, location_id, owner_id, site_id) FROM stdin;
+\.
+
+
+--
 -- Data for Name: dcim_device; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_device (created, last_updated, custom_field_data, id, local_context_data, name, serial, asset_tag, "position", face, status, vc_position, vc_priority, comments, cluster_id, role_id, device_type_id, location_id, platform_id, primary_ip4_id, primary_ip6_id, rack_id, site_id, tenant_id, virtual_chassis_id, airflow, description, config_template_id, latitude, longitude, oob_ip_id, console_port_count, console_server_port_count, power_port_count, power_outlet_count, interface_count, front_port_count, rear_port_count, device_bay_count, module_bay_count, inventory_item_count, owner_id) FROM stdin;
+COPY public.dcim_device (created, last_updated, custom_field_data, id, local_context_data, name, serial, asset_tag, "position", face, status, vc_position, vc_priority, comments, cluster_id, role_id, device_type_id, location_id, platform_id, primary_ip4_id, primary_ip6_id, rack_id, site_id, tenant_id, virtual_chassis_id, airflow, description, config_template_id, latitude, longitude, oob_ip_id, console_port_count, console_server_port_count, power_port_count, power_outlet_count, interface_count, front_port_count, rear_port_count, device_bay_count, module_bay_count, inventory_item_count, owner_id, _config_context_data, _config_context_generation, cooling_method, cooling_outflow_count, cooling_intake_count) FROM stdin;
 \.
 
 
@@ -7847,7 +10107,7 @@ COPY public.dcim_device (created, last_updated, custom_field_data, id, local_con
 -- Data for Name: dcim_devicebay; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_devicebay (created, last_updated, custom_field_data, id, name, label, description, device_id, installed_device_id, _location_id, _rack_id, _site_id, owner_id) FROM stdin;
+COPY public.dcim_devicebay (created, last_updated, custom_field_data, id, name, label, description, device_id, installed_device_id, _location_id, _rack_id, _site_id, owner_id, enabled) FROM stdin;
 \.
 
 
@@ -7855,7 +10115,7 @@ COPY public.dcim_devicebay (created, last_updated, custom_field_data, id, name, 
 -- Data for Name: dcim_devicebaytemplate; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_devicebaytemplate (created, last_updated, id, name, label, description, device_type_id) FROM stdin;
+COPY public.dcim_devicebaytemplate (created, last_updated, id, name, label, description, device_type_id, enabled) FROM stdin;
 \.
 
 
@@ -7863,7 +10123,7 @@ COPY public.dcim_devicebaytemplate (created, last_updated, id, name, label, desc
 -- Data for Name: dcim_devicerole; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_devicerole (created, last_updated, custom_field_data, id, name, slug, color, vm_role, description, config_template_id, level, lft, rght, tree_id, parent_id, comments, owner_id) FROM stdin;
+COPY public.dcim_devicerole (created, last_updated, custom_field_data, id, name, slug, color, vm_role, description, config_template_id, parent_id, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -7871,7 +10131,7 @@ COPY public.dcim_devicerole (created, last_updated, custom_field_data, id, name,
 -- Data for Name: dcim_devicetype; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_devicetype (created, last_updated, custom_field_data, id, model, slug, part_number, u_height, is_full_depth, subdevice_role, front_image, rear_image, comments, manufacturer_id, airflow, weight, weight_unit, _abs_weight, description, default_platform_id, console_port_template_count, console_server_port_template_count, power_port_template_count, power_outlet_template_count, interface_template_count, front_port_template_count, rear_port_template_count, device_bay_template_count, module_bay_template_count, inventory_item_template_count, exclude_from_utilization, owner_id, device_count) FROM stdin;
+COPY public.dcim_devicetype (created, last_updated, custom_field_data, id, model, slug, part_number, u_height, is_full_depth, subdevice_role, front_image, rear_image, comments, manufacturer_id, airflow, weight, weight_unit, _abs_weight, description, default_platform_id, console_port_template_count, console_server_port_template_count, power_port_template_count, power_outlet_template_count, interface_template_count, front_port_template_count, rear_port_template_count, device_bay_template_count, module_bay_template_count, inventory_item_template_count, exclude_from_utilization, owner_id, device_count, end_of_life, cooling_method, cooling_outflow_template_count, cooling_intake_template_count) FROM stdin;
 \.
 
 
@@ -7895,7 +10155,7 @@ COPY public.dcim_frontporttemplate (created, last_updated, id, name, label, desc
 -- Data for Name: dcim_interface; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_interface (created, last_updated, custom_field_data, id, name, label, description, mark_connected, enabled, mtu, mode, _name, type, mgmt_only, _path_id, cable_id, device_id, lag_id, parent_id, untagged_vlan_id, wwn, bridge_id, rf_role, rf_channel, rf_channel_frequency, rf_channel_width, tx_power, wireless_link_id, module_id, vrf_id, duplex, speed, poe_mode, poe_type, cable_end, vlan_translation_policy_id, qinq_svlan_id, primary_mac_address_id, _location_id, _rack_id, _site_id, owner_id, cable_connector, cable_positions) FROM stdin;
+COPY public.dcim_interface (created, last_updated, custom_field_data, id, name, label, description, mark_connected, enabled, mtu, mode, _name, type, mgmt_only, _path_id, cable_id, device_id, lag_id, parent_id, untagged_vlan_id, wwn, bridge_id, rf_role, rf_channel, rf_channel_frequency, rf_channel_width, tx_power, wireless_link_id, module_id, vrf_id, duplex, speed, poe_mode, poe_type, cable_end, vlan_translation_policy_id, qinq_svlan_id, primary_mac_address_id, _location_id, _rack_id, _site_id, owner_id, cable_connector, cable_positions, channel_id, channels) FROM stdin;
 \.
 
 
@@ -7927,7 +10187,7 @@ COPY public.dcim_interface_wireless_lans (id, interface_id, wirelesslan_id) FROM
 -- Data for Name: dcim_interfacetemplate; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_interfacetemplate (created, last_updated, id, name, label, description, _name, type, mgmt_only, device_type_id, module_type_id, poe_mode, poe_type, enabled, bridge_id, rf_role) FROM stdin;
+COPY public.dcim_interfacetemplate (created, last_updated, id, name, label, description, _name, type, mgmt_only, device_type_id, module_type_id, poe_mode, poe_type, enabled, bridge_id, rf_role, parent_id, channel_id, channels) FROM stdin;
 \.
 
 
@@ -7935,7 +10195,7 @@ COPY public.dcim_interfacetemplate (created, last_updated, id, name, label, desc
 -- Data for Name: dcim_inventoryitem; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_inventoryitem (created, last_updated, custom_field_data, id, name, label, description, part_id, serial, asset_tag, discovered, lft, rght, tree_id, level, device_id, manufacturer_id, parent_id, role_id, component_id, component_type_id, status, _location_id, _rack_id, _site_id, owner_id) FROM stdin;
+COPY public.dcim_inventoryitem (created, last_updated, custom_field_data, id, name, label, description, part_id, serial, asset_tag, discovered, device_id, manufacturer_id, parent_id, role_id, component_id, component_type_id, status, _location_id, _rack_id, _site_id, owner_id, path) FROM stdin;
 \.
 
 
@@ -7951,7 +10211,7 @@ COPY public.dcim_inventoryitemrole (id, created, last_updated, custom_field_data
 -- Data for Name: dcim_inventoryitemtemplate; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_inventoryitemtemplate (id, created, last_updated, name, label, description, component_id, part_id, lft, rght, tree_id, level, component_type_id, device_type_id, manufacturer_id, parent_id, role_id) FROM stdin;
+COPY public.dcim_inventoryitemtemplate (id, created, last_updated, name, label, description, component_id, part_id, component_type_id, device_type_id, manufacturer_id, parent_id, role_id, path) FROM stdin;
 \.
 
 
@@ -7959,7 +10219,7 @@ COPY public.dcim_inventoryitemtemplate (id, created, last_updated, name, label, 
 -- Data for Name: dcim_location; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_location (created, last_updated, custom_field_data, id, name, slug, description, lft, rght, tree_id, level, parent_id, site_id, tenant_id, status, facility, comments, owner_id) FROM stdin;
+COPY public.dcim_location (created, last_updated, custom_field_data, id, name, slug, description, parent_id, site_id, tenant_id, status, facility, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -7983,7 +10243,7 @@ COPY public.dcim_manufacturer (created, last_updated, custom_field_data, id, nam
 -- Data for Name: dcim_module; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_module (id, created, last_updated, custom_field_data, local_context_data, serial, asset_tag, comments, device_id, module_bay_id, module_type_id, description, status, owner_id) FROM stdin;
+COPY public.dcim_module (id, created, last_updated, custom_field_data, serial, asset_tag, comments, device_id, module_bay_id, module_type_id, description, status, owner_id) FROM stdin;
 \.
 
 
@@ -7991,7 +10251,15 @@ COPY public.dcim_module (id, created, last_updated, custom_field_data, local_con
 -- Data for Name: dcim_modulebay; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_modulebay (id, created, last_updated, custom_field_data, name, label, "position", description, device_id, level, lft, module_id, parent_id, rght, tree_id, _location_id, _rack_id, _site_id, owner_id) FROM stdin;
+COPY public.dcim_modulebay (id, created, last_updated, custom_field_data, name, label, "position", description, device_id, module_id, parent_id, _location_id, _rack_id, _site_id, owner_id, enabled, path, sort_path) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_modulebay_module_bay_types; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_modulebay_module_bay_types (id, modulebay_id, modulebaytype_id) FROM stdin;
 \.
 
 
@@ -7999,7 +10267,23 @@ COPY public.dcim_modulebay (id, created, last_updated, custom_field_data, name, 
 -- Data for Name: dcim_modulebaytemplate; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_modulebaytemplate (id, created, last_updated, name, label, "position", description, device_type_id, module_type_id) FROM stdin;
+COPY public.dcim_modulebaytemplate (id, created, last_updated, name, label, "position", description, device_type_id, module_type_id, enabled) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_modulebaytemplate_module_bay_types; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_modulebaytemplate_module_bay_types (id, modulebaytemplate_id, modulebaytype_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_modulebaytype; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_modulebaytype (id, created, last_updated, custom_field_data, description, comments, name, slug, color, manufacturer_id, owner_id) FROM stdin;
 \.
 
 
@@ -8007,7 +10291,15 @@ COPY public.dcim_modulebaytemplate (id, created, last_updated, name, label, "pos
 -- Data for Name: dcim_moduletype; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_moduletype (id, created, last_updated, custom_field_data, model, part_number, comments, manufacturer_id, weight, weight_unit, _abs_weight, description, airflow, attribute_data, profile_id, owner_id, module_count) FROM stdin;
+COPY public.dcim_moduletype (id, created, last_updated, custom_field_data, model, part_number, comments, manufacturer_id, weight, weight_unit, _abs_weight, description, airflow, attribute_data, profile_id, owner_id, module_count, console_port_template_count, console_server_port_template_count, front_port_template_count, interface_template_count, module_bay_template_count, power_outlet_template_count, power_port_template_count, rear_port_template_count, end_of_life, cooling_method, cooling_outflow_template_count, cooling_intake_template_count) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_moduletype_module_bay_types; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_moduletype_module_bay_types (id, moduletype_id, modulebaytype_id) FROM stdin;
 \.
 
 
@@ -8016,13 +10308,14 @@ COPY public.dcim_moduletype (id, created, last_updated, custom_field_data, model
 --
 
 COPY public.dcim_moduletypeprofile (id, created, last_updated, custom_field_data, description, comments, name, schema, owner_id) FROM stdin;
-1	2026-05-01 15:47:08.254277+00	2026-05-01 15:47:08.254285+00	{}			CPU	{"properties": {"cores": {"type": "integer", "description": "Number of cores present"}, "speed": {"type": "number", "title": "Speed", "description": "Clock speed in GHz"}, "architecture": {"type": "string", "title": "Architecture"}}}	\N
-2	2026-05-01 15:47:08.259682+00	2026-05-01 15:47:08.259686+00	{}			Fan	{"properties": {"rpm": {"type": "integer", "title": "RPM", "description": "Fan speed (RPM)"}}}	\N
-3	2026-05-01 15:47:08.261131+00	2026-05-01 15:47:08.261134+00	{}			GPU	{"required": ["memory"], "properties": {"gpu": {"type": "string", "title": "GPU"}, "memory": {"type": "integer", "title": "Memory (GB)", "description": "Total memory capacity (in GB)"}, "interface": {"enum": ["PCIe 4.0", "PCIe 4.0 x8", "PCIe 4.0 x16", "PCIe 5.0 x16"], "type": "string"}}}	\N
-4	2026-05-01 15:47:08.262579+00	2026-05-01 15:47:08.262581+00	{}			Hard disk	{"required": ["size"], "properties": {"size": {"type": "integer", "title": "Size (GB)", "description": "Raw disk capacity"}, "type": {"enum": ["HD", "SSD", "NVME"], "type": "string", "title": "Disk type", "default": "SSD"}, "speed": {"type": "integer", "title": "Speed (RPM)"}}}	\N
-5	2026-05-01 15:47:08.264135+00	2026-05-01 15:47:08.264137+00	{}			Memory	{"required": ["class", "size"], "properties": {"ecc": {"type": "boolean", "title": "ECC", "description": "Error-correcting code is enabled"}, "size": {"type": "integer", "title": "Size (GB)", "description": "Raw capacity of the module"}, "class": {"enum": ["DDR3", "DDR4", "DDR5"], "type": "string", "title": "Memory class", "default": "DDR5"}, "data_rate": {"type": "integer", "title": "Data rate", "description": "Speed in MT/s"}}}	\N
-6	2026-05-01 15:47:08.265468+00	2026-05-01 15:47:08.265471+00	{}			Power supply	{"required": ["input_current", "input_voltage"], "properties": {"wattage": {"type": "integer", "description": "Available output power (watts)"}, "hot_swappable": {"type": "boolean", "title": "Hot-swappable", "default": false}, "input_current": {"enum": ["AC", "DC"], "type": "string", "title": "Current type", "default": "AC"}, "input_voltage": {"type": "integer", "title": "Voltage", "default": 120}}}	\N
-7	2026-05-01 15:47:08.266777+00	2026-05-01 15:47:08.26678+00	{}			Expansion card	{"properties": {"bandwidth": {"type": "integer", "description": "Total Bandwidth for this module"}, "connector_type": {"type": "string", "description": "Connector type e.g. PCIe x4"}}}	\N
+1	2026-12-23 14:05:16.279417+00	2026-12-23 14:05:16.279434+00	{}			CPU	{"properties": {"cores": {"type": "integer", "description": "Number of cores present"}, "speed": {"type": "number", "title": "Speed", "description": "Clock speed in GHz"}, "architecture": {"type": "string", "title": "Architecture"}}}	\N
+2	2026-12-23 14:05:16.279424+00	2026-12-23 14:05:16.279435+00	{}			Fan	{"properties": {"rpm": {"type": "integer", "title": "RPM", "description": "Fan speed (RPM)"}}}	\N
+3	2026-12-23 14:05:16.279426+00	2026-12-23 14:05:16.279436+00	{}			GPU	{"required": ["memory"], "properties": {"gpu": {"type": "string", "title": "GPU"}, "memory": {"type": "integer", "title": "Memory (GB)", "description": "Total memory capacity (in GB)"}, "interface": {"enum": ["PCIe 4.0", "PCIe 4.0 x8", "PCIe 4.0 x16", "PCIe 5.0 x16"], "type": "string"}}}	\N
+4	2026-12-23 14:05:16.279427+00	2026-12-23 14:05:16.279437+00	{}			Hard disk	{"required": ["size"], "properties": {"size": {"type": "integer", "title": "Size (GB)", "description": "Raw disk capacity"}, "type": {"enum": ["HD", "SSD", "NVME"], "type": "string", "title": "Disk type", "default": "SSD"}, "speed": {"type": "integer", "title": "Speed (RPM)"}}}	\N
+5	2026-12-23 14:05:16.279428+00	2026-12-23 14:05:16.279438+00	{}			Memory	{"required": ["class", "size"], "properties": {"ecc": {"type": "boolean", "title": "ECC", "description": "Error-correcting code is enabled"}, "size": {"type": "integer", "title": "Size (GB)", "description": "Raw capacity of the module"}, "class": {"enum": ["DDR3", "DDR4", "DDR5"], "type": "string", "title": "Memory class", "default": "DDR5"}, "data_rate": {"type": "integer", "title": "Data rate", "description": "Speed in MT/s"}}}	\N
+6	2026-12-23 14:05:16.27943+00	2026-12-23 14:05:16.279439+00	{}			Power supply	{"required": ["input_current", "input_voltage"], "properties": {"wattage": {"type": "integer", "description": "Available output power (watts)"}, "hot_swappable": {"type": "boolean", "title": "Hot-swappable", "default": false}, "input_current": {"enum": ["AC", "DC"], "type": "string", "title": "Current type", "default": "AC"}, "input_voltage": {"type": "integer", "title": "Voltage", "default": 120}}}	\N
+7	2026-12-23 14:05:16.279431+00	2026-12-23 14:05:16.27944+00	{}			Expansion card	{"properties": {"bandwidth": {"type": "integer", "description": "Total Bandwidth for this module"}, "connector_type": {"type": "string", "description": "Connector type e.g. PCIe x4"}}}	\N
+8	2026-12-23 14:05:16.279432+00	2026-12-23 14:05:16.279441+00	{}			Transceiver	{"properties": {"phy": {"type": "string", "title": "PHY", "description": "Physical layer standard e.g. 10GBASE-LR, 400ZR"}, "media": {"type": "string", "title": "Media", "description": "Physical media e.g. single-mode fiber, multimode fiber, DAC"}, "reach": {"type": "number", "title": "Maximum reach (m)", "description": "Maximum supported distance in meters, or fixed assembly length for DAC and AOC cables"}, "data_rate": {"type": "string", "title": "Data rate", "description": "Nominal line rate e.g. 10G, 400G"}, "form_factor": {"type": "string", "title": "Form factor", "description": "Physical form factor e.g. SFP+, QSFP28, OSFP"}, "connector_type": {"type": "string", "title": "Connector type", "description": "Connector type e.g. LC/UPC, MPO-12, 8P8C"}}}	\N
 \.
 
 
@@ -8030,7 +10323,7 @@ COPY public.dcim_moduletypeprofile (id, created, last_updated, custom_field_data
 -- Data for Name: dcim_platform; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_platform (created, last_updated, custom_field_data, id, name, slug, description, manufacturer_id, config_template_id, parent_id, level, lft, rght, tree_id, comments, owner_id) FROM stdin;
+COPY public.dcim_platform (created, last_updated, custom_field_data, id, name, slug, description, manufacturer_id, config_template_id, parent_id, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -8038,7 +10331,7 @@ COPY public.dcim_platform (created, last_updated, custom_field_data, id, name, s
 -- Data for Name: dcim_portmapping; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_portmapping (id, front_port_position, rear_port_position, device_id, front_port_id, rear_port_id) FROM stdin;
+COPY public.dcim_portmapping (id, front_port_position, rear_port_position, device_id, front_port_id, rear_port_id, created, last_updated) FROM stdin;
 \.
 
 
@@ -8046,7 +10339,7 @@ COPY public.dcim_portmapping (id, front_port_position, rear_port_position, devic
 -- Data for Name: dcim_porttemplatemapping; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_porttemplatemapping (id, front_port_position, rear_port_position, device_type_id, module_type_id, front_port_id, rear_port_id) FROM stdin;
+COPY public.dcim_porttemplatemapping (id, front_port_position, rear_port_position, device_type_id, module_type_id, front_port_id, rear_port_id, created, last_updated) FROM stdin;
 \.
 
 
@@ -8102,7 +10395,15 @@ COPY public.dcim_powerporttemplate (created, last_updated, id, name, label, desc
 -- Data for Name: dcim_rack; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_rack (created, last_updated, custom_field_data, id, name, facility_id, status, serial, asset_tag, form_factor, width, u_height, desc_units, outer_width, outer_depth, outer_unit, comments, location_id, role_id, site_id, tenant_id, weight, max_weight, weight_unit, _abs_weight, _abs_max_weight, mounting_depth, description, starting_unit, rack_type_id, airflow, outer_height, owner_id) FROM stdin;
+COPY public.dcim_rack (created, last_updated, custom_field_data, id, name, facility_id, status, serial, asset_tag, form_factor, width, u_height, desc_units, outer_width, outer_depth, outer_unit, comments, location_id, role_id, site_id, tenant_id, weight, max_weight, weight_unit, _abs_weight, _abs_max_weight, mounting_depth, description, starting_unit, rack_type_id, airflow, outer_height, owner_id, group_id, cooling_capability, cooling_capacity) FROM stdin;
+\.
+
+
+--
+-- Data for Name: dcim_rackgroup; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.dcim_rackgroup (id, created, last_updated, custom_field_data, name, slug, description, comments, owner_id) FROM stdin;
 \.
 
 
@@ -8126,7 +10427,7 @@ COPY public.dcim_rackrole (created, last_updated, custom_field_data, id, name, s
 -- Data for Name: dcim_racktype; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_racktype (id, created, last_updated, custom_field_data, description, comments, weight, weight_unit, _abs_weight, manufacturer_id, model, slug, form_factor, width, u_height, starting_unit, desc_units, outer_width, outer_depth, outer_unit, max_weight, _abs_max_weight, mounting_depth, outer_height, owner_id, rack_count) FROM stdin;
+COPY public.dcim_racktype (id, created, last_updated, custom_field_data, description, comments, weight, weight_unit, _abs_weight, manufacturer_id, model, slug, form_factor, width, u_height, starting_unit, desc_units, outer_width, outer_depth, outer_unit, max_weight, _abs_max_weight, mounting_depth, outer_height, owner_id, rack_count, cooling_capability, cooling_capacity) FROM stdin;
 \.
 
 
@@ -8150,7 +10451,7 @@ COPY public.dcim_rearporttemplate (created, last_updated, id, name, label, descr
 -- Data for Name: dcim_region; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_region (created, last_updated, custom_field_data, id, name, slug, description, lft, rght, tree_id, level, parent_id, comments, owner_id) FROM stdin;
+COPY public.dcim_region (created, last_updated, custom_field_data, id, name, slug, description, parent_id, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -8174,7 +10475,7 @@ COPY public.dcim_site_asns (id, site_id, asn_id) FROM stdin;
 -- Data for Name: dcim_sitegroup; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.dcim_sitegroup (created, last_updated, custom_field_data, id, name, slug, description, lft, rght, tree_id, level, parent_id, comments, owner_id) FROM stdin;
+COPY public.dcim_sitegroup (created, last_updated, custom_field_data, id, name, slug, description, parent_id, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -8221,13 +10522,13 @@ COPY public.django_content_type (id, app_label, model) FROM stdin;
 32	core	job
 33	account	usertoken
 34	circuits	circuittype
-10	circuits	circuit
+12	circuits	circuit
 35	circuits	circuitgroup
 36	circuits	circuitgroupassignment
 37	circuits	circuittermination
 38	circuits	provider
 39	circuits	provideraccount
-9	circuits	providernetwork
+11	circuits	providernetwork
 40	circuits	virtualcircuittype
 41	circuits	virtualcircuit
 42	circuits	virtualcircuittermination
@@ -8235,127 +10536,133 @@ COPY public.django_content_type (id, app_label, model) FROM stdin;
 44	dcim	consoleserverport
 45	dcim	powerport
 46	dcim	poweroutlet
-7	dcim	interface
-47	dcim	portmapping
-48	dcim	frontport
-49	dcim	rearport
-50	dcim	modulebay
-51	dcim	devicebay
-52	dcim	inventoryitemrole
-53	dcim	inventoryitem
-54	dcim	cable
-55	dcim	cabletermination
-56	dcim	cablepath
-57	dcim	consoleporttemplate
-58	dcim	consoleserverporttemplate
-59	dcim	powerporttemplate
-60	dcim	poweroutlettemplate
-61	dcim	interfacetemplate
-62	dcim	porttemplatemapping
-63	dcim	frontporttemplate
-64	dcim	rearporttemplate
-65	dcim	modulebaytemplate
-66	dcim	devicebaytemplate
-67	dcim	inventoryitemtemplate
-8	dcim	moduletypeprofile
-68	dcim	moduletype
-69	dcim	module
-70	dcim	manufacturer
-71	dcim	devicetype
-72	dcim	devicerole
-73	dcim	platform
-12	dcim	device
-74	dcim	virtualchassis
-75	dcim	virtualdevicecontext
-76	dcim	macaddress
-77	dcim	powerpanel
-78	dcim	powerfeed
-79	dcim	racktype
-80	dcim	rackrole
-81	dcim	rack
-82	dcim	rackreservation
-83	dcim	region
-84	dcim	sitegroup
+47	dcim	coolingintake
+48	dcim	coolingoutflow
+8	dcim	interface
+49	dcim	portmapping
+50	dcim	frontport
+51	dcim	rearport
+52	dcim	modulebay
+53	dcim	devicebay
+54	dcim	inventoryitemrole
+55	dcim	inventoryitem
+56	dcim	cablebundle
+57	dcim	cable
+58	dcim	cabletermination
+59	dcim	cablepath
+60	dcim	coolingsource
+61	dcim	coolingfeed
+62	dcim	consoleporttemplate
+63	dcim	consoleserverporttemplate
+64	dcim	powerporttemplate
+65	dcim	poweroutlettemplate
+66	dcim	coolingintaketemplate
+67	dcim	coolingoutflowtemplate
+68	dcim	interfacetemplate
+69	dcim	porttemplatemapping
+70	dcim	frontporttemplate
+71	dcim	rearporttemplate
+72	dcim	modulebaytemplate
+73	dcim	devicebaytemplate
+74	dcim	inventoryitemtemplate
+75	dcim	modulebaytype
+76	dcim	moduletypeprofile
+77	dcim	moduletype
+78	dcim	module
+79	dcim	manufacturer
+80	dcim	devicetype
+81	dcim	devicerole
+82	dcim	platform
+9	dcim	device
+83	dcim	virtualchassis
+84	dcim	virtualdevicecontext
+85	dcim	macaddress
+86	dcim	powerpanel
+87	dcim	powerfeed
+88	dcim	rackgroup
+89	dcim	racktype
+90	dcim	rackrole
+91	dcim	rack
+92	dcim	rackreservation
+93	dcim	region
+94	dcim	sitegroup
 6	dcim	site
-85	dcim	location
-86	ipam	asnrange
-87	ipam	asn
-88	ipam	fhrpgroup
-89	ipam	fhrpgroupassignment
-90	ipam	rir
-91	ipam	aggregate
-92	ipam	role
-93	ipam	prefix
-94	ipam	iprange
-95	ipam	ipaddress
-96	ipam	servicetemplate
-97	ipam	service
-98	ipam	vlangroup
-99	ipam	vlan
-100	ipam	vlantranslationpolicy
-101	ipam	vlantranslationrule
-102	ipam	vrf
-103	ipam	routetarget
-104	extras	tag
-105	extras	taggeditem
-106	extras	configcontextprofile
-107	extras	configcontext
-108	extras	configtemplate
-109	extras	customfield
-110	extras	customfieldchoiceset
-111	extras	dashboard
-112	extras	eventrule
+95	dcim	location
+96	ipam	asnrange
+97	ipam	asn
+98	ipam	fhrpgroup
+99	ipam	fhrpgroupassignment
+100	ipam	rir
+101	ipam	aggregate
+102	ipam	role
+103	ipam	prefix
+104	ipam	iprange
+105	ipam	ipaddress
+106	ipam	servicetemplate
+107	ipam	service
+108	ipam	vlangroup
+109	ipam	vlan
+110	ipam	vlantranslationpolicy
+111	ipam	vlantranslationrule
+112	ipam	vrf
+113	ipam	routetarget
+114	extras	tag
+115	extras	taggeditem
+116	extras	configcontextprofile
+117	extras	configcontext
+118	extras	configtemplate
+119	extras	customfield
+120	extras	customfieldchoiceset
+121	extras	dashboard
+122	extras	eventrule
 1	extras	webhook
-113	extras	customlink
-114	extras	exporttemplate
-115	extras	savedfilter
-116	extras	tableconfig
-117	extras	imageattachment
-118	extras	journalentry
-119	extras	bookmark
-120	extras	notification
-121	extras	notificationgroup
-122	extras	subscription
+123	extras	customlink
+124	extras	exporttemplate
+125	extras	savedfilter
+126	extras	tableconfig
+127	extras	imageattachment
+128	extras	journalentry
+129	extras	bookmark
+130	extras	notification
+131	extras	notificationgroup
+132	extras	subscription
 2	extras	script
 3	extras	scriptmodule
-123	extras	cachedvalue
-124	tenancy	contactgroup
-125	tenancy	contactrole
-126	tenancy	contact
-127	tenancy	contactassignment
-128	tenancy	tenantgroup
-129	tenancy	tenant
-130	users	ownergroup
-131	users	owner
-132	users	objectpermission
-133	users	userconfig
-134	users	token
-135	users	group
-136	users	user
-137	virtualization	clustertype
-138	virtualization	clustergroup
-139	virtualization	cluster
-13	virtualization	virtualmachine
-11	virtualization	vminterface
-140	virtualization	virtualdisk
-141	vpn	ikeproposal
-142	vpn	ikepolicy
-143	vpn	ipsecproposal
-144	vpn	ipsecpolicy
-145	vpn	ipsecprofile
-146	vpn	l2vpn
-147	vpn	l2vpntermination
-148	vpn	tunnelgroup
-149	vpn	tunnel
-150	vpn	tunneltermination
-151	wireless	wirelesslangroup
-152	wireless	wirelesslan
-153	wireless	wirelesslink
-154	django_rq	dashboard
-155	extras	objectchange
-156	extras	branch
-157	extras	stagedchange
-158	django_rq	queue
+133	extras	cachedvalue
+134	tenancy	contactgroup
+135	tenancy	contactrole
+136	tenancy	contact
+137	tenancy	contactassignment
+138	tenancy	tenantgroup
+139	tenancy	tenant
+140	users	ownergroup
+141	users	owner
+142	users	objectpermission
+143	users	userconfig
+144	users	token
+145	users	group
+146	users	user
+147	virtualization	clustertype
+148	virtualization	clustergroup
+149	virtualization	cluster
+150	virtualization	virtualmachinetype
+7	virtualization	vminterface
+13	django_rq	dashboard
+10	virtualization	virtualmachine
+151	virtualization	virtualdisk
+152	vpn	ikeproposal
+153	vpn	ikepolicy
+154	vpn	ipsecproposal
+155	vpn	ipsecpolicy
+156	vpn	ipsecprofile
+157	vpn	l2vpn
+158	vpn	l2vpntermination
+159	vpn	tunnelgroup
+160	vpn	tunnel
+161	vpn	tunneltermination
+162	wireless	wirelesslangroup
+163	wireless	wirelesslan
+164	wireless	wirelesslink
 \.
 
 
@@ -8364,742 +10671,827 @@ COPY public.django_content_type (id, app_label, model) FROM stdin;
 --
 
 COPY public.django_migrations (id, app, name, applied) FROM stdin;
-1	contenttypes	0001_initial	2026-05-01 15:46:18.324719+00
-2	contenttypes	0002_remove_content_type_name	2026-05-01 15:46:18.328445+00
-3	auth	0001_initial	2026-05-01 15:46:18.337849+00
-4	auth	0002_alter_permission_name_max_length	2026-05-01 15:46:18.34032+00
-5	auth	0003_alter_user_email_max_length	2026-05-01 15:46:18.343013+00
-6	auth	0004_alter_user_username_opts	2026-05-01 15:46:18.345833+00
-7	auth	0005_alter_user_last_login_null	2026-05-01 15:46:18.350045+00
-8	auth	0006_require_contenttypes_0002	2026-05-01 15:46:18.351415+00
-9	auth	0007_alter_validators_add_error_messages	2026-05-01 15:46:18.354314+00
-10	auth	0008_alter_user_username_max_length	2026-05-01 15:46:18.356812+00
-11	auth	0009_alter_user_last_name_max_length	2026-05-01 15:46:18.359387+00
-12	auth	0010_alter_group_name_max_length	2026-05-01 15:46:18.362306+00
-13	auth	0011_update_proxy_permissions	2026-05-01 15:46:18.364998+00
-14	auth	0012_alter_user_first_name_max_length	2026-05-01 15:46:18.368732+00
-15	users	0001_api_tokens	2026-05-01 15:46:18.389459+00
-16	users	0002_unicode_literals	2026-05-01 15:46:18.391365+00
-17	users	0003_token_permissions	2026-05-01 15:46:18.393022+00
-18	users	0004_standardize_description	2026-05-01 15:46:18.39466+00
-19	users	0005_userconfig	2026-05-01 15:46:18.396245+00
-20	users	0006_create_userconfigs	2026-05-01 15:46:18.397353+00
-21	users	0007_proxy_group_user	2026-05-01 15:46:18.398397+00
-22	users	0008_objectpermission	2026-05-01 15:46:18.399476+00
-23	users	0009_replicate_permissions	2026-05-01 15:46:18.400602+00
-24	users	0010_update_jsonfield	2026-05-01 15:46:18.401871+00
-25	users	0011_standardize_models	2026-05-01 15:46:18.40313+00
-26	users	0002_standardize_id_fields	2026-05-01 15:46:18.42194+00
-27	users	0003_token_allowed_ips_last_used	2026-05-01 15:46:18.422156+00
-28	users	0004_netboxgroup_netboxuser	2026-05-01 15:46:18.422273+00
-29	account	0001_initial	2026-05-01 15:46:18.424399+00
-30	extras	0001_initial	2026-05-01 15:46:18.490967+00
-31	tenancy	0001_initial	2026-05-01 15:46:18.505213+00
-32	tenancy	0002_tenant_group_optional	2026-05-01 15:46:18.506326+00
-33	tenancy	0003_unicode_literals	2026-05-01 15:46:18.507386+00
-34	tenancy	0004_tags	2026-05-01 15:46:18.508313+00
-35	tenancy	0005_change_logging	2026-05-01 15:46:18.509311+00
-36	tenancy	0006_custom_tag_models	2026-05-01 15:46:18.510362+00
-37	tenancy	0007_nested_tenantgroups	2026-05-01 15:46:18.511341+00
-38	tenancy	0008_nested_tenantgroups_rebuild	2026-05-01 15:46:18.512271+00
-39	tenancy	0009_standardize_description	2026-05-01 15:46:18.513165+00
-40	tenancy	0010_custom_field_data	2026-05-01 15:46:18.514322+00
-41	tenancy	0011_standardize_name_length	2026-05-01 15:46:18.515394+00
-42	tenancy	0012_standardize_models	2026-05-01 15:46:18.516623+00
-43	dcim	0001_initial	2026-05-01 15:46:18.560089+00
-44	dcim	0002_auto_20160622_1821	2026-05-01 15:46:19.469579+00
-45	ipam	0001_initial	2026-05-01 15:46:19.554103+00
-46	virtualization	0001_virtualization	2026-05-01 15:46:19.699691+00
-47	virtualization	0002_virtualmachine_add_status	2026-05-01 15:46:19.701163+00
-48	virtualization	0003_cluster_add_site	2026-05-01 15:46:19.703232+00
-49	virtualization	0004_virtualmachine_add_role	2026-05-01 15:46:19.70529+00
-50	virtualization	0005_django2	2026-05-01 15:46:19.70733+00
-51	virtualization	0006_tags	2026-05-01 15:46:19.709311+00
-52	virtualization	0007_change_logging	2026-05-01 15:46:19.710421+00
-53	virtualization	0008_virtualmachine_local_context_data	2026-05-01 15:46:19.711427+00
-54	virtualization	0009_custom_tag_models	2026-05-01 15:46:19.712786+00
-55	virtualization	0010_cluster_add_tenant	2026-05-01 15:46:19.714025+00
-56	virtualization	0011_3569_virtualmachine_fields	2026-05-01 15:46:19.71522+00
-57	virtualization	0012_vm_name_nonunique	2026-05-01 15:46:19.716602+00
-58	virtualization	0013_deterministic_ordering	2026-05-01 15:46:19.718022+00
-59	virtualization	0014_standardize_description	2026-05-01 15:46:19.719401+00
-60	virtualization	0015_vminterface	2026-05-01 15:46:19.720756+00
-61	virtualization	0016_replicate_interfaces	2026-05-01 15:46:19.722486+00
-62	virtualization	0017_update_jsonfield	2026-05-01 15:46:19.723891+00
-63	virtualization	0018_custom_field_data	2026-05-01 15:46:19.725282+00
-64	virtualization	0019_standardize_name_length	2026-05-01 15:46:19.726598+00
-65	virtualization	0020_standardize_models	2026-05-01 15:46:19.7278+00
-66	virtualization	0021_virtualmachine_vcpus_decimal	2026-05-01 15:46:19.728896+00
-67	virtualization	0022_vminterface_parent	2026-05-01 15:46:19.729933+00
-68	extras	0002_custom_fields	2026-05-01 15:46:20.154922+00
-69	extras	0003_exporttemplate_add_description	2026-05-01 15:46:20.156161+00
-70	extras	0004_topologymap_change_comma_to_semicolon	2026-05-01 15:46:20.157103+00
-71	extras	0005_useraction_add_bulk_create	2026-05-01 15:46:20.158022+00
-72	extras	0006_add_imageattachments	2026-05-01 15:46:20.159147+00
-73	extras	0007_unicode_literals	2026-05-01 15:46:20.160148+00
-74	extras	0008_reports	2026-05-01 15:46:20.161106+00
-75	extras	0009_topologymap_type	2026-05-01 15:46:20.162212+00
-76	extras	0010_customfield_filter_logic	2026-05-01 15:46:20.163599+00
-77	extras	0011_django2	2026-05-01 15:46:20.16476+00
-78	extras	0012_webhooks	2026-05-01 15:46:20.166516+00
-79	extras	0013_objectchange	2026-05-01 15:46:20.168258+00
-80	extras	0014_configcontexts	2026-05-01 15:46:20.169611+00
-81	extras	0015_remove_useraction	2026-05-01 15:46:20.170669+00
-82	extras	0016_exporttemplate_add_cable	2026-05-01 15:46:20.171775+00
-83	extras	0017_exporttemplate_mime_type_length	2026-05-01 15:46:20.17267+00
-84	extras	0018_exporttemplate_add_jinja2	2026-05-01 15:46:20.174282+00
-85	extras	0019_tag_taggeditem	2026-05-01 15:46:20.175905+00
-86	extras	0020_tag_data	2026-05-01 15:46:20.17683+00
-87	extras	0021_add_color_comments_changelog_to_tag	2026-05-01 15:46:20.177863+00
-88	extras	0022_custom_links	2026-05-01 15:46:20.178802+00
-89	extras	0023_fix_tag_sequences	2026-05-01 15:46:20.179824+00
-90	extras	0024_scripts	2026-05-01 15:46:20.18096+00
-91	extras	0025_objectchange_time_index	2026-05-01 15:46:20.182364+00
-92	extras	0026_webhook_ca_file_path	2026-05-01 15:46:20.183578+00
-93	extras	0027_webhook_additional_headers	2026-05-01 15:46:20.184577+00
-94	extras	0028_remove_topology_maps	2026-05-01 15:46:20.185724+00
-95	extras	0029_3569_customfield_fields	2026-05-01 15:46:20.186889+00
-96	extras	0030_3569_objectchange_fields	2026-05-01 15:46:20.187991+00
-97	extras	0031_3569_exporttemplate_fields	2026-05-01 15:46:20.189123+00
-98	extras	0032_3569_webhook_fields	2026-05-01 15:46:20.190283+00
-99	extras	0033_graph_type_template_language	2026-05-01 15:46:20.19142+00
-100	extras	0034_configcontext_tags	2026-05-01 15:46:20.192634+00
-101	extras	0035_deterministic_ordering	2026-05-01 15:46:20.193774+00
-102	extras	0036_contenttype_filters_to_q_objects	2026-05-01 15:46:20.194963+00
-103	extras	0037_configcontexts_clusters	2026-05-01 15:46:20.196124+00
-104	extras	0038_webhook_template_support	2026-05-01 15:46:20.197307+00
-105	extras	0039_update_features_content_types	2026-05-01 15:46:20.198587+00
-106	extras	0040_standardize_description	2026-05-01 15:46:20.199946+00
-107	extras	0041_tag_description	2026-05-01 15:46:20.201104+00
-108	extras	0042_customfield_manager	2026-05-01 15:46:20.203171+00
-109	extras	0043_report	2026-05-01 15:46:20.204305+00
-110	extras	0044_jobresult	2026-05-01 15:46:20.205355+00
-111	extras	0045_configcontext_changelog	2026-05-01 15:46:20.206489+00
-112	extras	0046_update_jsonfield	2026-05-01 15:46:20.207644+00
-113	extras	0047_tag_ordering	2026-05-01 15:46:20.208726+00
-114	extras	0048_exporttemplate_remove_template_language	2026-05-01 15:46:20.209929+00
-115	extras	0049_remove_graph	2026-05-01 15:46:20.211096+00
-116	extras	0050_customfield_changes	2026-05-01 15:46:20.212191+00
-117	extras	0051_migrate_customfields	2026-05-01 15:46:20.213257+00
-118	extras	0052_customfield_cleanup	2026-05-01 15:46:20.214273+00
-119	extras	0053_rename_webhook_obj_type	2026-05-01 15:46:20.215289+00
-120	extras	0054_standardize_models	2026-05-01 15:46:20.216191+00
-121	extras	0055_objectchange_data	2026-05-01 15:46:20.216766+00
-122	extras	0056_extend_configcontext	2026-05-01 15:46:20.217394+00
-123	extras	0057_customlink_rename_fields	2026-05-01 15:46:20.217977+00
-124	extras	0058_journalentry	2026-05-01 15:46:20.218568+00
-125	extras	0059_exporttemplate_as_attachment	2026-05-01 15:46:20.219389+00
-126	tenancy	0002_tenant_ordering	2026-05-01 15:46:20.788872+00
-127	tenancy	0003_contacts	2026-05-01 15:46:20.790528+00
-128	tenancy	0004_extend_tag_support	2026-05-01 15:46:20.791963+00
-129	tenancy	0005_standardize_id_fields	2026-05-01 15:46:20.793605+00
-130	tenancy	0006_created_datetimefield	2026-05-01 15:46:20.795267+00
-131	tenancy	0007_contact_link	2026-05-01 15:46:20.796611+00
-132	tenancy	0008_unique_constraints	2026-05-01 15:46:20.79785+00
-133	tenancy	0009_standardize_description_comments	2026-05-01 15:46:20.799061+00
-134	tenancy	0010_tenant_relax_uniqueness	2026-05-01 15:46:20.800068+00
-135	tenancy	0011_contactassignment_tags	2026-05-01 15:46:20.801095+00
-136	dcim	0003_auto_20160628_1721	2026-05-01 15:46:22.942653+00
-137	dcim	0004_auto_20160701_2049	2026-05-01 15:46:22.944067+00
-138	dcim	0005_auto_20160706_1722	2026-05-01 15:46:22.945092+00
-139	dcim	0006_add_device_primary_ip4_ip6	2026-05-01 15:46:22.946154+00
-140	dcim	0007_device_copy_primary_ip	2026-05-01 15:46:22.947211+00
-141	dcim	0008_device_remove_primary_ip	2026-05-01 15:46:22.948377+00
-142	dcim	0009_site_32bit_asn_support	2026-05-01 15:46:22.94942+00
-143	dcim	0010_devicebay_installed_device_set_null	2026-05-01 15:46:22.950395+00
-144	dcim	0011_devicetype_part_number	2026-05-01 15:46:22.951257+00
-145	dcim	0012_site_rack_device_add_tenant	2026-05-01 15:46:22.952496+00
-146	dcim	0013_add_interface_form_factors	2026-05-01 15:46:22.953678+00
-147	dcim	0014_rack_add_type_width	2026-05-01 15:46:22.95484+00
-148	dcim	0015_rack_add_u_height_validator	2026-05-01 15:46:22.95586+00
-149	dcim	0016_module_add_manufacturer	2026-05-01 15:46:22.95698+00
-150	dcim	0017_rack_add_role	2026-05-01 15:46:22.958088+00
-151	dcim	0018_device_add_asset_tag	2026-05-01 15:46:22.959098+00
-152	dcim	0019_new_iface_form_factors	2026-05-01 15:46:22.960142+00
-153	dcim	0020_rack_desc_units	2026-05-01 15:46:22.961218+00
-154	dcim	0021_add_ff_flexstack	2026-05-01 15:46:22.96229+00
-155	dcim	0022_color_names_to_rgb	2026-05-01 15:46:22.963428+00
-156	dcim	0023_devicetype_comments	2026-05-01 15:46:22.964722+00
-157	dcim	0024_site_add_contact_fields	2026-05-01 15:46:22.966012+00
-158	dcim	0025_devicetype_add_interface_ordering	2026-05-01 15:46:22.96746+00
-159	dcim	0026_add_rack_reservations	2026-05-01 15:46:22.968788+00
-160	dcim	0027_device_add_site	2026-05-01 15:46:22.970094+00
-161	dcim	0028_device_copy_rack_to_site	2026-05-01 15:46:22.972632+00
-162	dcim	0029_allow_rackless_devices	2026-05-01 15:46:22.975332+00
-163	dcim	0030_interface_add_lag	2026-05-01 15:46:22.976591+00
-164	dcim	0031_regions	2026-05-01 15:46:22.977684+00
-165	dcim	0032_device_increase_name_length	2026-05-01 15:46:22.978832+00
-166	dcim	0033_rackreservation_rack_editable	2026-05-01 15:46:22.980111+00
-167	dcim	0034_rename_module_to_inventoryitem	2026-05-01 15:46:22.98136+00
-168	dcim	0035_device_expand_status_choices	2026-05-01 15:46:22.982598+00
-169	dcim	0036_add_ff_juniper_vcp	2026-05-01 15:46:22.983803+00
-170	dcim	0037_unicode_literals	2026-05-01 15:46:22.984916+00
-171	dcim	0038_wireless_interfaces	2026-05-01 15:46:22.986134+00
-172	dcim	0039_interface_add_enabled_mtu	2026-05-01 15:46:22.987449+00
-173	dcim	0040_inventoryitem_add_asset_tag_description	2026-05-01 15:46:22.988772+00
-174	dcim	0041_napalm_integration	2026-05-01 15:46:22.989959+00
-175	dcim	0042_interface_ff_10ge_cx4	2026-05-01 15:46:22.991059+00
-176	dcim	0043_device_component_name_lengths	2026-05-01 15:46:22.992117+00
-177	dcim	0044_virtualization	2026-05-01 15:46:22.993305+00
-178	dcim	0045_devicerole_vm_role	2026-05-01 15:46:22.994247+00
-179	dcim	0046_rack_lengthen_facility_id	2026-05-01 15:46:22.995245+00
-180	dcim	0047_more_100ge_form_factors	2026-05-01 15:46:22.996432+00
-181	dcim	0048_rack_serial	2026-05-01 15:46:22.997579+00
-182	dcim	0049_rackreservation_change_user	2026-05-01 15:46:22.99862+00
-183	dcim	0050_interface_vlan_tagging	2026-05-01 15:46:22.999614+00
-184	dcim	0051_rackreservation_tenant	2026-05-01 15:46:23.000618+00
-185	dcim	0052_virtual_chassis	2026-05-01 15:46:23.001754+00
-186	dcim	0053_platform_manufacturer	2026-05-01 15:46:23.002772+00
-187	dcim	0054_site_status_timezone_description	2026-05-01 15:46:23.004147+00
-188	dcim	0055_virtualchassis_ordering	2026-05-01 15:46:23.005407+00
-189	dcim	0056_django2	2026-05-01 15:46:23.006525+00
-190	dcim	0057_tags	2026-05-01 15:46:23.007657+00
-191	dcim	0058_relax_rack_naming_constraints	2026-05-01 15:46:23.008777+00
-192	dcim	0059_site_latitude_longitude	2026-05-01 15:46:23.009741+00
-193	dcim	0060_change_logging	2026-05-01 15:46:23.010817+00
-194	dcim	0061_platform_napalm_args	2026-05-01 15:46:23.013254+00
-195	dcim	0062_interface_mtu	2026-05-01 15:46:23.014413+00
-196	dcim	0063_device_local_context_data	2026-05-01 15:46:23.015581+00
-197	dcim	0064_remove_platform_rpc_client	2026-05-01 15:46:23.016696+00
-198	dcim	0065_front_rear_ports	2026-05-01 15:46:23.0177+00
-199	dcim	0066_cables	2026-05-01 15:46:23.018789+00
-200	dcim	0067_device_type_remove_qualifiers	2026-05-01 15:46:23.019854+00
-201	dcim	0068_rack_new_fields	2026-05-01 15:46:23.020888+00
-202	dcim	0069_deprecate_nullablecharfield	2026-05-01 15:46:23.021905+00
-203	dcim	0070_custom_tag_models	2026-05-01 15:46:23.02289+00
-204	dcim	0071_device_components_add_description	2026-05-01 15:46:23.023829+00
-205	dcim	0072_powerfeeds	2026-05-01 15:46:23.024854+00
-206	dcim	0073_interface_form_factor_to_type	2026-05-01 15:46:23.025785+00
-207	dcim	0074_increase_field_length_platform_name_slug	2026-05-01 15:46:23.026689+00
-208	dcim	0075_cable_devices	2026-05-01 15:46:23.027779+00
-209	dcim	0076_console_port_types	2026-05-01 15:46:23.028891+00
-210	dcim	0077_power_types	2026-05-01 15:46:23.030084+00
-211	dcim	0078_3569_site_fields	2026-05-01 15:46:23.0312+00
-212	dcim	0079_3569_rack_fields	2026-05-01 15:46:23.032234+00
-213	dcim	0080_3569_devicetype_fields	2026-05-01 15:46:23.033239+00
-214	dcim	0081_3569_device_fields	2026-05-01 15:46:23.034179+00
-215	dcim	0082_3569_interface_fields	2026-05-01 15:46:23.03522+00
-216	dcim	0082_3569_port_fields	2026-05-01 15:46:23.036279+00
-217	dcim	0083_3569_cable_fields	2026-05-01 15:46:23.037409+00
-218	dcim	0084_3569_powerfeed_fields	2026-05-01 15:46:23.038423+00
-219	dcim	0085_3569_poweroutlet_fields	2026-05-01 15:46:23.039437+00
-220	dcim	0086_device_name_nonunique	2026-05-01 15:46:23.040482+00
-221	dcim	0087_role_descriptions	2026-05-01 15:46:23.041492+00
-222	dcim	0088_powerfeed_available_power	2026-05-01 15:46:23.042464+00
-223	dcim	0089_deterministic_ordering	2026-05-01 15:46:23.043896+00
-224	dcim	0090_cable_termination_models	2026-05-01 15:46:23.044995+00
-225	dcim	0091_interface_type_other	2026-05-01 15:46:23.046072+00
-226	dcim	0092_fix_rack_outer_unit	2026-05-01 15:46:23.047243+00
-227	dcim	0093_device_component_ordering	2026-05-01 15:46:23.048363+00
-228	dcim	0094_device_component_template_ordering	2026-05-01 15:46:23.049448+00
-229	dcim	0095_primary_model_ordering	2026-05-01 15:46:23.050543+00
-230	dcim	0096_interface_ordering	2026-05-01 15:46:23.051587+00
-231	dcim	0097_interfacetemplate_type_other	2026-05-01 15:46:23.052655+00
-232	dcim	0098_devicetype_images	2026-05-01 15:46:23.054985+00
-233	dcim	0099_powerfeed_negative_voltage	2026-05-01 15:46:23.056024+00
-234	dcim	0100_mptt_remove_indexes	2026-05-01 15:46:23.057053+00
-235	dcim	0101_nested_rackgroups	2026-05-01 15:46:23.058061+00
-236	dcim	0102_nested_rackgroups_rebuild	2026-05-01 15:46:23.059072+00
-237	dcim	0103_standardize_description	2026-05-01 15:46:23.060116+00
-238	dcim	0104_correct_infiniband_types	2026-05-01 15:46:23.061164+00
-239	dcim	0105_interface_name_collation	2026-05-01 15:46:23.062227+00
-240	dcim	0106_role_default_color	2026-05-01 15:46:23.063431+00
-241	dcim	0107_component_labels	2026-05-01 15:46:23.064591+00
-242	dcim	0108_add_tags	2026-05-01 15:46:23.06569+00
-243	dcim	0109_interface_remove_vm	2026-05-01 15:46:23.066843+00
-244	dcim	0110_virtualchassis_name	2026-05-01 15:46:23.067919+00
-245	dcim	0111_component_template_description	2026-05-01 15:46:23.069033+00
-246	dcim	0112_standardize_components	2026-05-01 15:46:23.0701+00
-247	dcim	0113_nullbooleanfield_to_booleanfield	2026-05-01 15:46:23.071104+00
-248	dcim	0114_update_jsonfield	2026-05-01 15:46:23.072107+00
-249	dcim	0115_rackreservation_order	2026-05-01 15:46:23.073387+00
-250	dcim	0116_rearport_max_positions	2026-05-01 15:46:23.074464+00
-251	dcim	0117_custom_field_data	2026-05-01 15:46:23.075538+00
-252	dcim	0118_inventoryitem_mptt	2026-05-01 15:46:23.076552+00
-253	dcim	0119_inventoryitem_mptt_rebuild	2026-05-01 15:46:23.077474+00
-254	dcim	0120_cache_cable_peer	2026-05-01 15:46:23.07851+00
-255	dcim	0121_cablepath	2026-05-01 15:46:23.079616+00
-256	dcim	0122_standardize_name_length	2026-05-01 15:46:23.0808+00
-257	dcim	0123_standardize_models	2026-05-01 15:46:23.081871+00
-258	dcim	0124_mark_connected	2026-05-01 15:46:23.083061+00
-259	dcim	0125_console_port_speed	2026-05-01 15:46:23.084095+00
-260	dcim	0126_rename_rackgroup_location	2026-05-01 15:46:23.085203+00
-261	dcim	0127_device_location	2026-05-01 15:46:23.086177+00
-262	dcim	0128_device_location_populate	2026-05-01 15:46:23.087327+00
-263	dcim	0129_interface_parent	2026-05-01 15:46:23.088335+00
-264	dcim	0130_sitegroup	2026-05-01 15:46:23.089304+00
-265	ipam	0002_vrf_add_enforce_unique	2026-05-01 15:46:23.820807+00
-266	ipam	0003_ipam_add_vlangroups	2026-05-01 15:46:23.822704+00
-267	ipam	0004_ipam_vlangroup_uniqueness	2026-05-01 15:46:23.824112+00
-268	ipam	0005_auto_20160725_1842	2026-05-01 15:46:23.825424+00
-269	ipam	0006_vrf_vlan_add_tenant	2026-05-01 15:46:23.826952+00
-270	ipam	0007_prefix_ipaddress_add_tenant	2026-05-01 15:46:23.827838+00
-271	ipam	0008_prefix_change_order	2026-05-01 15:46:23.828709+00
-272	ipam	0009_ipaddress_add_status	2026-05-01 15:46:23.829712+00
-273	ipam	0010_ipaddress_help_texts	2026-05-01 15:46:23.83104+00
-274	ipam	0011_rir_add_is_private	2026-05-01 15:46:23.832745+00
-275	ipam	0012_services	2026-05-01 15:46:23.833878+00
-276	ipam	0013_prefix_add_is_pool	2026-05-01 15:46:23.834888+00
-277	ipam	0014_ipaddress_status_add_deprecated	2026-05-01 15:46:23.836183+00
-278	ipam	0015_global_vlans	2026-05-01 15:46:23.837601+00
-279	ipam	0016_unicode_literals	2026-05-01 15:46:23.839027+00
-280	ipam	0017_ipaddress_roles	2026-05-01 15:46:23.84043+00
-281	ipam	0018_remove_service_uniqueness_constraint	2026-05-01 15:46:23.841915+00
-282	ipam	0019_virtualization	2026-05-01 15:46:23.84307+00
-283	ipam	0020_ipaddress_add_role_carp	2026-05-01 15:46:23.844214+00
-284	ipam	0021_vrf_ordering	2026-05-01 15:46:23.845672+00
-285	ipam	0022_tags	2026-05-01 15:46:23.847416+00
-286	ipam	0023_change_logging	2026-05-01 15:46:23.849025+00
-287	ipam	0024_vrf_allow_null_rd	2026-05-01 15:46:23.850567+00
-288	ipam	0025_custom_tag_models	2026-05-01 15:46:23.852051+00
-289	ipam	0026_prefix_ordering_vrf_nulls_first	2026-05-01 15:46:23.853096+00
-290	ipam	0027_ipaddress_add_dns_name	2026-05-01 15:46:23.855943+00
-291	ipam	0028_3569_prefix_fields	2026-05-01 15:46:23.857565+00
-292	ipam	0029_3569_ipaddress_fields	2026-05-01 15:46:23.858663+00
-293	ipam	0030_3569_vlan_fields	2026-05-01 15:46:23.859932+00
-294	ipam	0031_3569_service_fields	2026-05-01 15:46:23.861+00
-295	ipam	0032_role_description	2026-05-01 15:46:23.86213+00
-296	ipam	0033_deterministic_ordering	2026-05-01 15:46:23.863109+00
-297	ipam	0034_fix_ipaddress_status_dhcp	2026-05-01 15:46:23.864098+00
-298	ipam	0035_drop_ip_family	2026-05-01 15:46:23.86502+00
-299	ipam	0036_standardize_description	2026-05-01 15:46:23.86594+00
-300	ipam	0037_ipaddress_assignment	2026-05-01 15:46:23.866829+00
-301	ipam	0038_custom_field_data	2026-05-01 15:46:23.867702+00
-302	ipam	0039_service_ports_array	2026-05-01 15:46:23.868588+00
-303	ipam	0040_service_drop_port	2026-05-01 15:46:23.869815+00
-304	ipam	0041_routetarget	2026-05-01 15:46:23.871098+00
-305	ipam	0042_standardize_name_length	2026-05-01 15:46:23.872024+00
-306	ipam	0043_add_tenancy_to_aggregates	2026-05-01 15:46:23.873063+00
-307	ipam	0044_standardize_models	2026-05-01 15:46:23.874499+00
-308	ipam	0045_vlangroup_scope	2026-05-01 15:46:23.875563+00
-309	ipam	0046_set_vlangroup_scope_types	2026-05-01 15:46:23.876604+00
-310	wireless	0001_wireless	2026-05-01 15:46:24.295656+00
-311	wireless	0002_standardize_id_fields	2026-05-01 15:46:24.297459+00
-312	wireless	0003_created_datetimefield	2026-05-01 15:46:24.298549+00
-313	wireless	0004_wireless_tenancy	2026-05-01 15:46:24.299682+00
-314	wireless	0005_wirelesslink_interface_types	2026-05-01 15:46:24.301788+00
-315	wireless	0006_unique_constraints	2026-05-01 15:46:24.303888+00
-316	wireless	0007_standardize_description_comments	2026-05-01 15:46:24.305639+00
-317	wireless	0008_wirelesslan_status	2026-05-01 15:46:24.307494+00
-318	ipam	0047_prefix_depth_children	2026-05-01 15:46:24.807812+00
-319	ipam	0048_prefix_populate_depth_children	2026-05-01 15:46:24.809467+00
-320	ipam	0049_prefix_mark_utilized	2026-05-01 15:46:24.81094+00
-321	ipam	0050_iprange	2026-05-01 15:46:24.812149+00
-322	ipam	0051_extend_tag_support	2026-05-01 15:46:24.813611+00
-323	ipam	0052_fhrpgroup	2026-05-01 15:46:24.814806+00
-324	ipam	0053_asn_model	2026-05-01 15:46:24.816203+00
-325	dcim	0131_consoleport_speed	2026-05-01 15:46:32.683524+00
-326	dcim	0132_cable_length	2026-05-01 15:46:32.685585+00
-327	dcim	0133_port_colors	2026-05-01 15:46:32.687128+00
-328	dcim	0134_interface_wwn_bridge	2026-05-01 15:46:32.688706+00
-329	dcim	0135_tenancy_extensions	2026-05-01 15:46:32.690118+00
-330	dcim	0136_device_airflow	2026-05-01 15:46:32.691679+00
-331	dcim	0137_relax_uniqueness_constraints	2026-05-01 15:46:32.693175+00
-332	dcim	0138_extend_tag_support	2026-05-01 15:46:32.69465+00
-333	dcim	0139_rename_cable_peer	2026-05-01 15:46:32.696272+00
-334	dcim	0140_wireless	2026-05-01 15:46:32.697636+00
-335	dcim	0141_asn_model	2026-05-01 15:46:32.699213+00
-336	dcim	0142_rename_128gfc_qsfp28	2026-05-01 15:46:32.700606+00
-337	dcim	0143_remove_primary_for_related_name	2026-05-01 15:46:32.701879+00
-338	dcim	0144_fix_cable_abs_length	2026-05-01 15:46:32.703206+00
-339	dcim	0145_site_remove_deprecated_fields	2026-05-01 15:46:32.704466+00
-340	dcim	0146_modules	2026-05-01 15:46:32.705723+00
-341	dcim	0147_inventoryitemrole	2026-05-01 15:46:32.707046+00
-342	dcim	0148_inventoryitem_component	2026-05-01 15:46:32.708739+00
-343	dcim	0149_inventoryitem_templates	2026-05-01 15:46:32.710076+00
-344	dcim	0150_interface_vrf	2026-05-01 15:46:32.711328+00
-345	dcim	0151_interface_speed_duplex	2026-05-01 15:46:32.712806+00
-346	dcim	0152_standardize_id_fields	2026-05-01 15:46:32.714559+00
-347	dcim	0153_created_datetimefield	2026-05-01 15:46:32.71614+00
-348	dcim	0154_half_height_rack_units	2026-05-01 15:46:32.719005+00
-349	dcim	0155_interface_poe_mode_type	2026-05-01 15:46:32.720652+00
-350	dcim	0156_location_status	2026-05-01 15:46:32.721903+00
-351	dcim	0157_new_cabling_models	2026-05-01 15:46:32.723414+00
-352	dcim	0158_populate_cable_terminations	2026-05-01 15:46:32.724968+00
-353	dcim	0159_populate_cable_paths	2026-05-01 15:46:32.72637+00
-354	circuits	0001_initial	2026-05-01 15:46:32.740218+00
-355	circuits	0002_auto_20160622_1821	2026-05-01 15:46:33.694858+00
-356	circuits	0003_provider_32bit_asn_support	2026-05-01 15:46:33.696616+00
-357	circuits	0004_circuit_add_tenant	2026-05-01 15:46:33.697858+00
-358	circuits	0005_circuit_add_upstream_speed	2026-05-01 15:46:33.698938+00
-359	circuits	0006_terminations	2026-05-01 15:46:33.700658+00
-360	circuits	0007_circuit_add_description	2026-05-01 15:46:33.701672+00
-361	circuits	0008_circuittermination_interface_protect_on_delete	2026-05-01 15:46:33.702871+00
-362	circuits	0009_unicode_literals	2026-05-01 15:46:33.704064+00
-363	circuits	0010_circuit_status	2026-05-01 15:46:33.705489+00
-364	circuits	0011_tags	2026-05-01 15:46:33.706625+00
-365	circuits	0012_change_logging	2026-05-01 15:46:33.707882+00
-366	circuits	0013_cables	2026-05-01 15:46:33.709235+00
-367	circuits	0014_circuittermination_description	2026-05-01 15:46:33.710507+00
-368	circuits	0015_custom_tag_models	2026-05-01 15:46:33.71172+00
-369	circuits	0016_3569_circuit_fields	2026-05-01 15:46:33.71295+00
-370	circuits	0017_circuittype_description	2026-05-01 15:46:33.714296+00
-371	circuits	0018_standardize_description	2026-05-01 15:46:33.715508+00
-372	circuits	0019_nullbooleanfield_to_booleanfield	2026-05-01 15:46:33.716707+00
-373	circuits	0020_custom_field_data	2026-05-01 15:46:33.717848+00
-374	circuits	0021_cache_cable_peer	2026-05-01 15:46:33.719776+00
-375	circuits	0022_cablepath	2026-05-01 15:46:33.722261+00
-376	circuits	0023_circuittermination_port_speed_optional	2026-05-01 15:46:33.724508+00
-377	circuits	0024_standardize_name_length	2026-05-01 15:46:33.726635+00
-378	circuits	0025_standardize_models	2026-05-01 15:46:33.727993+00
-379	circuits	0026_mark_connected	2026-05-01 15:46:33.730884+00
-380	circuits	0027_providernetwork	2026-05-01 15:46:33.732289+00
-381	circuits	0028_cache_circuit_terminations	2026-05-01 15:46:33.733566+00
-382	circuits	0029_circuit_tracing	2026-05-01 15:46:33.735017+00
-383	circuits	0003_extend_tag_support	2026-05-01 15:46:34.548198+00
-384	circuits	0004_rename_cable_peer	2026-05-01 15:46:34.55023+00
-385	circuits	0032_provider_service_id	2026-05-01 15:46:34.551987+00
-386	circuits	0033_standardize_id_fields	2026-05-01 15:46:34.553769+00
-387	circuits	0034_created_datetimefield	2026-05-01 15:46:34.555498+00
-388	circuits	0035_provider_asns	2026-05-01 15:46:34.557156+00
-389	circuits	0036_circuit_termination_date_tags_custom_fields	2026-05-01 15:46:34.558826+00
-390	circuits	0037_new_cabling_models	2026-05-01 15:46:34.560501+00
-391	dcim	0160_populate_cable_ends	2026-05-01 15:46:40.210422+00
-392	dcim	0161_cabling_cleanup	2026-05-01 15:46:40.212093+00
-393	dcim	0162_unique_constraints	2026-05-01 15:46:40.213463+00
-394	dcim	0163_weight_fields	2026-05-01 15:46:40.214543+00
-395	dcim	0164_rack_mounting_depth	2026-05-01 15:46:40.215718+00
-396	dcim	0165_standardize_description_comments	2026-05-01 15:46:40.216773+00
-397	dcim	0166_virtualdevicecontext	2026-05-01 15:46:40.217937+00
-398	core	0001_initial	2026-05-01 15:46:40.482719+00
-399	core	0002_managedfile	2026-05-01 15:46:40.484781+00
-400	core	0003_job	2026-05-01 15:46:40.485864+00
-401	core	0004_replicate_jobresults	2026-05-01 15:46:40.487119+00
-402	core	0005_job_created_auto_now	2026-05-01 15:46:40.488161+00
-403	circuits	0038_cabling_cleanup	2026-05-01 15:46:41.59979+00
-404	circuits	0039_unique_constraints	2026-05-01 15:46:41.60157+00
-405	circuits	0040_provider_remove_deprecated_fields	2026-05-01 15:46:41.603111+00
-406	circuits	0041_standardize_description_comments	2026-05-01 15:46:41.604345+00
-407	circuits	0042_provideraccount	2026-05-01 15:46:41.605797+00
-408	extras	0060_customlink_button_class	2026-05-01 15:46:43.942717+00
-409	extras	0061_extras_change_logging	2026-05-01 15:46:43.945235+00
-410	extras	0062_clear_secrets_changelog	2026-05-01 15:46:43.946975+00
-411	extras	0063_webhook_conditions	2026-05-01 15:46:43.948863+00
-412	extras	0064_configrevision	2026-05-01 15:46:43.950093+00
-413	extras	0065_imageattachment_change_logging	2026-05-01 15:46:43.951319+00
-414	extras	0066_customfield_name_validation	2026-05-01 15:46:43.952771+00
-415	extras	0067_customfield_min_max_values	2026-05-01 15:46:43.953824+00
-416	extras	0068_configcontext_cluster_types	2026-05-01 15:46:43.955002+00
-417	extras	0069_custom_object_field	2026-05-01 15:46:43.956512+00
-418	extras	0070_customlink_enabled	2026-05-01 15:46:43.958898+00
-419	extras	0071_standardize_id_fields	2026-05-01 15:46:43.960638+00
-420	extras	0072_created_datetimefield	2026-05-01 15:46:43.962293+00
-421	extras	0073_journalentry_tags_custom_fields	2026-05-01 15:46:43.963751+00
-422	extras	0074_customfield_extensions	2026-05-01 15:46:43.965502+00
-423	extras	0075_configcontext_locations	2026-05-01 15:46:43.966952+00
-424	extras	0076_tag_slug_unicode	2026-05-01 15:46:43.968429+00
-425	extras	0077_customlink_extend_text_and_url	2026-05-01 15:46:43.969882+00
-426	extras	0078_unique_constraints	2026-05-01 15:46:43.971337+00
-427	extras	0079_scheduled_jobs	2026-05-01 15:46:43.973108+00
-428	extras	0080_customlink_content_types	2026-05-01 15:46:43.974971+00
-429	extras	0081_exporttemplate_content_types	2026-05-01 15:46:43.976832+00
-430	extras	0082_savedfilter	2026-05-01 15:46:43.978336+00
-431	extras	0083_search	2026-05-01 15:46:43.979973+00
-432	extras	0084_staging	2026-05-01 15:46:43.982375+00
-433	extras	0085_synced_data	2026-05-01 15:46:43.983703+00
-434	extras	0086_configtemplate	2026-05-01 15:46:43.98481+00
-435	extras	0087_dashboard	2026-05-01 15:46:44.613266+00
-436	extras	0088_jobresult_webhooks	2026-05-01 15:46:44.614751+00
-437	extras	0089_customfield_is_cloneable	2026-05-01 15:46:44.616213+00
-438	extras	0090_objectchange_index_request_id	2026-05-01 15:46:44.617453+00
-439	extras	0091_create_managedfiles	2026-05-01 15:46:44.618736+00
-440	extras	0092_delete_jobresult	2026-05-01 15:46:44.620229+00
-441	extras	0093_configrevision_ordering	2026-05-01 15:46:44.621553+00
-442	extras	0094_tag_object_types	2026-05-01 15:46:44.622742+00
-443	extras	0095_bookmarks	2026-05-01 15:46:44.623977+00
-444	extras	0096_customfieldchoiceset	2026-05-01 15:46:44.625144+00
-445	extras	0097_customfield_remove_choices	2026-05-01 15:46:44.626494+00
-446	extras	0098_webhook_custom_field_data_webhook_tags	2026-05-01 15:46:44.627753+00
-447	extras	0099_cachedvalue_ordering	2026-05-01 15:46:44.642083+00
-448	extras	0100_customfield_ui_attrs	2026-05-01 15:46:44.73597+00
-449	extras	0101_eventrule	2026-05-01 15:46:45.560833+00
-450	extras	0102_move_configrevision	2026-05-01 15:46:45.616776+00
-451	extras	0103_gfk_indexes	2026-05-01 15:46:45.737022+00
-452	extras	0104_stagedchange_remove_change_logging	2026-05-01 15:46:45.764367+00
-453	extras	0105_customfield_min_max_values	2026-05-01 15:46:45.793805+00
-454	extras	0106_bookmark_user_cascade_deletion	2026-05-01 15:46:45.849857+00
-455	extras	0107_cachedvalue_extras_cachedvalue_object	2026-05-01 15:46:45.866673+00
-456	extras	0108_convert_reports_to_scripts	2026-05-01 15:46:46.119973+00
-457	extras	0109_script_model	2026-05-01 15:46:46.301047+00
-458	extras	0110_remove_eventrule_action_parameters	2026-05-01 15:46:46.354279+00
-459	core	0006_datasource_type_remove_choices	2026-05-01 15:46:46.394109+00
-460	core	0007_job_add_error_field	2026-05-01 15:46:46.411008+00
-461	core	0008_contenttype_proxy	2026-05-01 15:46:46.413919+00
-462	core	0009_configrevision	2026-05-01 15:46:46.416345+00
-463	core	0010_gfk_indexes	2026-05-01 15:46:46.434295+00
-464	extras	0111_rename_content_types	2026-05-01 15:46:47.100001+00
-465	extras	0112_tag_update_object_types	2026-05-01 15:46:47.158245+00
-466	extras	0113_customfield_rename_object_type	2026-05-01 15:46:47.180768+00
-467	users	0005_alter_user_table	2026-05-01 15:46:47.247418+00
-468	users	0006_custom_group_model	2026-05-01 15:46:47.656594+00
-469	users	0007_objectpermission_update_object_types	2026-05-01 15:46:47.713653+00
-470	users	0008_flip_objectpermission_assignments	2026-05-01 15:46:47.932418+00
-471	users	0009_update_group_perms	2026-05-01 15:46:48.036665+00
-472	users	0010_add_token_meta_ordering	2026-05-01 15:46:48.046504+00
-473	users	0011_concrete_objecttype	2026-05-01 15:46:48.100387+00
-474	users	0012_drop_django_admin_log_table	2026-05-01 15:46:48.103583+00
-475	users	0013_user_remove_is_staff	2026-05-01 15:46:48.111965+00
-476	users	0014_users_token_v2	2026-05-01 15:46:48.183727+00
-477	users	0015_owner	2026-05-01 15:46:48.442379+00
-478	extras	0114_customfield_add_comments	2026-05-01 15:46:48.455625+00
-479	extras	0115_convert_dashboard_widgets	2026-05-01 15:46:48.506078+00
-480	extras	0116_custom_link_button_color	2026-05-01 15:46:48.567981+00
-481	core	0011_move_objectchange	2026-05-01 15:46:48.618366+00
-482	extras	0117_move_objectchange	2026-05-01 15:46:48.737527+00
-483	extras	0118_customfield_uniqueness	2026-05-01 15:46:48.755222+00
-484	extras	0119_notifications	2026-05-01 15:46:49.135637+00
-485	extras	0120_eventrule_event_types	2026-05-01 15:46:49.461667+00
-486	extras	0121_customfield_related_object_filter	2026-05-01 15:46:49.480169+00
-487	extras	0122_charfield_null_choices	2026-05-01 15:46:49.538289+00
-488	extras	0123_journalentry_kind_default	2026-05-01 15:46:49.763089+00
-489	extras	0124_remove_staging	2026-05-01 15:46:49.865827+00
-490	extras	0125_alter_tag_options_tag_weight	2026-05-01 15:46:49.950488+00
-491	extras	0126_exporttemplate_file_name	2026-05-01 15:46:49.970338+00
-492	extras	0127_configtemplate_as_attachment_and_more	2026-05-01 15:46:50.137933+00
-493	core	0012_job_object_type_optional	2026-05-01 15:46:50.191075+00
-494	core	0013_job_data_encoder	2026-05-01 15:46:50.209423+00
-495	core	0014_datasource_sync_interval	2026-05-01 15:46:50.249617+00
-496	core	0015_remove_redundant_indexes	2026-05-01 15:46:50.280844+00
-497	extras	0128_tableconfig	2026-05-01 15:46:50.509973+00
-498	extras	0129_fix_script_paths	2026-05-01 15:46:50.559279+00
-499	extras	0130_imageattachment_description	2026-05-01 15:46:50.573321+00
-500	extras	0131_concrete_objecttype	2026-05-01 15:46:50.87382+00
-501	core	0016_job_log_entries	2026-05-01 15:46:50.891214+00
-502	core	0017_objectchange_message	2026-05-01 15:46:50.908693+00
-503	core	0018_concrete_objecttype	2026-05-01 15:46:50.965972+00
-504	extras	0132_configcontextprofile	2026-05-01 15:46:51.251132+00
-505	extras	0133_make_cf_minmax_decimal	2026-05-01 15:46:51.281587+00
-506	extras	0134_owner	2026-05-01 15:46:52.040254+00
-507	ipam	0054_vlangroup_min_max_vids	2026-05-01 15:46:55.376104+00
-508	ipam	0055_servicetemplate	2026-05-01 15:46:55.377663+00
-509	ipam	0056_standardize_id_fields	2026-05-01 15:46:55.378694+00
-510	ipam	0057_created_datetimefield	2026-05-01 15:46:55.379672+00
-511	ipam	0058_ipaddress_nat_inside_nonunique	2026-05-01 15:46:55.380628+00
-512	ipam	0059_l2vpn	2026-05-01 15:46:55.381523+00
-513	ipam	0060_alter_l2vpn_slug	2026-05-01 15:46:55.382373+00
-514	ipam	0061_fhrpgroup_name	2026-05-01 15:46:55.383224+00
-515	ipam	0062_unique_constraints	2026-05-01 15:46:55.384059+00
-516	ipam	0063_standardize_description_comments	2026-05-01 15:46:55.385068+00
-517	ipam	0064_clear_search_cache	2026-05-01 15:46:55.386351+00
-518	ipam	0065_asnrange	2026-05-01 15:46:55.387646+00
-519	ipam	0066_iprange_mark_utilized	2026-05-01 15:46:55.388802+00
-520	ipam	0067_ipaddress_index_host	2026-05-01 15:46:55.389726+00
-521	ipam	0068_move_l2vpn	2026-05-01 15:46:55.884879+00
-522	ipam	0069_gfk_indexes	2026-05-01 15:46:55.986379+00
-523	ipam	0070_vlangroup_vlan_id_ranges	2026-05-01 15:46:56.210993+00
-524	ipam	0071_prefix_scope	2026-05-01 15:46:56.530933+00
-525	dcim	0167_module_status	2026-05-01 15:46:58.698849+00
-526	dcim	0168_interface_template_enabled	2026-05-01 15:46:58.700141+00
-527	dcim	0169_devicetype_default_platform	2026-05-01 15:46:58.701177+00
-528	dcim	0170_configtemplate	2026-05-01 15:46:58.7022+00
-529	dcim	0171_cabletermination_change_logging	2026-05-01 15:46:58.703185+00
-530	dcim	0172_larger_power_draw_values	2026-05-01 15:46:58.704156+00
-531	dcim	0173_remove_napalm_fields	2026-05-01 15:46:58.705146+00
-532	dcim	0174_device_latitude_device_longitude	2026-05-01 15:46:58.706042+00
-533	dcim	0174_rack_starting_unit	2026-05-01 15:46:58.707008+00
-534	dcim	0175_device_oob_ip	2026-05-01 15:46:58.707912+00
-535	dcim	0176_device_component_counters	2026-05-01 15:46:58.708806+00
-536	dcim	0177_devicetype_component_counters	2026-05-01 15:46:58.709733+00
-537	dcim	0178_virtual_chassis_member_counter	2026-05-01 15:46:58.710726+00
-538	dcim	0179_interfacetemplate_rf_role	2026-05-01 15:46:58.711717+00
-539	dcim	0180_powerfeed_tenant	2026-05-01 15:46:58.712822+00
-540	dcim	0181_rename_device_role_device_role	2026-05-01 15:46:58.713825+00
-541	dcim	0182_zero_length_cable_fix	2026-05-01 15:46:58.714749+00
-542	dcim	0183_devicetype_exclude_from_utilization	2026-05-01 15:46:58.755101+00
-543	dcim	0184_protect_child_interfaces	2026-05-01 15:46:58.813798+00
-544	dcim	0185_gfk_indexes	2026-05-01 15:46:58.914846+00
-545	dcim	0186_location_facility	2026-05-01 15:46:58.953812+00
-546	dcim	0187_alter_device_vc_position	2026-05-01 15:46:59.177207+00
-547	dcim	0188_racktype	2026-05-01 15:46:59.402726+00
-548	dcim	0189_moduletype_rack_airflow	2026-05-01 15:46:59.480764+00
-549	dcim	0190_nested_modules	2026-05-01 15:47:00.130229+00
-550	dcim	0191_module_bay_rebuild	2026-05-01 15:47:00.187423+00
-551	dcim	0192_inventoryitem_status	2026-05-01 15:47:00.235476+00
-552	dcim	0193_poweroutlet_color	2026-05-01 15:47:00.276635+00
-553	ipam	0072_prefix_cached_relations	2026-05-01 15:47:00.799763+00
-554	ipam	0073_charfield_null_choices	2026-05-01 15:47:00.946481+00
-555	ipam	0074_vlantranslationpolicy_vlantranslationrule	2026-05-01 15:47:01.294305+00
-556	ipam	0075_vlan_qinq	2026-05-01 15:47:01.466487+00
-557	dcim	0194_charfield_null_choices	2026-05-01 15:47:03.497868+00
-558	dcim	0195_interface_vlan_translation_policy	2026-05-01 15:47:03.560145+00
-559	dcim	0196_qinq_svlan	2026-05-01 15:47:03.931826+00
-560	dcim	0197_natural_sort_collation	2026-05-01 15:47:03.938397+00
-561	dcim	0198_natural_ordering	2026-05-01 15:47:06.531353+00
-562	dcim	0199_macaddress	2026-05-01 15:47:06.595706+00
-563	dcim	0200_populate_mac_addresses	2026-05-01 15:47:06.752583+00
-564	dcim	0201_add_power_outlet_status	2026-05-01 15:47:06.792393+00
-565	dcim	0202_location_comments_region_comments_sitegroup_comments	2026-05-01 15:47:07.339304+00
-566	dcim	0203_add_rack_outer_height	2026-05-01 15:47:07.419541+00
-567	dcim	0203_device_role_nested	2026-05-01 15:47:07.777327+00
-568	dcim	0204_device_role_rebuild	2026-05-01 15:47:07.832163+00
-569	dcim	0205_moduletypeprofile	2026-05-01 15:47:08.200081+00
-570	dcim	0206_load_module_type_profiles	2026-05-01 15:47:08.268027+00
-571	dcim	0207_remove_redundant_indexes	2026-05-01 15:47:08.305264+00
-572	dcim	0208_devicerole_uniqueness	2026-05-01 15:47:08.461337+00
-573	dcim	0209_device_component_denorm_site_location	2026-05-01 15:47:10.941579+00
-574	dcim	0210_macaddress_ordering	2026-05-01 15:47:10.988893+00
-575	dcim	0211_platform_manufacturer_uniqueness	2026-05-01 15:47:11.426344+00
-576	dcim	0212_interface_tx_power_negative	2026-05-01 15:47:11.469371+00
-577	dcim	0213_platform_parent	2026-05-01 15:47:11.733105+00
-578	dcim	0214_platform_rebuild	2026-05-01 15:47:11.79118+00
-579	dcim	0215_rackreservation_status	2026-05-01 15:47:11.839319+00
-580	dcim	0216_latitude_longitude_validators	2026-05-01 15:47:12.200508+00
-581	dcim	0217_poweroutlettemplate_color	2026-05-01 15:47:12.219933+00
-582	dcim	0218_owner	2026-05-01 15:47:14.807478+00
-583	dcim	0219_devicetype_device_count	2026-05-01 15:47:15.122435+00
-584	dcim	0220_cable_profile	2026-05-01 15:47:15.474856+00
-585	dcim	0221_cable_connector_positions	2026-05-01 15:47:16.410149+00
-586	dcim	0222_port_mappings	2026-05-01 15:47:16.948911+00
-587	dcim	0223_frontport_positions	2026-05-01 15:47:17.251349+00
-588	dcim	0224_add_comments_to_organizationalmodel	2026-05-01 15:47:17.548989+00
-589	tenancy	0012_contactassignment_custom_fields	2026-05-01 15:47:17.601576+00
-590	tenancy	0013_gfk_indexes	2026-05-01 15:47:17.653877+00
-591	tenancy	0014_contactassignment_ordering	2026-05-01 15:47:17.706333+00
-592	tenancy	0015_contactassignment_rename_content_type	2026-05-01 15:47:17.958423+00
-593	tenancy	0016_charfield_null_choices	2026-05-01 15:47:18.243725+00
-594	circuits	0043_circuittype_color	2026-05-01 15:47:18.288292+00
-595	circuits	0044_circuit_groups	2026-05-01 15:47:18.452677+00
-596	circuits	0045_circuit_distance	2026-05-01 15:47:18.580321+00
-597	circuits	0046_charfield_null_choices	2026-05-01 15:47:18.962125+00
-598	circuits	0047_circuittermination__termination	2026-05-01 15:47:19.133807+00
-599	circuits	0048_circuitterminations_cached_relations	2026-05-01 15:47:19.720622+00
-600	circuits	0049_natural_ordering	2026-05-01 15:47:19.811073+00
-601	circuits	0050_virtual_circuits	2026-05-01 15:47:20.088838+00
-602	circuits	0051_virtualcircuit_group_assignment	2026-05-01 15:47:20.671389+00
-603	circuits	0052_extend_circuit_abs_distance_upper_limit	2026-05-01 15:47:20.719058+00
-604	circuits	0053_owner	2026-05-01 15:47:21.392213+00
-605	circuits	0054_cable_connector_positions	2026-05-01 15:47:21.673146+00
-606	circuits	0055_add_comments_to_organizationalmodel	2026-05-01 15:47:21.825214+00
-607	circuits	0056_gfk_indexes	2026-05-01 15:47:21.877874+00
-608	core	0019_configrevision_active	2026-05-01 15:47:21.942916+00
-609	core	0020_owner	2026-05-01 15:47:22.008543+00
-610	core	0021_job_queue_name	2026-05-01 15:47:22.030475+00
-611	tenancy	0017_natural_ordering	2026-05-01 15:47:22.373176+00
-612	tenancy	0018_contact_groups	2026-05-01 15:47:22.734233+00
-613	tenancy	0019_contactgroup_comments_tenantgroup_comments	2026-05-01 15:47:22.827888+00
-614	tenancy	0020_remove_contactgroupmembership	2026-05-01 15:47:23.118067+00
-615	tenancy	0021_owner	2026-05-01 15:47:23.4341+00
-616	tenancy	0022_add_comments_to_organizationalmodel	2026-05-01 15:47:23.484499+00
-617	dcim	0225_gfk_indexes	2026-05-01 15:47:23.71023+00
-618	dcim	0226_add_mptt_tree_indexes	2026-05-01 15:47:24.096216+00
-619	dcim	0226_modulebay_rebuild_tree	2026-05-01 15:47:24.157736+00
-620	dcim	0227_alter_interface_speed_bigint	2026-05-01 15:47:24.381783+00
-621	django_rq	0001_initial	2026-05-01 15:47:24.388951+00
-622	django_rq	0002_delete_queue_create_dashboard	2026-05-01 15:47:24.452547+00
-623	virtualization	0023_virtualmachine_natural_ordering	2026-05-01 15:47:26.904081+00
-624	virtualization	0024_cluster_relax_uniqueness	2026-05-01 15:47:26.905349+00
-625	virtualization	0025_extend_tag_support	2026-05-01 15:47:26.906403+00
-626	virtualization	0026_vminterface_bridge	2026-05-01 15:47:26.907336+00
-627	virtualization	0027_standardize_id_fields	2026-05-01 15:47:26.908271+00
-628	virtualization	0028_vminterface_vrf	2026-05-01 15:47:26.909068+00
-629	virtualization	0029_created_datetimefield	2026-05-01 15:47:26.909932+00
-630	virtualization	0030_cluster_status	2026-05-01 15:47:26.910868+00
-631	virtualization	0031_virtualmachine_site_device	2026-05-01 15:47:26.912276+00
-632	virtualization	0032_virtualmachine_update_sites	2026-05-01 15:47:26.913982+00
-633	virtualization	0033_unique_constraints	2026-05-01 15:47:26.91556+00
-634	virtualization	0034_standardize_description_comments	2026-05-01 15:47:26.916841+00
-635	virtualization	0035_virtualmachine_interface_count	2026-05-01 15:47:26.918073+00
-636	virtualization	0036_virtualmachine_config_template	2026-05-01 15:47:26.918944+00
-637	virtualization	0037_protect_child_interfaces	2026-05-01 15:47:26.982991+00
-638	virtualization	0038_virtualdisk	2026-05-01 15:47:27.309572+00
-639	virtualization	0039_virtualmachine_serial_number	2026-05-01 15:47:27.358742+00
-640	virtualization	0040_convert_disk_size	2026-05-01 15:47:27.422371+00
-641	virtualization	0041_charfield_null_choices	2026-05-01 15:47:27.530966+00
-642	virtualization	0042_vminterface_vlan_translation_policy	2026-05-01 15:47:27.59887+00
-643	virtualization	0043_qinq_svlan	2026-05-01 15:47:27.964857+00
-644	virtualization	0044_cluster_scope	2026-05-01 15:47:28.14233+00
-645	virtualization	0045_clusters_cached_relations	2026-05-01 15:47:28.82436+00
-646	virtualization	0046_alter_cluster__location_alter_cluster__region_and_more	2026-05-01 15:47:29.096851+00
-647	virtualization	0047_natural_ordering	2026-05-01 15:47:29.618074+00
-648	virtualization	0048_populate_mac_addresses	2026-05-01 15:47:29.800017+00
-649	ipam	0076_natural_ordering	2026-05-01 15:47:30.192107+00
-650	ipam	0077_vlangroup_tenant	2026-05-01 15:47:30.260421+00
-651	ipam	0078_iprange_mark_utilized	2026-05-01 15:47:30.309404+00
-652	ipam	0079_add_service_fhrp_group_parent_gfk	2026-05-01 15:47:30.42999+00
-653	ipam	0080_populate_service_parent	2026-05-01 15:47:30.501646+00
-654	ipam	0081_remove_service_device_virtual_machine_add_parent_gfk_index	2026-05-01 15:47:30.982777+00
-655	ipam	0082_add_prefix_network_containment_indexes	2026-05-01 15:47:31.04905+00
-656	ipam	0083_vlangroup_populate_total_vlan_ids	2026-05-01 15:47:31.11341+00
-657	ipam	0084_owner	2026-05-01 15:47:32.487499+00
-658	ipam	0085_add_comments_to_organizationalmodel	2026-05-01 15:47:32.861635+00
-659	ipam	0086_gfk_indexes	2026-05-01 15:47:32.921242+00
-660	sessions	0001_initial	2026-05-01 15:47:32.926421+00
-661	social_django	0001_initial	2026-05-01 15:47:33.018561+00
-662	social_django	0002_add_related_name	2026-05-01 15:47:33.085198+00
-663	social_django	0003_alter_email_max_length	2026-05-01 15:47:33.090865+00
-664	social_django	0004_auto_20160423_0400	2026-05-01 15:47:33.102097+00
-665	social_django	0005_auto_20160727_2333	2026-05-01 15:47:33.10656+00
-666	social_django	0006_partial	2026-05-01 15:47:33.111198+00
-667	social_django	0007_code_timestamp	2026-05-01 15:47:33.116905+00
-668	social_django	0008_partial_timestamp	2026-05-01 15:47:33.121367+00
-669	social_django	0009_auto_20191118_0520	2026-05-01 15:47:33.14129+00
-670	social_django	0010_uid_db_index	2026-05-01 15:47:33.153084+00
-671	social_django	0011_alter_id_fields	2026-05-01 15:47:33.181132+00
-672	social_django	0012_usersocialauth_extra_data_new	2026-05-01 15:47:33.195135+00
-673	social_django	0013_migrate_extra_data	2026-05-01 15:47:33.261293+00
-674	social_django	0014_remove_usersocialauth_extra_data	2026-05-01 15:47:33.276423+00
-675	social_django	0015_rename_extra_data_new_usersocialauth_extra_data	2026-05-01 15:47:33.291062+00
-676	social_django	0016_alter_usersocialauth_extra_data	2026-05-01 15:47:33.301975+00
-677	social_django	0017_usersocialauth_user_social_auth_uid_required	2026-05-01 15:47:33.31464+00
-678	taggit	0001_initial	2026-05-01 15:47:33.556084+00
-679	taggit	0002_auto_20150616_2121	2026-05-01 15:47:33.57542+00
-680	taggit	0003_taggeditem_add_unique_index	2026-05-01 15:47:33.594518+00
-681	taggit	0004_alter_taggeditem_content_type_alter_taggeditem_tag	2026-05-01 15:47:33.730208+00
-682	taggit	0005_auto_20220424_2025	2026-05-01 15:47:33.735691+00
-683	taggit	0006_rename_taggeditem_content_type_object_id_taggit_tagg_content_8fc721_idx	2026-05-01 15:47:33.773275+00
-684	tenancy	0023_add_mptt_tree_indexes	2026-05-01 15:47:33.882816+00
-685	thumbnail	0001_initial	2026-05-01 15:47:33.888343+00
-686	virtualization	0049_owner	2026-05-01 15:47:34.475402+00
-687	virtualization	0050_virtualmachine_start_on_boot	2026-05-01 15:47:34.531675+00
-688	virtualization	0051_add_comments_to_organizationalmodel	2026-05-01 15:47:34.642842+00
-689	virtualization	0052_gfk_indexes	2026-05-01 15:47:34.703161+00
-690	vpn	0001_initial	2026-05-01 15:47:35.938451+00
-691	vpn	0002_move_l2vpn	2026-05-01 15:47:36.36176+00
-692	vpn	0003_ipaddress_multiple_tunnel_terminations	2026-05-01 15:47:36.44036+00
-693	vpn	0004_alter_ikepolicy_mode	2026-05-01 15:47:36.497589+00
-694	vpn	0005_rename_indexes	2026-05-01 15:47:36.51185+00
-695	vpn	0006_charfield_null_choices	2026-05-01 15:47:37.02255+00
-696	vpn	0007_natural_ordering	2026-05-01 15:47:37.436383+00
-697	vpn	0008_add_l2vpn_status	2026-05-01 15:47:37.49413+00
-698	vpn	0009_remove_redundant_indexes	2026-05-01 15:47:37.779146+00
-699	vpn	0010_owner	2026-05-01 15:47:38.554271+00
-700	vpn	0011_add_comments_to_organizationalmodel	2026-05-01 15:47:38.612906+00
-701	wireless	0009_wirelesslink_distance	2026-05-01 15:47:38.774205+00
-702	wireless	0010_charfield_null_choices	2026-05-01 15:47:39.315837+00
-703	wireless	0011_wirelesslan__location_wirelesslan__region_and_more	2026-05-01 15:47:39.898909+00
-704	wireless	0012_alter_wirelesslan__location_and_more	2026-05-01 15:47:40.194452+00
-705	wireless	0013_natural_ordering	2026-05-01 15:47:40.250293+00
-706	wireless	0014_wirelesslangroup_comments	2026-05-01 15:47:40.47229+00
-707	wireless	0015_extend_wireless_link_abs_distance_upper_limit	2026-05-01 15:47:40.5274+00
-708	wireless	0016_owner	2026-05-01 15:47:40.751829+00
-709	wireless	0017_gfk_indexes	2026-05-01 15:47:40.815128+00
-710	wireless	0018_add_mptt_tree_indexes	2026-05-01 15:47:40.873388+00
-711	core	0001_squashed_0005	2026-05-01 15:47:40.87814+00
-712	circuits	0003_squashed_0037	2026-05-01 15:47:40.87932+00
-713	circuits	0038_squashed_0042	2026-05-01 15:47:40.880373+00
-714	circuits	0001_squashed	2026-05-01 15:47:40.8813+00
-715	circuits	0002_squashed_0029	2026-05-01 15:47:40.882339+00
-716	dcim	0160_squashed_0166	2026-05-01 15:47:40.883791+00
-717	dcim	0167_squashed_0182	2026-05-01 15:47:40.884879+00
-718	dcim	0002_squashed	2026-05-01 15:47:40.886081+00
-719	dcim	0001_squashed	2026-05-01 15:47:40.886956+00
-720	dcim	0131_squashed_0159	2026-05-01 15:47:40.887909+00
-721	dcim	0003_squashed_0130	2026-05-01 15:47:40.888828+00
-722	ipam	0054_squashed_0067	2026-05-01 15:47:40.889846+00
-723	ipam	0047_squashed_0053	2026-05-01 15:47:40.890832+00
-724	ipam	0001_squashed	2026-05-01 15:47:40.891828+00
-725	ipam	0002_squashed_0046	2026-05-01 15:47:40.892964+00
-726	extras	0002_squashed_0059	2026-05-01 15:47:40.894094+00
-727	extras	0001_squashed	2026-05-01 15:47:40.895167+00
-728	extras	0060_squashed_0086	2026-05-01 15:47:40.896248+00
-729	extras	0087_squashed_0098	2026-05-01 15:47:40.897269+00
-730	tenancy	0002_squashed_0011	2026-05-01 15:47:40.898245+00
-731	tenancy	0001_squashed_0012	2026-05-01 15:47:40.89914+00
-732	users	0001_squashed_0011	2026-05-01 15:47:40.900092+00
-733	users	0002_squashed_0004	2026-05-01 15:47:40.900967+00
-734	virtualization	0001_squashed_0022	2026-05-01 15:47:40.903484+00
-735	virtualization	0023_squashed_0036	2026-05-01 15:47:40.904513+00
-736	wireless	0001_squashed_0008	2026-05-01 15:47:40.905629+00
+1	contenttypes	0001_initial	2026-12-23 14:04:36.039525+00
+2	contenttypes	0002_remove_content_type_name	2026-12-23 14:04:36.044357+00
+3	auth	0001_initial	2026-12-23 14:04:36.05167+00
+4	auth	0002_alter_permission_name_max_length	2026-12-23 14:04:36.0536+00
+5	auth	0003_alter_user_email_max_length	2026-12-23 14:04:36.056703+00
+6	auth	0004_alter_user_username_opts	2026-12-23 14:04:36.058472+00
+7	auth	0005_alter_user_last_login_null	2026-12-23 14:04:36.060559+00
+8	auth	0006_require_contenttypes_0002	2026-12-23 14:04:36.061325+00
+9	auth	0007_alter_validators_add_error_messages	2026-12-23 14:04:36.063039+00
+10	auth	0008_alter_user_username_max_length	2026-12-23 14:04:36.066022+00
+11	auth	0009_alter_user_last_name_max_length	2026-12-23 14:04:36.067587+00
+12	auth	0010_alter_group_name_max_length	2026-12-23 14:04:36.069761+00
+13	auth	0011_update_proxy_permissions	2026-12-23 14:04:36.071566+00
+14	auth	0012_alter_user_first_name_max_length	2026-12-23 14:04:36.073285+00
+15	users	0001_api_tokens	2026-12-23 14:04:36.092838+00
+16	users	0002_unicode_literals	2026-12-23 14:04:36.093541+00
+17	users	0003_token_permissions	2026-12-23 14:04:36.094144+00
+18	users	0004_standardize_description	2026-12-23 14:04:36.094781+00
+19	users	0005_userconfig	2026-12-23 14:04:36.095413+00
+20	users	0006_create_userconfigs	2026-12-23 14:04:36.096031+00
+21	users	0007_proxy_group_user	2026-12-23 14:04:36.096624+00
+22	users	0008_objectpermission	2026-12-23 14:04:36.097264+00
+23	users	0009_replicate_permissions	2026-12-23 14:04:36.097763+00
+24	users	0010_update_jsonfield	2026-12-23 14:04:36.098267+00
+25	users	0011_standardize_models	2026-12-23 14:04:36.098752+00
+26	users	0001_squashed_0011	2026-12-23 14:04:36.099232+00
+27	users	0002_standardize_id_fields	2026-12-23 14:04:36.116001+00
+28	users	0003_token_allowed_ips_last_used	2026-12-23 14:04:36.116235+00
+29	users	0004_netboxgroup_netboxuser	2026-12-23 14:04:36.116419+00
+30	users	0002_squashed_0004	2026-12-23 14:04:36.116621+00
+31	account	0001_initial	2026-12-23 14:04:36.117791+00
+32	extras	0001_initial	2026-12-23 14:04:36.20862+00
+33	extras	0001_squashed	2026-12-23 14:04:36.209495+00
+34	tenancy	0001_initial	2026-12-23 14:04:36.220164+00
+35	tenancy	0002_tenant_group_optional	2026-12-23 14:04:36.220716+00
+36	tenancy	0003_unicode_literals	2026-12-23 14:04:36.221249+00
+37	tenancy	0004_tags	2026-12-23 14:04:36.22173+00
+38	tenancy	0005_change_logging	2026-12-23 14:04:36.222237+00
+39	tenancy	0006_custom_tag_models	2026-12-23 14:04:36.222686+00
+40	tenancy	0007_nested_tenantgroups	2026-12-23 14:04:36.223107+00
+41	tenancy	0008_nested_tenantgroups_rebuild	2026-12-23 14:04:36.223612+00
+42	tenancy	0009_standardize_description	2026-12-23 14:04:36.225103+00
+43	tenancy	0010_custom_field_data	2026-12-23 14:04:36.225703+00
+44	tenancy	0011_standardize_name_length	2026-12-23 14:04:36.226384+00
+45	tenancy	0012_standardize_models	2026-12-23 14:04:36.226935+00
+46	tenancy	0001_squashed_0012	2026-12-23 14:04:36.227434+00
+47	dcim	0001_initial	2026-12-23 14:04:36.268794+00
+48	dcim	0001_squashed	2026-12-23 14:04:36.26957+00
+49	dcim	0002_auto_20160622_1821	2026-12-23 14:04:36.744291+00
+50	dcim	0002_squashed	2026-12-23 14:04:36.745031+00
+51	ipam	0001_initial	2026-12-23 14:04:36.815671+00
+52	ipam	0001_squashed	2026-12-23 14:04:36.816594+00
+53	virtualization	0001_virtualization	2026-12-23 14:04:36.933899+00
+54	virtualization	0002_virtualmachine_add_status	2026-12-23 14:04:36.934796+00
+55	virtualization	0003_cluster_add_site	2026-12-23 14:04:36.935341+00
+56	virtualization	0004_virtualmachine_add_role	2026-12-23 14:04:36.935833+00
+57	virtualization	0005_django2	2026-12-23 14:04:36.936383+00
+58	virtualization	0006_tags	2026-12-23 14:04:36.936972+00
+59	virtualization	0007_change_logging	2026-12-23 14:04:36.937425+00
+60	virtualization	0008_virtualmachine_local_context_data	2026-12-23 14:04:36.937924+00
+61	virtualization	0009_custom_tag_models	2026-12-23 14:04:36.938505+00
+62	virtualization	0010_cluster_add_tenant	2026-12-23 14:04:36.938906+00
+63	virtualization	0011_3569_virtualmachine_fields	2026-12-23 14:04:36.939313+00
+64	virtualization	0012_vm_name_nonunique	2026-12-23 14:04:36.939693+00
+65	virtualization	0013_deterministic_ordering	2026-12-23 14:04:36.940107+00
+66	virtualization	0014_standardize_description	2026-12-23 14:04:36.940542+00
+67	virtualization	0015_vminterface	2026-12-23 14:04:36.940953+00
+68	virtualization	0016_replicate_interfaces	2026-12-23 14:04:36.941395+00
+69	virtualization	0017_update_jsonfield	2026-12-23 14:04:36.941813+00
+70	virtualization	0018_custom_field_data	2026-12-23 14:04:36.94226+00
+71	virtualization	0019_standardize_name_length	2026-12-23 14:04:36.942684+00
+72	virtualization	0020_standardize_models	2026-12-23 14:04:36.943106+00
+73	virtualization	0021_virtualmachine_vcpus_decimal	2026-12-23 14:04:36.943622+00
+74	virtualization	0022_vminterface_parent	2026-12-23 14:04:36.944094+00
+75	virtualization	0001_squashed_0022	2026-12-23 14:04:36.944529+00
+76	extras	0002_custom_fields	2026-12-23 14:04:37.241496+00
+77	extras	0003_exporttemplate_add_description	2026-12-23 14:04:37.242357+00
+78	extras	0004_topologymap_change_comma_to_semicolon	2026-12-23 14:04:37.242962+00
+79	extras	0005_useraction_add_bulk_create	2026-12-23 14:04:37.243504+00
+80	extras	0006_add_imageattachments	2026-12-23 14:04:37.244097+00
+81	extras	0007_unicode_literals	2026-12-23 14:04:37.24467+00
+82	extras	0008_reports	2026-12-23 14:04:37.245223+00
+83	extras	0009_topologymap_type	2026-12-23 14:04:37.245743+00
+84	extras	0010_customfield_filter_logic	2026-12-23 14:04:37.246269+00
+85	extras	0011_django2	2026-12-23 14:04:37.246805+00
+86	extras	0012_webhooks	2026-12-23 14:04:37.247379+00
+87	extras	0013_objectchange	2026-12-23 14:04:37.247918+00
+88	extras	0014_configcontexts	2026-12-23 14:04:37.248451+00
+89	extras	0015_remove_useraction	2026-12-23 14:04:37.248983+00
+90	extras	0016_exporttemplate_add_cable	2026-12-23 14:04:37.249474+00
+91	extras	0017_exporttemplate_mime_type_length	2026-12-23 14:04:37.250019+00
+92	extras	0018_exporttemplate_add_jinja2	2026-12-23 14:04:37.250552+00
+93	extras	0019_tag_taggeditem	2026-12-23 14:04:37.251056+00
+94	extras	0020_tag_data	2026-12-23 14:04:37.251556+00
+95	extras	0021_add_color_comments_changelog_to_tag	2026-12-23 14:04:37.25207+00
+96	extras	0022_custom_links	2026-12-23 14:04:37.252594+00
+97	extras	0023_fix_tag_sequences	2026-12-23 14:04:37.253102+00
+98	extras	0024_scripts	2026-12-23 14:04:37.253617+00
+99	extras	0025_objectchange_time_index	2026-12-23 14:04:37.254131+00
+100	extras	0026_webhook_ca_file_path	2026-12-23 14:04:37.254655+00
+101	extras	0027_webhook_additional_headers	2026-12-23 14:04:37.255164+00
+102	extras	0028_remove_topology_maps	2026-12-23 14:04:37.255701+00
+103	extras	0029_3569_customfield_fields	2026-12-23 14:04:37.256217+00
+104	extras	0030_3569_objectchange_fields	2026-12-23 14:04:37.256657+00
+105	extras	0031_3569_exporttemplate_fields	2026-12-23 14:04:37.257113+00
+106	extras	0032_3569_webhook_fields	2026-12-23 14:04:37.257614+00
+107	extras	0033_graph_type_template_language	2026-12-23 14:04:37.258071+00
+108	extras	0034_configcontext_tags	2026-12-23 14:04:37.258564+00
+109	extras	0035_deterministic_ordering	2026-12-23 14:04:37.259023+00
+110	extras	0036_contenttype_filters_to_q_objects	2026-12-23 14:04:37.259475+00
+111	extras	0037_configcontexts_clusters	2026-12-23 14:04:37.259923+00
+112	extras	0038_webhook_template_support	2026-12-23 14:04:37.260396+00
+113	extras	0039_update_features_content_types	2026-12-23 14:04:37.260881+00
+114	extras	0040_standardize_description	2026-12-23 14:04:37.261352+00
+115	extras	0041_tag_description	2026-12-23 14:04:37.261843+00
+116	extras	0042_customfield_manager	2026-12-23 14:04:37.262331+00
+117	extras	0043_report	2026-12-23 14:04:37.262807+00
+118	extras	0044_jobresult	2026-12-23 14:04:37.263279+00
+119	extras	0045_configcontext_changelog	2026-12-23 14:04:37.263707+00
+120	extras	0046_update_jsonfield	2026-12-23 14:04:37.264156+00
+121	extras	0047_tag_ordering	2026-12-23 14:04:37.264601+00
+122	extras	0048_exporttemplate_remove_template_language	2026-12-23 14:04:37.265071+00
+123	extras	0049_remove_graph	2026-12-23 14:04:37.265562+00
+124	extras	0050_customfield_changes	2026-12-23 14:04:37.266022+00
+125	extras	0051_migrate_customfields	2026-12-23 14:04:37.266437+00
+126	extras	0052_customfield_cleanup	2026-12-23 14:04:37.266891+00
+127	extras	0053_rename_webhook_obj_type	2026-12-23 14:04:37.267366+00
+128	extras	0054_standardize_models	2026-12-23 14:04:37.267802+00
+129	extras	0055_objectchange_data	2026-12-23 14:04:37.268276+00
+130	extras	0056_extend_configcontext	2026-12-23 14:04:37.268729+00
+131	extras	0057_customlink_rename_fields	2026-12-23 14:04:37.269197+00
+132	extras	0058_journalentry	2026-12-23 14:04:37.269624+00
+133	extras	0059_exporttemplate_as_attachment	2026-12-23 14:04:37.270084+00
+134	extras	0002_squashed_0059	2026-12-23 14:04:37.270572+00
+135	tenancy	0002_tenant_ordering	2026-12-23 14:04:37.65754+00
+136	tenancy	0003_contacts	2026-12-23 14:04:37.658254+00
+137	tenancy	0004_extend_tag_support	2026-12-23 14:04:37.658771+00
+138	tenancy	0005_standardize_id_fields	2026-12-23 14:04:37.659268+00
+139	tenancy	0006_created_datetimefield	2026-12-23 14:04:37.659681+00
+140	tenancy	0007_contact_link	2026-12-23 14:04:37.660215+00
+141	tenancy	0008_unique_constraints	2026-12-23 14:04:37.660877+00
+142	tenancy	0009_standardize_description_comments	2026-12-23 14:04:37.661355+00
+143	tenancy	0010_tenant_relax_uniqueness	2026-12-23 14:04:37.661781+00
+144	tenancy	0011_contactassignment_tags	2026-12-23 14:04:37.662244+00
+145	tenancy	0002_squashed_0011	2026-12-23 14:04:37.662723+00
+146	dcim	0003_auto_20160628_1721	2026-12-23 14:04:39.06902+00
+147	dcim	0004_auto_20160701_2049	2026-12-23 14:04:39.069887+00
+148	dcim	0005_auto_20160706_1722	2026-12-23 14:04:39.07052+00
+149	dcim	0006_add_device_primary_ip4_ip6	2026-12-23 14:04:39.071131+00
+150	dcim	0007_device_copy_primary_ip	2026-12-23 14:04:39.071802+00
+151	dcim	0008_device_remove_primary_ip	2026-12-23 14:04:39.07244+00
+152	dcim	0009_site_32bit_asn_support	2026-12-23 14:04:39.073027+00
+153	dcim	0010_devicebay_installed_device_set_null	2026-12-23 14:04:39.073648+00
+154	dcim	0011_devicetype_part_number	2026-12-23 14:04:39.074208+00
+155	dcim	0012_site_rack_device_add_tenant	2026-12-23 14:04:39.074747+00
+156	dcim	0013_add_interface_form_factors	2026-12-23 14:04:39.075379+00
+157	dcim	0014_rack_add_type_width	2026-12-23 14:04:39.076038+00
+158	dcim	0015_rack_add_u_height_validator	2026-12-23 14:04:39.076626+00
+159	dcim	0016_module_add_manufacturer	2026-12-23 14:04:39.077257+00
+160	dcim	0017_rack_add_role	2026-12-23 14:04:39.077826+00
+161	dcim	0018_device_add_asset_tag	2026-12-23 14:04:39.078396+00
+162	dcim	0019_new_iface_form_factors	2026-12-23 14:04:39.078965+00
+163	dcim	0020_rack_desc_units	2026-12-23 14:04:39.079543+00
+164	dcim	0021_add_ff_flexstack	2026-12-23 14:04:39.08147+00
+165	dcim	0022_color_names_to_rgb	2026-12-23 14:04:39.082095+00
+166	dcim	0023_devicetype_comments	2026-12-23 14:04:39.082744+00
+167	dcim	0024_site_add_contact_fields	2026-12-23 14:04:39.083397+00
+168	dcim	0025_devicetype_add_interface_ordering	2026-12-23 14:04:39.084008+00
+169	dcim	0026_add_rack_reservations	2026-12-23 14:04:39.084513+00
+170	dcim	0027_device_add_site	2026-12-23 14:04:39.085013+00
+171	dcim	0028_device_copy_rack_to_site	2026-12-23 14:04:39.085567+00
+172	dcim	0029_allow_rackless_devices	2026-12-23 14:04:39.086256+00
+173	dcim	0030_interface_add_lag	2026-12-23 14:04:39.086882+00
+174	dcim	0031_regions	2026-12-23 14:04:39.087453+00
+175	dcim	0032_device_increase_name_length	2026-12-23 14:04:39.08807+00
+176	dcim	0033_rackreservation_rack_editable	2026-12-23 14:04:39.08868+00
+177	dcim	0034_rename_module_to_inventoryitem	2026-12-23 14:04:39.089317+00
+178	dcim	0035_device_expand_status_choices	2026-12-23 14:04:39.089886+00
+179	dcim	0036_add_ff_juniper_vcp	2026-12-23 14:04:39.090377+00
+180	dcim	0037_unicode_literals	2026-12-23 14:04:39.090818+00
+181	dcim	0038_wireless_interfaces	2026-12-23 14:04:39.091318+00
+182	dcim	0039_interface_add_enabled_mtu	2026-12-23 14:04:39.091789+00
+183	dcim	0040_inventoryitem_add_asset_tag_description	2026-12-23 14:04:39.092247+00
+184	dcim	0041_napalm_integration	2026-12-23 14:04:39.092739+00
+185	dcim	0042_interface_ff_10ge_cx4	2026-12-23 14:04:39.093272+00
+186	dcim	0043_device_component_name_lengths	2026-12-23 14:04:39.093768+00
+187	dcim	0044_virtualization	2026-12-23 14:04:39.09432+00
+188	dcim	0045_devicerole_vm_role	2026-12-23 14:04:39.094846+00
+189	dcim	0046_rack_lengthen_facility_id	2026-12-23 14:04:39.095355+00
+190	dcim	0047_more_100ge_form_factors	2026-12-23 14:04:39.095847+00
+191	dcim	0048_rack_serial	2026-12-23 14:04:39.096323+00
+192	dcim	0049_rackreservation_change_user	2026-12-23 14:04:39.096808+00
+193	dcim	0050_interface_vlan_tagging	2026-12-23 14:04:39.097296+00
+194	dcim	0051_rackreservation_tenant	2026-12-23 14:04:39.097728+00
+195	dcim	0052_virtual_chassis	2026-12-23 14:04:39.098165+00
+196	dcim	0053_platform_manufacturer	2026-12-23 14:04:39.098682+00
+197	dcim	0054_site_status_timezone_description	2026-12-23 14:04:39.099144+00
+198	dcim	0055_virtualchassis_ordering	2026-12-23 14:04:39.099668+00
+199	dcim	0056_django2	2026-12-23 14:04:39.100143+00
+200	dcim	0057_tags	2026-12-23 14:04:39.100667+00
+201	dcim	0058_relax_rack_naming_constraints	2026-12-23 14:04:39.101154+00
+202	dcim	0059_site_latitude_longitude	2026-12-23 14:04:39.101648+00
+203	dcim	0060_change_logging	2026-12-23 14:04:39.102117+00
+204	dcim	0061_platform_napalm_args	2026-12-23 14:04:39.102633+00
+205	dcim	0062_interface_mtu	2026-12-23 14:04:39.103082+00
+206	dcim	0063_device_local_context_data	2026-12-23 14:04:39.103558+00
+207	dcim	0064_remove_platform_rpc_client	2026-12-23 14:04:39.104033+00
+208	dcim	0065_front_rear_ports	2026-12-23 14:04:39.104497+00
+209	dcim	0066_cables	2026-12-23 14:04:39.104997+00
+210	dcim	0067_device_type_remove_qualifiers	2026-12-23 14:04:39.105463+00
+211	dcim	0068_rack_new_fields	2026-12-23 14:04:39.105965+00
+212	dcim	0069_deprecate_nullablecharfield	2026-12-23 14:04:39.106421+00
+213	dcim	0070_custom_tag_models	2026-12-23 14:04:39.106857+00
+214	dcim	0071_device_components_add_description	2026-12-23 14:04:39.107359+00
+215	dcim	0072_powerfeeds	2026-12-23 14:04:39.10782+00
+216	dcim	0073_interface_form_factor_to_type	2026-12-23 14:04:39.108347+00
+217	dcim	0074_increase_field_length_platform_name_slug	2026-12-23 14:04:39.109005+00
+218	dcim	0075_cable_devices	2026-12-23 14:04:39.109441+00
+219	dcim	0076_console_port_types	2026-12-23 14:04:39.109886+00
+220	dcim	0077_power_types	2026-12-23 14:04:39.110368+00
+221	dcim	0078_3569_site_fields	2026-12-23 14:04:39.11085+00
+222	dcim	0079_3569_rack_fields	2026-12-23 14:04:39.11133+00
+223	dcim	0080_3569_devicetype_fields	2026-12-23 14:04:39.111812+00
+224	dcim	0081_3569_device_fields	2026-12-23 14:04:39.112321+00
+225	dcim	0082_3569_interface_fields	2026-12-23 14:04:39.112798+00
+226	dcim	0082_3569_port_fields	2026-12-23 14:04:39.113292+00
+227	dcim	0083_3569_cable_fields	2026-12-23 14:04:39.11377+00
+228	dcim	0084_3569_powerfeed_fields	2026-12-23 14:04:39.114228+00
+229	dcim	0085_3569_poweroutlet_fields	2026-12-23 14:04:39.114693+00
+230	dcim	0086_device_name_nonunique	2026-12-23 14:04:39.115133+00
+231	dcim	0087_role_descriptions	2026-12-23 14:04:39.115666+00
+232	dcim	0088_powerfeed_available_power	2026-12-23 14:04:39.116161+00
+233	dcim	0089_deterministic_ordering	2026-12-23 14:04:39.116672+00
+234	dcim	0090_cable_termination_models	2026-12-23 14:04:39.117147+00
+235	dcim	0091_interface_type_other	2026-12-23 14:04:39.117623+00
+236	dcim	0092_fix_rack_outer_unit	2026-12-23 14:04:39.118116+00
+237	dcim	0093_device_component_ordering	2026-12-23 14:04:39.118611+00
+238	dcim	0094_device_component_template_ordering	2026-12-23 14:04:39.119077+00
+239	dcim	0095_primary_model_ordering	2026-12-23 14:04:39.119568+00
+240	dcim	0096_interface_ordering	2026-12-23 14:04:39.120061+00
+241	dcim	0097_interfacetemplate_type_other	2026-12-23 14:04:39.120536+00
+242	dcim	0098_devicetype_images	2026-12-23 14:04:39.120996+00
+243	dcim	0099_powerfeed_negative_voltage	2026-12-23 14:04:39.121469+00
+244	dcim	0100_mptt_remove_indexes	2026-12-23 14:04:39.123227+00
+245	dcim	0101_nested_rackgroups	2026-12-23 14:04:39.12372+00
+246	dcim	0102_nested_rackgroups_rebuild	2026-12-23 14:04:39.12416+00
+247	dcim	0103_standardize_description	2026-12-23 14:04:39.124609+00
+248	dcim	0104_correct_infiniband_types	2026-12-23 14:04:39.125087+00
+249	dcim	0105_interface_name_collation	2026-12-23 14:04:39.12556+00
+250	dcim	0106_role_default_color	2026-12-23 14:04:39.126007+00
+251	dcim	0107_component_labels	2026-12-23 14:04:39.126459+00
+252	dcim	0108_add_tags	2026-12-23 14:04:39.126897+00
+253	dcim	0109_interface_remove_vm	2026-12-23 14:04:39.127369+00
+254	dcim	0110_virtualchassis_name	2026-12-23 14:04:39.127803+00
+255	dcim	0111_component_template_description	2026-12-23 14:04:39.128291+00
+256	dcim	0112_standardize_components	2026-12-23 14:04:39.128749+00
+257	dcim	0113_nullbooleanfield_to_booleanfield	2026-12-23 14:04:39.129244+00
+258	dcim	0114_update_jsonfield	2026-12-23 14:04:39.129724+00
+259	dcim	0115_rackreservation_order	2026-12-23 14:04:39.130169+00
+260	dcim	0116_rearport_max_positions	2026-12-23 14:04:39.130644+00
+261	dcim	0117_custom_field_data	2026-12-23 14:04:39.131128+00
+262	dcim	0118_inventoryitem_mptt	2026-12-23 14:04:39.131665+00
+263	dcim	0119_inventoryitem_mptt_rebuild	2026-12-23 14:04:39.132099+00
+264	dcim	0120_cache_cable_peer	2026-12-23 14:04:39.132579+00
+265	dcim	0121_cablepath	2026-12-23 14:04:39.133057+00
+266	dcim	0122_standardize_name_length	2026-12-23 14:04:39.133514+00
+267	dcim	0123_standardize_models	2026-12-23 14:04:39.133951+00
+268	dcim	0124_mark_connected	2026-12-23 14:04:39.134414+00
+269	dcim	0125_console_port_speed	2026-12-23 14:04:39.134846+00
+270	dcim	0126_rename_rackgroup_location	2026-12-23 14:04:39.135329+00
+271	dcim	0127_device_location	2026-12-23 14:04:39.13578+00
+272	dcim	0128_device_location_populate	2026-12-23 14:04:39.136297+00
+273	dcim	0129_interface_parent	2026-12-23 14:04:39.136776+00
+274	dcim	0130_sitegroup	2026-12-23 14:04:39.137232+00
+275	dcim	0003_squashed_0130	2026-12-23 14:04:39.137694+00
+276	ipam	0002_vrf_add_enforce_unique	2026-12-23 14:04:39.603749+00
+277	ipam	0003_ipam_add_vlangroups	2026-12-23 14:04:39.604768+00
+278	ipam	0004_ipam_vlangroup_uniqueness	2026-12-23 14:04:39.605355+00
+279	ipam	0005_auto_20160725_1842	2026-12-23 14:04:39.605949+00
+280	ipam	0006_vrf_vlan_add_tenant	2026-12-23 14:04:39.606514+00
+281	ipam	0007_prefix_ipaddress_add_tenant	2026-12-23 14:04:39.607061+00
+282	ipam	0008_prefix_change_order	2026-12-23 14:04:39.607583+00
+283	ipam	0009_ipaddress_add_status	2026-12-23 14:04:39.608154+00
+284	ipam	0010_ipaddress_help_texts	2026-12-23 14:04:39.608723+00
+285	ipam	0011_rir_add_is_private	2026-12-23 14:04:39.60931+00
+286	ipam	0012_services	2026-12-23 14:04:39.609838+00
+287	ipam	0013_prefix_add_is_pool	2026-12-23 14:04:39.610393+00
+288	ipam	0014_ipaddress_status_add_deprecated	2026-12-23 14:04:39.610932+00
+289	ipam	0015_global_vlans	2026-12-23 14:04:39.611442+00
+290	ipam	0016_unicode_literals	2026-12-23 14:04:39.611976+00
+291	ipam	0017_ipaddress_roles	2026-12-23 14:04:39.612501+00
+292	ipam	0018_remove_service_uniqueness_constraint	2026-12-23 14:04:39.613068+00
+293	ipam	0019_virtualization	2026-12-23 14:04:39.61361+00
+294	ipam	0020_ipaddress_add_role_carp	2026-12-23 14:04:39.614144+00
+295	ipam	0021_vrf_ordering	2026-12-23 14:04:39.614703+00
+296	ipam	0022_tags	2026-12-23 14:04:39.615223+00
+297	ipam	0023_change_logging	2026-12-23 14:04:39.615793+00
+298	ipam	0024_vrf_allow_null_rd	2026-12-23 14:04:39.616284+00
+299	ipam	0025_custom_tag_models	2026-12-23 14:04:39.616729+00
+300	ipam	0026_prefix_ordering_vrf_nulls_first	2026-12-23 14:04:39.61722+00
+301	ipam	0027_ipaddress_add_dns_name	2026-12-23 14:04:39.617691+00
+302	ipam	0028_3569_prefix_fields	2026-12-23 14:04:39.618146+00
+303	ipam	0029_3569_ipaddress_fields	2026-12-23 14:04:39.618622+00
+304	ipam	0030_3569_vlan_fields	2026-12-23 14:04:39.619137+00
+305	ipam	0031_3569_service_fields	2026-12-23 14:04:39.619642+00
+306	ipam	0032_role_description	2026-12-23 14:04:39.620134+00
+307	ipam	0033_deterministic_ordering	2026-12-23 14:04:39.620649+00
+308	ipam	0034_fix_ipaddress_status_dhcp	2026-12-23 14:04:39.621138+00
+309	ipam	0035_drop_ip_family	2026-12-23 14:04:39.621648+00
+310	ipam	0036_standardize_description	2026-12-23 14:04:39.622119+00
+311	ipam	0037_ipaddress_assignment	2026-12-23 14:04:39.622613+00
+312	ipam	0038_custom_field_data	2026-12-23 14:04:39.623074+00
+313	ipam	0039_service_ports_array	2026-12-23 14:04:39.623513+00
+314	ipam	0040_service_drop_port	2026-12-23 14:04:39.623992+00
+315	ipam	0041_routetarget	2026-12-23 14:04:39.624423+00
+316	ipam	0042_standardize_name_length	2026-12-23 14:04:39.624861+00
+317	ipam	0043_add_tenancy_to_aggregates	2026-12-23 14:04:39.625365+00
+318	ipam	0044_standardize_models	2026-12-23 14:04:39.62585+00
+319	ipam	0045_vlangroup_scope	2026-12-23 14:04:39.626329+00
+320	ipam	0046_set_vlangroup_scope_types	2026-12-23 14:04:39.626754+00
+321	ipam	0002_squashed_0046	2026-12-23 14:04:39.627224+00
+322	wireless	0001_wireless	2026-12-23 14:04:39.775491+00
+323	wireless	0002_standardize_id_fields	2026-12-23 14:04:39.776226+00
+324	wireless	0003_created_datetimefield	2026-12-23 14:04:39.776774+00
+325	wireless	0004_wireless_tenancy	2026-12-23 14:04:39.777307+00
+326	wireless	0005_wirelesslink_interface_types	2026-12-23 14:04:39.777839+00
+327	wireless	0006_unique_constraints	2026-12-23 14:04:39.778362+00
+328	wireless	0007_standardize_description_comments	2026-12-23 14:04:39.778857+00
+329	wireless	0008_wirelesslan_status	2026-12-23 14:04:39.779327+00
+330	wireless	0001_squashed_0008	2026-12-23 14:04:39.779822+00
+331	ipam	0047_prefix_depth_children	2026-12-23 14:04:40.146031+00
+332	ipam	0048_prefix_populate_depth_children	2026-12-23 14:04:40.146921+00
+333	ipam	0049_prefix_mark_utilized	2026-12-23 14:04:40.147484+00
+334	ipam	0050_iprange	2026-12-23 14:04:40.148118+00
+335	ipam	0051_extend_tag_support	2026-12-23 14:04:40.148705+00
+336	ipam	0052_fhrpgroup	2026-12-23 14:04:40.149279+00
+337	ipam	0053_asn_model	2026-12-23 14:04:40.149874+00
+338	ipam	0047_squashed_0053	2026-12-23 14:04:40.150394+00
+339	dcim	0131_consoleport_speed	2026-12-23 14:04:45.233313+00
+340	dcim	0132_cable_length	2026-12-23 14:04:45.234543+00
+341	dcim	0133_port_colors	2026-12-23 14:04:45.235195+00
+342	dcim	0134_interface_wwn_bridge	2026-12-23 14:04:45.235859+00
+343	dcim	0135_tenancy_extensions	2026-12-23 14:04:45.236485+00
+344	dcim	0136_device_airflow	2026-12-23 14:04:45.237079+00
+345	dcim	0137_relax_uniqueness_constraints	2026-12-23 14:04:45.237796+00
+346	dcim	0138_extend_tag_support	2026-12-23 14:04:45.238368+00
+347	dcim	0139_rename_cable_peer	2026-12-23 14:04:45.238863+00
+348	dcim	0140_wireless	2026-12-23 14:04:45.239508+00
+349	dcim	0141_asn_model	2026-12-23 14:04:45.24001+00
+350	dcim	0142_rename_128gfc_qsfp28	2026-12-23 14:04:45.240473+00
+351	dcim	0143_remove_primary_for_related_name	2026-12-23 14:04:45.241077+00
+352	dcim	0144_fix_cable_abs_length	2026-12-23 14:04:45.241631+00
+353	dcim	0145_site_remove_deprecated_fields	2026-12-23 14:04:45.242168+00
+354	dcim	0146_modules	2026-12-23 14:04:45.242708+00
+355	dcim	0147_inventoryitemrole	2026-12-23 14:04:45.243308+00
+356	dcim	0148_inventoryitem_component	2026-12-23 14:04:45.243889+00
+357	dcim	0149_inventoryitem_templates	2026-12-23 14:04:45.244416+00
+358	dcim	0150_interface_vrf	2026-12-23 14:04:45.245022+00
+359	dcim	0151_interface_speed_duplex	2026-12-23 14:04:45.245557+00
+360	dcim	0152_standardize_id_fields	2026-12-23 14:04:45.246135+00
+361	dcim	0153_created_datetimefield	2026-12-23 14:04:45.246679+00
+362	dcim	0154_half_height_rack_units	2026-12-23 14:04:45.247268+00
+363	dcim	0155_interface_poe_mode_type	2026-12-23 14:04:45.247855+00
+364	dcim	0156_location_status	2026-12-23 14:04:45.248437+00
+365	dcim	0157_new_cabling_models	2026-12-23 14:04:45.249014+00
+366	dcim	0158_populate_cable_terminations	2026-12-23 14:04:45.249506+00
+367	dcim	0159_populate_cable_paths	2026-12-23 14:04:45.250024+00
+368	dcim	0131_squashed_0159	2026-12-23 14:04:45.250511+00
+369	circuits	0001_initial	2026-12-23 14:04:45.262313+00
+370	circuits	0001_squashed	2026-12-23 14:04:45.262966+00
+371	circuits	0002_auto_20160622_1821	2026-12-23 14:04:45.900667+00
+372	circuits	0003_provider_32bit_asn_support	2026-12-23 14:04:45.901443+00
+373	circuits	0004_circuit_add_tenant	2026-12-23 14:04:45.902028+00
+374	circuits	0005_circuit_add_upstream_speed	2026-12-23 14:04:45.902584+00
+375	circuits	0006_terminations	2026-12-23 14:04:45.903117+00
+376	circuits	0007_circuit_add_description	2026-12-23 14:04:45.903683+00
+377	circuits	0008_circuittermination_interface_protect_on_delete	2026-12-23 14:04:45.904222+00
+378	circuits	0009_unicode_literals	2026-12-23 14:04:45.904753+00
+379	circuits	0010_circuit_status	2026-12-23 14:04:45.905291+00
+380	circuits	0011_tags	2026-12-23 14:04:45.90583+00
+381	circuits	0012_change_logging	2026-12-23 14:04:45.906368+00
+382	circuits	0013_cables	2026-12-23 14:04:45.906963+00
+383	circuits	0014_circuittermination_description	2026-12-23 14:04:45.907528+00
+384	circuits	0015_custom_tag_models	2026-12-23 14:04:45.90809+00
+385	circuits	0016_3569_circuit_fields	2026-12-23 14:04:45.908695+00
+386	circuits	0017_circuittype_description	2026-12-23 14:04:45.909256+00
+387	circuits	0018_standardize_description	2026-12-23 14:04:45.90978+00
+388	circuits	0019_nullbooleanfield_to_booleanfield	2026-12-23 14:04:45.910294+00
+389	circuits	0020_custom_field_data	2026-12-23 14:04:45.910847+00
+390	circuits	0021_cache_cable_peer	2026-12-23 14:04:45.91142+00
+391	circuits	0022_cablepath	2026-12-23 14:04:45.911878+00
+392	circuits	0023_circuittermination_port_speed_optional	2026-12-23 14:04:45.912372+00
+393	circuits	0024_standardize_name_length	2026-12-23 14:04:45.912818+00
+394	circuits	0025_standardize_models	2026-12-23 14:04:45.913294+00
+395	circuits	0026_mark_connected	2026-12-23 14:04:45.913728+00
+396	circuits	0027_providernetwork	2026-12-23 14:04:45.914184+00
+397	circuits	0028_cache_circuit_terminations	2026-12-23 14:04:45.914617+00
+398	circuits	0029_circuit_tracing	2026-12-23 14:04:45.915081+00
+399	circuits	0002_squashed_0029	2026-12-23 14:04:45.915523+00
+400	circuits	0003_extend_tag_support	2026-12-23 14:04:46.594991+00
+401	circuits	0004_rename_cable_peer	2026-12-23 14:04:46.595891+00
+402	circuits	0032_provider_service_id	2026-12-23 14:04:46.596529+00
+403	circuits	0033_standardize_id_fields	2026-12-23 14:04:46.597151+00
+404	circuits	0034_created_datetimefield	2026-12-23 14:04:46.597775+00
+405	circuits	0035_provider_asns	2026-12-23 14:04:46.598355+00
+406	circuits	0036_circuit_termination_date_tags_custom_fields	2026-12-23 14:04:46.598957+00
+407	circuits	0037_new_cabling_models	2026-12-23 14:04:46.5995+00
+408	circuits	0003_squashed_0037	2026-12-23 14:04:46.600004+00
+409	dcim	0160_populate_cable_ends	2026-12-23 14:04:50.049127+00
+410	dcim	0161_cabling_cleanup	2026-12-23 14:04:50.051213+00
+411	dcim	0162_unique_constraints	2026-12-23 14:04:50.05188+00
+412	dcim	0163_weight_fields	2026-12-23 14:04:50.0525+00
+413	dcim	0164_rack_mounting_depth	2026-12-23 14:04:50.053071+00
+414	dcim	0165_standardize_description_comments	2026-12-23 14:04:50.053647+00
+415	dcim	0166_virtualdevicecontext	2026-12-23 14:04:50.054167+00
+416	dcim	0160_squashed_0166	2026-12-23 14:04:50.054705+00
+417	core	0001_initial	2026-12-23 14:04:50.347887+00
+418	core	0002_managedfile	2026-12-23 14:04:50.348675+00
+419	core	0003_job	2026-12-23 14:04:50.350541+00
+420	core	0004_replicate_jobresults	2026-12-23 14:04:50.351106+00
+421	core	0005_job_created_auto_now	2026-12-23 14:04:50.351648+00
+422	core	0001_squashed_0005	2026-12-23 14:04:50.352248+00
+423	circuits	0038_cabling_cleanup	2026-12-23 14:04:50.91954+00
+424	circuits	0039_unique_constraints	2026-12-23 14:04:50.920385+00
+425	circuits	0040_provider_remove_deprecated_fields	2026-12-23 14:04:50.921943+00
+426	circuits	0041_standardize_description_comments	2026-12-23 14:04:50.922567+00
+427	circuits	0042_provideraccount	2026-12-23 14:04:50.923154+00
+428	circuits	0038_squashed_0042	2026-12-23 14:04:50.923717+00
+429	extras	0060_customlink_button_class	2026-12-23 14:04:52.619626+00
+430	extras	0061_extras_change_logging	2026-12-23 14:04:52.62074+00
+431	extras	0062_clear_secrets_changelog	2026-12-23 14:04:52.621386+00
+432	extras	0063_webhook_conditions	2026-12-23 14:04:52.622001+00
+433	extras	0064_configrevision	2026-12-23 14:04:52.622612+00
+434	extras	0065_imageattachment_change_logging	2026-12-23 14:04:52.623193+00
+435	extras	0066_customfield_name_validation	2026-12-23 14:04:52.623729+00
+436	extras	0067_customfield_min_max_values	2026-12-23 14:04:52.624249+00
+437	extras	0068_configcontext_cluster_types	2026-12-23 14:04:52.62479+00
+438	extras	0069_custom_object_field	2026-12-23 14:04:52.625313+00
+439	extras	0070_customlink_enabled	2026-12-23 14:04:52.625806+00
+440	extras	0071_standardize_id_fields	2026-12-23 14:04:52.62633+00
+441	extras	0072_created_datetimefield	2026-12-23 14:04:52.626837+00
+442	extras	0073_journalentry_tags_custom_fields	2026-12-23 14:04:52.627351+00
+443	extras	0074_customfield_extensions	2026-12-23 14:04:52.627868+00
+444	extras	0075_configcontext_locations	2026-12-23 14:04:52.628395+00
+445	extras	0076_tag_slug_unicode	2026-12-23 14:04:52.62891+00
+446	extras	0077_customlink_extend_text_and_url	2026-12-23 14:04:52.62941+00
+447	extras	0078_unique_constraints	2026-12-23 14:04:52.629914+00
+448	extras	0079_scheduled_jobs	2026-12-23 14:04:52.630405+00
+449	extras	0080_customlink_content_types	2026-12-23 14:04:52.630871+00
+450	extras	0081_exporttemplate_content_types	2026-12-23 14:04:52.631395+00
+451	extras	0082_savedfilter	2026-12-23 14:04:52.631995+00
+452	extras	0083_search	2026-12-23 14:04:52.632386+00
+453	extras	0084_staging	2026-12-23 14:04:52.632822+00
+454	extras	0085_synced_data	2026-12-23 14:04:52.633306+00
+455	extras	0086_configtemplate	2026-12-23 14:04:52.633747+00
+456	extras	0060_squashed_0086	2026-12-23 14:04:52.634342+00
+457	extras	0087_dashboard	2026-12-23 14:04:53.032684+00
+458	extras	0088_jobresult_webhooks	2026-12-23 14:04:53.033503+00
+459	extras	0089_customfield_is_cloneable	2026-12-23 14:04:53.034203+00
+460	extras	0090_objectchange_index_request_id	2026-12-23 14:04:53.034814+00
+461	extras	0091_create_managedfiles	2026-12-23 14:04:53.03551+00
+462	extras	0092_delete_jobresult	2026-12-23 14:04:53.036062+00
+463	extras	0093_configrevision_ordering	2026-12-23 14:04:53.036601+00
+464	extras	0094_tag_object_types	2026-12-23 14:04:53.037089+00
+465	extras	0095_bookmarks	2026-12-23 14:04:53.037603+00
+466	extras	0096_customfieldchoiceset	2026-12-23 14:04:53.038133+00
+467	extras	0097_customfield_remove_choices	2026-12-23 14:04:53.038642+00
+468	extras	0098_webhook_custom_field_data_webhook_tags	2026-12-23 14:04:53.039127+00
+469	extras	0087_squashed_0098	2026-12-23 14:04:53.039603+00
+470	extras	0099_cachedvalue_ordering	2026-12-23 14:04:53.048419+00
+471	extras	0100_customfield_ui_attrs	2026-12-23 14:04:53.106039+00
+472	extras	0101_eventrule	2026-12-23 14:04:53.518589+00
+473	extras	0102_move_configrevision	2026-12-23 14:04:53.554555+00
+474	extras	0103_gfk_indexes	2026-12-23 14:04:53.631885+00
+475	extras	0104_stagedchange_remove_change_logging	2026-12-23 14:04:53.782365+00
+476	extras	0105_customfield_min_max_values	2026-12-23 14:04:53.802412+00
+477	extras	0106_bookmark_user_cascade_deletion	2026-12-23 14:04:53.836679+00
+478	extras	0107_cachedvalue_extras_cachedvalue_object	2026-12-23 14:04:53.846762+00
+479	extras	0108_convert_reports_to_scripts	2026-12-23 14:04:53.879695+00
+480	extras	0109_script_model	2026-12-23 14:04:53.98464+00
+481	extras	0110_remove_eventrule_action_parameters	2026-12-23 14:04:54.050374+00
+482	core	0006_datasource_type_remove_choices	2026-12-23 14:04:54.075591+00
+483	core	0007_job_add_error_field	2026-12-23 14:04:54.087047+00
+484	core	0008_contenttype_proxy	2026-12-23 14:04:54.088734+00
+485	core	0009_configrevision	2026-12-23 14:04:54.09033+00
+486	core	0010_gfk_indexes	2026-12-23 14:04:54.101643+00
+487	extras	0111_rename_content_types	2026-12-23 14:04:54.655452+00
+488	extras	0112_tag_update_object_types	2026-12-23 14:04:54.690835+00
+489	extras	0113_customfield_rename_object_type	2026-12-23 14:04:54.703221+00
+490	users	0005_alter_user_table	2026-12-23 14:04:54.748907+00
+491	users	0006_custom_group_model	2026-12-23 14:04:54.94976+00
+492	users	0007_objectpermission_update_object_types	2026-12-23 14:04:55.002397+00
+493	users	0008_flip_objectpermission_assignments	2026-12-23 14:04:55.214901+00
+494	users	0009_update_group_perms	2026-12-23 14:04:55.318737+00
+495	users	0010_add_token_meta_ordering	2026-12-23 14:04:55.3255+00
+496	users	0011_concrete_objecttype	2026-12-23 14:04:55.415736+00
+497	users	0012_drop_django_admin_log_table	2026-12-23 14:04:55.418496+00
+498	users	0013_user_remove_is_staff	2026-12-23 14:04:55.424934+00
+499	users	0014_users_token_v2	2026-12-23 14:04:55.474157+00
+500	users	0015_owner	2026-12-23 14:04:55.516243+00
+501	users	0016_default_ordering_indexes	2026-12-23 14:04:55.534001+00
+502	tenancy	0012_contactassignment_custom_fields	2026-12-23 14:04:55.56404+00
+503	tenancy	0013_gfk_indexes	2026-12-23 14:04:55.592495+00
+504	tenancy	0014_contactassignment_ordering	2026-12-23 14:04:55.621922+00
+505	tenancy	0015_contactassignment_rename_content_type	2026-12-23 14:04:55.766154+00
+506	tenancy	0016_charfield_null_choices	2026-12-23 14:04:55.828776+00
+507	ipam	0054_vlangroup_min_max_vids	2026-12-23 14:04:58.690762+00
+508	ipam	0055_servicetemplate	2026-12-23 14:04:58.691941+00
+509	ipam	0056_standardize_id_fields	2026-12-23 14:04:58.692695+00
+510	ipam	0057_created_datetimefield	2026-12-23 14:04:58.693332+00
+511	ipam	0058_ipaddress_nat_inside_nonunique	2026-12-23 14:04:58.693954+00
+512	ipam	0059_l2vpn	2026-12-23 14:04:58.694529+00
+513	ipam	0060_alter_l2vpn_slug	2026-12-23 14:04:58.695086+00
+514	ipam	0061_fhrpgroup_name	2026-12-23 14:04:58.69563+00
+515	ipam	0062_unique_constraints	2026-12-23 14:04:58.696201+00
+516	ipam	0063_standardize_description_comments	2026-12-23 14:04:58.696757+00
+517	ipam	0064_clear_search_cache	2026-12-23 14:04:58.697325+00
+518	ipam	0065_asnrange	2026-12-23 14:04:58.697865+00
+519	ipam	0066_iprange_mark_utilized	2026-12-23 14:04:58.698411+00
+520	ipam	0067_ipaddress_index_host	2026-12-23 14:04:58.698942+00
+521	ipam	0054_squashed_0067	2026-12-23 14:04:58.699482+00
+522	ipam	0068_move_l2vpn	2026-12-23 14:04:58.918672+00
+523	ipam	0069_gfk_indexes	2026-12-23 14:04:58.988062+00
+524	ipam	0070_vlangroup_vlan_id_ranges	2026-12-23 14:04:59.139446+00
+525	ipam	0071_prefix_scope	2026-12-23 14:04:59.472504+00
+526	extras	0114_customfield_add_comments	2026-12-23 14:04:59.484519+00
+527	extras	0115_convert_dashboard_widgets	2026-12-23 14:04:59.518955+00
+528	extras	0116_custom_link_button_color	2026-12-23 14:04:59.562468+00
+529	core	0011_move_objectchange	2026-12-23 14:04:59.597328+00
+530	extras	0117_move_objectchange	2026-12-23 14:04:59.729251+00
+531	extras	0118_customfield_uniqueness	2026-12-23 14:04:59.740954+00
+532	extras	0119_notifications	2026-12-23 14:04:59.969564+00
+533	extras	0120_eventrule_event_types	2026-12-23 14:05:00.333575+00
+534	extras	0121_customfield_related_object_filter	2026-12-23 14:05:00.351805+00
+535	dcim	0167_module_status	2026-12-23 14:05:01.99531+00
+536	dcim	0168_interface_template_enabled	2026-12-23 14:05:01.996063+00
+537	dcim	0169_devicetype_default_platform	2026-12-23 14:05:01.996609+00
+538	dcim	0170_configtemplate	2026-12-23 14:05:01.9971+00
+539	dcim	0171_cabletermination_change_logging	2026-12-23 14:05:01.997565+00
+540	dcim	0172_larger_power_draw_values	2026-12-23 14:05:01.998056+00
+541	dcim	0173_remove_napalm_fields	2026-12-23 14:05:01.998541+00
+542	dcim	0174_device_latitude_device_longitude	2026-12-23 14:05:01.998981+00
+543	dcim	0174_rack_starting_unit	2026-12-23 14:05:01.999473+00
+544	dcim	0175_device_oob_ip	2026-12-23 14:05:02.000022+00
+545	dcim	0176_device_component_counters	2026-12-23 14:05:02.000497+00
+546	dcim	0177_devicetype_component_counters	2026-12-23 14:05:02.000979+00
+547	dcim	0178_virtual_chassis_member_counter	2026-12-23 14:05:02.001458+00
+548	dcim	0179_interfacetemplate_rf_role	2026-12-23 14:05:02.001944+00
+549	dcim	0180_powerfeed_tenant	2026-12-23 14:05:02.00241+00
+550	dcim	0181_rename_device_role_device_role	2026-12-23 14:05:02.002854+00
+551	dcim	0182_zero_length_cable_fix	2026-12-23 14:05:02.003371+00
+552	dcim	0167_squashed_0182	2026-12-23 14:05:02.003989+00
+553	dcim	0183_devicetype_exclude_from_utilization	2026-12-23 14:05:02.032691+00
+554	dcim	0184_protect_child_interfaces	2026-12-23 14:05:02.109384+00
+555	dcim	0185_gfk_indexes	2026-12-23 14:05:02.190918+00
+556	dcim	0186_location_facility	2026-12-23 14:05:02.237911+00
+557	dcim	0187_alter_device_vc_position	2026-12-23 14:05:02.274598+00
+558	dcim	0188_racktype	2026-12-23 14:05:02.495666+00
+559	dcim	0189_moduletype_rack_airflow	2026-12-23 14:05:02.585658+00
+560	dcim	0190_nested_modules	2026-12-23 14:05:03.1028+00
+561	dcim	0191_module_bay_rebuild	2026-12-23 14:05:03.190399+00
+562	dcim	0192_inventoryitem_status	2026-12-23 14:05:03.222371+00
+563	dcim	0193_poweroutlet_color	2026-12-23 14:05:03.249123+00
+564	ipam	0072_prefix_cached_relations	2026-12-23 14:05:03.489523+00
+565	ipam	0073_charfield_null_choices	2026-12-23 14:05:03.590723+00
+566	ipam	0074_vlantranslationpolicy_vlantranslationrule	2026-12-23 14:05:03.718698+00
+567	ipam	0075_vlan_qinq	2026-12-23 14:05:03.834417+00
+568	dcim	0194_charfield_null_choices	2026-12-23 14:05:05.613868+00
+569	dcim	0195_interface_vlan_translation_policy	2026-12-23 14:05:05.662827+00
+570	dcim	0196_qinq_svlan	2026-12-23 14:05:05.790084+00
+571	dcim	0197_natural_sort_collation	2026-12-23 14:05:05.794733+00
+572	tenancy	0017_natural_ordering	2026-12-23 14:05:05.900498+00
+573	tenancy	0018_contact_groups	2026-12-23 14:05:06.13181+00
+574	tenancy	0019_contactgroup_comments_tenantgroup_comments	2026-12-23 14:05:06.185851+00
+575	tenancy	0020_remove_contactgroupmembership	2026-12-23 14:05:06.271411+00
+576	tenancy	0021_owner	2026-12-23 14:05:06.739753+00
+577	tenancy	0022_add_comments_to_organizationalmodel	2026-12-23 14:05:06.76889+00
+578	extras	0122_charfield_null_choices	2026-12-23 14:05:06.807651+00
+579	extras	0123_journalentry_kind_default	2026-12-23 14:05:06.845887+00
+580	extras	0124_remove_staging	2026-12-23 14:05:06.969438+00
+581	extras	0125_alter_tag_options_tag_weight	2026-12-23 14:05:07.049209+00
+582	extras	0126_exporttemplate_file_name	2026-12-23 14:05:07.094378+00
+583	extras	0127_configtemplate_as_attachment_and_more	2026-12-23 14:05:07.275848+00
+584	core	0012_job_object_type_optional	2026-12-23 14:05:07.323678+00
+585	core	0013_job_data_encoder	2026-12-23 14:05:07.336785+00
+586	core	0014_datasource_sync_interval	2026-12-23 14:05:07.377892+00
+587	core	0015_remove_redundant_indexes	2026-12-23 14:05:07.42431+00
+588	extras	0128_tableconfig	2026-12-23 14:05:07.470919+00
+589	extras	0129_fix_script_paths	2026-12-23 14:05:07.548396+00
+590	extras	0130_imageattachment_description	2026-12-23 14:05:07.560253+00
+591	extras	0131_concrete_objecttype	2026-12-23 14:05:07.933455+00
+592	core	0016_job_log_entries	2026-12-23 14:05:07.953959+00
+593	core	0017_objectchange_message	2026-12-23 14:05:07.973842+00
+594	core	0018_concrete_objecttype	2026-12-23 14:05:08.040543+00
+595	extras	0132_configcontextprofile	2026-12-23 14:05:08.220547+00
+596	extras	0133_make_cf_minmax_decimal	2026-12-23 14:05:08.252761+00
+597	extras	0134_owner	2026-12-23 14:05:08.728581+00
+598	tenancy	0023_add_mptt_tree_indexes	2026-12-23 14:05:08.789706+00
+599	virtualization	0023_virtualmachine_natural_ordering	2026-12-23 14:05:10.602532+00
+600	virtualization	0024_cluster_relax_uniqueness	2026-12-23 14:05:10.60338+00
+601	virtualization	0025_extend_tag_support	2026-12-23 14:05:10.60398+00
+602	virtualization	0026_vminterface_bridge	2026-12-23 14:05:10.604589+00
+603	virtualization	0027_standardize_id_fields	2026-12-23 14:05:10.605158+00
+604	virtualization	0028_vminterface_vrf	2026-12-23 14:05:10.605729+00
+605	virtualization	0029_created_datetimefield	2026-12-23 14:05:10.606311+00
+606	virtualization	0030_cluster_status	2026-12-23 14:05:10.606897+00
+607	virtualization	0031_virtualmachine_site_device	2026-12-23 14:05:10.607451+00
+608	virtualization	0032_virtualmachine_update_sites	2026-12-23 14:05:10.608003+00
+609	virtualization	0033_unique_constraints	2026-12-23 14:05:10.608573+00
+610	virtualization	0034_standardize_description_comments	2026-12-23 14:05:10.609129+00
+611	virtualization	0035_virtualmachine_interface_count	2026-12-23 14:05:10.609704+00
+612	virtualization	0036_virtualmachine_config_template	2026-12-23 14:05:10.610258+00
+613	virtualization	0023_squashed_0036	2026-12-23 14:05:10.610793+00
+614	virtualization	0037_protect_child_interfaces	2026-12-23 14:05:10.6948+00
+615	virtualization	0038_virtualdisk	2026-12-23 14:05:10.850284+00
+616	virtualization	0039_virtualmachine_serial_number	2026-12-23 14:05:10.880706+00
+617	virtualization	0040_convert_disk_size	2026-12-23 14:05:10.920621+00
+618	virtualization	0041_charfield_null_choices	2026-12-23 14:05:10.98795+00
+619	virtualization	0042_vminterface_vlan_translation_policy	2026-12-23 14:05:11.03214+00
+620	virtualization	0043_qinq_svlan	2026-12-23 14:05:11.155379+00
+621	virtualization	0044_cluster_scope	2026-12-23 14:05:11.263502+00
+622	virtualization	0045_clusters_cached_relations	2026-12-23 14:05:11.786411+00
+623	virtualization	0046_alter_cluster__location_alter_cluster__region_and_more	2026-12-23 14:05:11.995846+00
+624	virtualization	0047_natural_ordering	2026-12-23 14:05:12.309995+00
+625	dcim	0198_natural_ordering	2026-12-23 14:05:14.6738+00
+626	dcim	0199_macaddress	2026-12-23 14:05:14.714194+00
+627	virtualization	0048_populate_mac_addresses	2026-12-23 14:05:14.81515+00
+628	virtualization	0049_owner	2026-12-23 14:05:15.146322+00
+629	virtualization	0050_virtualmachine_start_on_boot	2026-12-23 14:05:15.195051+00
+630	virtualization	0051_add_comments_to_organizationalmodel	2026-12-23 14:05:15.278138+00
+631	dcim	0200_populate_mac_addresses	2026-12-23 14:05:15.442764+00
+632	dcim	0201_add_power_outlet_status	2026-12-23 14:05:15.491689+00
+633	dcim	0202_location_comments_region_comments_sitegroup_comments	2026-12-23 14:05:15.625089+00
+634	dcim	0203_add_rack_outer_height	2026-12-23 14:05:15.704381+00
+635	dcim	0203_device_role_nested	2026-12-23 14:05:16.072018+00
+636	dcim	0204_device_role_rebuild	2026-12-23 14:05:16.109084+00
+637	dcim	0205_moduletypeprofile	2026-12-23 14:05:16.243213+00
+638	dcim	0206_load_module_type_profiles	2026-12-23 14:05:16.280505+00
+639	dcim	0207_remove_redundant_indexes	2026-12-23 14:05:16.30484+00
+640	dcim	0208_devicerole_uniqueness	2026-12-23 14:05:16.410753+00
+641	dcim	0209_device_component_denorm_site_location	2026-12-23 14:05:18.353871+00
+642	dcim	0210_macaddress_ordering	2026-12-23 14:05:18.404586+00
+643	dcim	0211_platform_manufacturer_uniqueness	2026-12-23 14:05:18.655013+00
+644	dcim	0212_interface_tx_power_negative	2026-12-23 14:05:18.68494+00
+645	dcim	0213_platform_parent	2026-12-23 14:05:18.885161+00
+646	dcim	0214_platform_rebuild	2026-12-23 14:05:18.930033+00
+647	dcim	0215_rackreservation_status	2026-12-23 14:05:18.968755+00
+648	dcim	0216_latitude_longitude_validators	2026-12-23 14:05:19.115885+00
+649	dcim	0217_poweroutlettemplate_color	2026-12-23 14:05:19.126854+00
+650	dcim	0218_owner	2026-12-23 14:05:21.255475+00
+651	dcim	0219_devicetype_device_count	2026-12-23 14:05:21.479415+00
+652	dcim	0220_cable_profile	2026-12-23 14:05:21.619004+00
+653	dcim	0221_cable_connector_positions	2026-12-23 14:05:22.293941+00
+654	dcim	0222_port_mappings	2026-12-23 14:05:22.636313+00
+655	dcim	0223_frontport_positions	2026-12-23 14:05:23.427338+00
+656	dcim	0224_add_comments_to_organizationalmodel	2026-12-23 14:05:23.565304+00
+657	dcim	0225_gfk_indexes	2026-12-23 14:05:23.613611+00
+658	virtualization	0052_gfk_indexes	2026-12-23 14:05:23.664099+00
+659	ipam	0076_natural_ordering	2026-12-23 14:05:23.872673+00
+660	ipam	0077_vlangroup_tenant	2026-12-23 14:05:23.952637+00
+661	ipam	0078_iprange_mark_utilized	2026-12-23 14:05:23.996718+00
+662	ipam	0079_add_service_fhrp_group_parent_gfk	2026-12-23 14:05:24.131502+00
+663	ipam	0080_populate_service_parent	2026-12-23 14:05:24.243162+00
+664	ipam	0081_remove_service_device_virtual_machine_add_parent_gfk_index	2026-12-23 14:05:24.440583+00
+665	ipam	0082_add_prefix_network_containment_indexes	2026-12-23 14:05:24.477168+00
+666	ipam	0083_vlangroup_populate_total_vlan_ids	2026-12-23 14:05:24.516623+00
+667	ipam	0084_owner	2026-12-23 14:05:25.416373+00
+668	ipam	0085_add_comments_to_organizationalmodel	2026-12-23 14:05:25.621385+00
+669	ipam	0086_gfk_indexes	2026-12-23 14:05:25.668512+00
+670	ipam	0087_add_asn_role	2026-12-23 14:05:25.739189+00
+671	ipam	0088_rename_vlangroup_total_vlan_ids	2026-12-23 14:05:25.791194+00
+672	extras	0135_configtemplate_debug	2026-12-23 14:05:25.842966+00
+673	dcim	0226_add_mptt_tree_indexes	2026-12-23 14:05:26.264776+00
+674	dcim	0226_modulebay_rebuild_tree	2026-12-23 14:05:26.328506+00
+675	dcim	0227_alter_interface_speed_bigint	2026-12-23 14:05:26.393719+00
+676	dcim	0228_rack_group	2026-12-23 14:05:26.543698+00
+677	dcim	0229_cable_bundle	2026-12-23 14:05:26.672893+00
+678	virtualization	0053_virtualmachine_standalone_device_assignment	2026-12-23 14:05:26.775087+00
+679	virtualization	0054_virtualmachinetype	2026-12-23 14:05:26.899666+00
+680	extras	0136_customfield_validation_schema	2026-12-23 14:05:26.933406+00
+681	dcim	0230_devicebay_modulebay_enabled	2026-12-23 14:05:27.018817+00
+682	dcim	0231_interface_rf_channel_frequency_precision	2026-12-23 14:05:27.057328+00
+683	dcim	0232_default_ordering_indexes	2026-12-23 14:05:27.489922+00
+684	core	0019_configrevision_active	2026-12-23 14:05:27.535191+00
+685	core	0020_owner	2026-12-23 14:05:27.619591+00
+686	core	0021_job_queue_name	2026-12-23 14:05:27.634568+00
+687	core	0022_default_ordering_indexes	2026-12-23 14:05:27.650401+00
+688	extras	0137_default_ordering_indexes	2026-12-23 14:05:28.189583+00
+689	tenancy	0024_default_ordering_indexes	2026-12-23 14:05:28.268857+00
+690	tenancy	0025_ltree_paths	2026-12-23 14:05:29.362254+00
+691	extras	0138_customfieldchoiceset_choice_colors	2026-12-23 14:05:29.396596+00
+692	extras	0139_alter_customfieldchoiceset_extra_choices	2026-12-23 14:05:29.430422+00
+693	extras	0140_imageattachment_image_size	2026-12-23 14:05:29.442972+00
+694	extras	0141_custom_field_nulls_first	2026-12-23 14:05:29.476808+00
+695	dcim	0233_device_render_config_permission	2026-12-23 14:05:29.695907+00
+696	dcim	0234_cablepath_nodes_index	2026-12-23 14:05:29.704992+00
+697	circuits	0043_circuittype_color	2026-12-23 14:05:29.736598+00
+698	circuits	0044_circuit_groups	2026-12-23 14:05:29.857016+00
+699	circuits	0045_circuit_distance	2026-12-23 14:05:29.98964+00
+700	circuits	0046_charfield_null_choices	2026-12-23 14:05:30.211595+00
+701	circuits	0047_circuittermination__termination	2026-12-23 14:05:30.415003+00
+702	circuits	0048_circuitterminations_cached_relations	2026-12-23 14:05:30.937782+00
+703	circuits	0049_natural_ordering	2026-12-23 14:05:31.013702+00
+704	circuits	0050_virtual_circuits	2026-12-23 14:05:31.357464+00
+705	circuits	0051_virtualcircuit_group_assignment	2026-12-23 14:05:31.760952+00
+706	circuits	0052_extend_circuit_abs_distance_upper_limit	2026-12-23 14:05:31.793417+00
+707	circuits	0053_owner	2026-12-23 14:05:32.158058+00
+708	circuits	0054_cable_connector_positions	2026-12-23 14:05:32.411831+00
+709	circuits	0055_add_comments_to_organizationalmodel	2026-12-23 14:05:32.516591+00
+710	circuits	0056_gfk_indexes	2026-12-23 14:05:32.55461+00
+711	circuits	0057_default_ordering_indexes	2026-12-23 14:05:32.737439+00
+712	dcim	0235_cabletermination_circuit_site_cache	2026-12-23 14:05:32.809572+00
+713	dcim	0236_moduletype_component_counts	2026-12-23 14:05:33.439246+00
+714	dcim	0237_module_remove_local_context_data	2026-12-23 14:05:33.489696+00
+715	dcim	0238_alter_cable__abs_length	2026-12-23 14:05:33.534573+00
+716	dcim	0239_add_portmapping_objectchange	2026-12-23 14:05:33.607562+00
+717	dcim	0240_clear_stale_cable_profile_data	2026-12-23 14:05:33.686762+00
+718	dcim	0241_nullify_empty_cable_end	2026-12-23 14:05:33.75134+00
+719	dcim	0242_ltree_paths	2026-12-23 14:05:38.448148+00
+720	dcim	0243_denormalization_triggers	2026-12-23 14:05:38.460806+00
+721	dcim	0244_device__config_context_data	2026-12-23 14:05:38.632338+00
+722	dcim	0245_consolidate_unique_constraints	2026-12-23 14:05:40.254306+00
+723	dcim	0246_add_devicetype_end_of_life	2026-12-23 14:05:40.330017+00
+724	dcim	0247_modulebaytype	2026-12-23 14:05:40.596907+00
+725	dcim	0248_interfacetemplate_channels	2026-12-23 14:05:40.961221+00
+726	dcim	0249_interface_channels	2026-12-23 14:05:41.069028+00
+727	dcim	0250_cooling_infrastructure	2026-12-23 14:05:42.677509+00
+728	dcim	0251_fix_ltree_cascade_triggers	2026-12-23 14:05:42.689743+00
+729	circuits	0058_clear_stale_cable_profile_data	2026-12-23 14:05:42.735263+00
+730	circuits	0059_nullify_empty_cable_end	2026-12-23 14:05:42.779781+00
+731	circuits	0060_denormalization_triggers	2026-12-23 14:05:42.78291+00
+732	circuits	0061_circuitterminations_cached_ancestors_on_delete	2026-12-23 14:05:42.884309+00
+733	core	0023_datasource_sync_permission	2026-12-23 14:05:42.923149+00
+734	core	0024_job_notifications	2026-12-23 14:05:42.938573+00
+735	core	0025_add_job_execution_time	2026-12-23 14:05:42.953016+00
+736	core	0026_populate_job_execution_time	2026-12-23 14:05:42.997488+00
+737	tenancy	0026_consolidate_unique_constraints	2026-12-23 14:05:43.217826+00
+738	tenancy	0027_fix_ltree_cascade_triggers	2026-12-23 14:05:43.222684+00
+739	ipam	0089_default_ordering_indexes	2026-12-23 14:05:43.74841+00
+740	ipam	0090_vlangroup_recompute_total_vlan_ids	2026-12-23 14:05:43.995371+00
+741	ipam	0091_alter_service_index_and_ordering	2026-12-23 14:05:44.284331+00
+742	ipam	0092_iprange_host_indexes	2026-12-23 14:05:44.378695+00
+743	ipam	0093_alter_prefix__region_alter_prefix__site_group	2026-12-23 14:05:44.52656+00
+744	ipam	0094_ipaddress_host_index	2026-12-23 14:05:44.660085+00
+745	ipam	0095_denormalization_triggers	2026-12-23 14:05:44.663545+00
+746	ipam	0096_multi_protocol_services	2026-12-23 14:05:45.473448+00
+747	ipam	0097_merge_ipaddress_host_index_and_multi_protocol_services	2026-12-23 14:05:45.474794+00
+748	extras	0142_webhook_timeout	2026-12-23 14:05:45.512718+00
+749	extras	0143_event_rule_action_registry	2026-12-23 14:05:45.602276+00
+750	extras	0144_customfield_status	2026-12-23 14:05:45.643878+00
+751	extras	0145_taggeditem_object_id_bigint	2026-12-23 14:05:45.693068+00
+752	dcim	0252_default_ordering_tiebreakers	2026-12-23 14:05:46.218671+00
+753	django_rq	0001_initial	2026-12-23 14:05:46.225729+00
+754	django_rq	0002_delete_queue_create_dashboard	2026-12-23 14:05:46.2752+00
+755	django_rq	0003_alter_dashboard_permission_names	2026-12-23 14:05:46.3684+00
+756	extras	0146_default_ordering_tiebreakers	2026-12-23 14:05:46.94324+00
+757	sessions	0001_initial	2026-12-23 14:05:46.947662+00
+758	social_django	0001_initial	2026-12-23 14:05:47.011396+00
+759	social_django	0002_add_related_name	2026-12-23 14:05:47.058292+00
+760	social_django	0003_alter_email_max_length	2026-12-23 14:05:47.062801+00
+761	social_django	0004_auto_20160423_0400	2026-12-23 14:05:47.070747+00
+762	social_django	0005_auto_20160727_2333	2026-12-23 14:05:47.073781+00
+763	social_django	0006_partial	2026-12-23 14:05:47.077086+00
+764	social_django	0007_code_timestamp	2026-12-23 14:05:47.080588+00
+765	social_django	0008_partial_timestamp	2026-12-23 14:05:47.084152+00
+766	social_django	0009_auto_20191118_0520	2026-12-23 14:05:47.09853+00
+767	social_django	0010_uid_db_index	2026-12-23 14:05:47.106901+00
+768	social_django	0011_alter_id_fields	2026-12-23 14:05:47.129223+00
+769	social_django	0012_usersocialauth_extra_data_new	2026-12-23 14:05:47.139619+00
+770	social_django	0013_migrate_extra_data	2026-12-23 14:05:47.186454+00
+771	social_django	0014_remove_usersocialauth_extra_data	2026-12-23 14:05:47.196499+00
+772	social_django	0015_rename_extra_data_new_usersocialauth_extra_data	2026-12-23 14:05:47.206757+00
+773	social_django	0016_alter_usersocialauth_extra_data	2026-12-23 14:05:47.214382+00
+774	social_django	0017_usersocialauth_user_social_auth_uid_required	2026-12-23 14:05:47.266105+00
+775	taggit	0001_initial	2026-12-23 14:05:47.321107+00
+776	taggit	0002_auto_20150616_2121	2026-12-23 14:05:47.334096+00
+777	taggit	0003_taggeditem_add_unique_index	2026-12-23 14:05:47.34697+00
+778	taggit	0004_alter_taggeditem_content_type_alter_taggeditem_tag	2026-12-23 14:05:47.514826+00
+779	taggit	0005_auto_20220424_2025	2026-12-23 14:05:47.519294+00
+780	taggit	0006_rename_taggeditem_content_type_object_id_taggit_tagg_content_8fc721_idx	2026-12-23 14:05:47.543749+00
+781	taggit	0007_alter_taggeditem_options	2026-12-23 14:05:47.556378+00
+782	tenancy	0028_default_ordering_tiebreakers	2026-12-23 14:05:47.969981+00
+783	thumbnail	0001_initial	2026-12-23 14:05:47.973863+00
+784	users	0017_default_ordering_tiebreakers	2026-12-23 14:05:48.035423+00
+785	virtualization	0055_default_ordering_indexes	2026-12-23 14:05:48.161228+00
+786	virtualization	0056_virtualmachine_render_config_permission	2026-12-23 14:05:48.200479+00
+787	virtualization	0057_alter_cluster__region_alter_cluster__site_group	2026-12-23 14:05:48.30437+00
+788	virtualization	0058_denormalization_triggers	2026-12-23 14:05:48.3079+00
+789	virtualization	0059_virtualmachine__config_context_data	2026-12-23 14:05:48.421862+00
+790	virtualization	0060_consolidate_unique_constraints	2026-12-23 14:05:48.652937+00
+791	virtualization	0061_default_ordering_tiebreakers	2026-12-23 14:05:48.734495+00
+792	vpn	0001_initial	2026-12-23 14:05:49.753837+00
+793	vpn	0002_move_l2vpn	2026-12-23 14:05:50.184816+00
+794	vpn	0003_ipaddress_multiple_tunnel_terminations	2026-12-23 14:05:50.262333+00
+795	vpn	0004_alter_ikepolicy_mode	2026-12-23 14:05:50.3045+00
+796	vpn	0005_rename_indexes	2026-12-23 14:05:50.32302+00
+797	vpn	0006_charfield_null_choices	2026-12-23 14:05:50.67939+00
+798	vpn	0007_natural_ordering	2026-12-23 14:05:51.180473+00
+799	vpn	0008_add_l2vpn_status	2026-12-23 14:05:51.240292+00
+800	vpn	0009_remove_redundant_indexes	2026-12-23 14:05:51.367168+00
+801	vpn	0010_owner	2026-12-23 14:05:51.784939+00
+802	vpn	0011_add_comments_to_organizationalmodel	2026-12-23 14:05:51.825589+00
+803	vpn	0012_default_ordering_indexes	2026-12-23 14:05:51.86983+00
+804	vpn	0013_consolidate_unique_constraints	2026-12-23 14:05:51.951671+00
+805	vpn	0014_default_ordering_tiebreakers	2026-12-23 14:05:52.156775+00
+806	wireless	0009_wirelesslink_distance	2026-12-23 14:05:52.272285+00
+807	wireless	0010_charfield_null_choices	2026-12-23 14:05:52.661993+00
+808	wireless	0011_wirelesslan__location_wirelesslan__region_and_more	2026-12-23 14:05:53.250235+00
+809	wireless	0012_alter_wirelesslan__location_and_more	2026-12-23 14:05:53.588541+00
+810	wireless	0013_natural_ordering	2026-12-23 14:05:53.648679+00
+811	wireless	0014_wirelesslangroup_comments	2026-12-23 14:05:54.120297+00
+812	wireless	0015_extend_wireless_link_abs_distance_upper_limit	2026-12-23 14:05:54.161056+00
+813	wireless	0016_owner	2026-12-23 14:05:54.360976+00
+814	wireless	0017_gfk_indexes	2026-12-23 14:05:54.412846+00
+815	wireless	0018_add_mptt_tree_indexes	2026-12-23 14:05:54.479218+00
+816	wireless	0019_default_ordering_indexes	2026-12-23 14:05:54.55084+00
+817	wireless	0020_alter_wirelesslan__region_and_more	2026-12-23 14:05:54.715017+00
+818	wireless	0021_ltree_paths	2026-12-23 14:05:55.325994+00
+819	wireless	0022_denormalization_triggers	2026-12-23 14:05:55.330929+00
+820	wireless	0023_wirelesslangroup_drop_unique_constraint	2026-12-23 14:05:55.377928+00
+821	wireless	0024_fix_ltree_cascade_triggers	2026-12-23 14:05:55.380987+00
 \.
 
 
@@ -9124,13 +11516,14 @@ COPY public.extras_bookmark (id, created, object_id, object_type_id, user_id) FR
 --
 
 COPY public.extras_cachedvalue (id, "timestamp", object_id, field, type, value, weight, object_type_id) FROM stdin;
-5eb20400-df2a-43c0-87ca-98f1c1e1c711	2026-05-01 15:47:08.259315+00	1	name	str	CPU	100	8
-58b4a170-4e99-4630-a5c0-2df8acaa9677	2026-05-01 15:47:08.260875+00	2	name	str	Fan	100	8
-a6797e53-59df-4642-8fa2-50e85dab99eb	2026-05-01 15:47:08.262348+00	3	name	str	GPU	100	8
-64e1c8d1-fb34-4e2b-b397-e2335a66bb87	2026-05-01 15:47:08.263915+00	4	name	str	Hard disk	100	8
-de19ea4a-7bfb-4fd0-9497-26267ffca55e	2026-05-01 15:47:08.26528+00	5	name	str	Memory	100	8
-4d40dc7c-602b-4d5b-8c52-75ae579d4534	2026-05-01 15:47:08.266589+00	6	name	str	Power supply	100	8
-6b29d45f-6206-4b5d-8924-8ea1f039997b	2026-05-01 15:47:08.267873+00	7	name	str	Expansion card	100	8
+25a8517c-da62-4c0f-bdf2-95b1338423f1	2026-12-23 14:06:06.451097+00	1	name	str	CPU	100	76
+bafb7d79-91a1-49c2-b561-d9e4e2ae7adb	2026-12-23 14:06:06.451107+00	7	name	str	Expansion card	100	76
+4edd6120-f69d-4381-8633-50b5c26ba7a8	2026-12-23 14:06:06.45111+00	2	name	str	Fan	100	76
+69cff424-52d2-46c3-b1db-b80c28ac3ada	2026-12-23 14:06:06.451112+00	3	name	str	GPU	100	76
+0cb8d8a0-6799-4f16-8658-d805a5677b30	2026-12-23 14:06:06.451113+00	4	name	str	Hard disk	100	76
+04a5296d-0c6c-4ddd-8a50-2ed77610a269	2026-12-23 14:06:06.451115+00	5	name	str	Memory	100	76
+37bd3974-a217-46cd-a855-85f3d218a3de	2026-12-23 14:06:06.451116+00	6	name	str	Power supply	100	76
+a1d7dd8b-1b6f-4106-9603-0e92c466bcb0	2026-12-23 14:06:06.451117+00	8	name	str	Transceiver	100	76
 \.
 
 
@@ -9258,7 +11651,7 @@ COPY public.extras_configcontextprofile (id, created, last_updated, custom_field
 -- Data for Name: extras_configtemplate; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.extras_configtemplate (id, created, last_updated, data_path, data_synced, name, description, template_code, environment_params, data_file_id, data_source_id, auto_sync_enabled, as_attachment, file_extension, file_name, mime_type, owner_id) FROM stdin;
+COPY public.extras_configtemplate (id, created, last_updated, data_path, data_synced, name, description, template_code, environment_params, data_file_id, data_source_id, auto_sync_enabled, as_attachment, file_extension, file_name, mime_type, owner_id, debug) FROM stdin;
 \.
 
 
@@ -9266,7 +11659,7 @@ COPY public.extras_configtemplate (id, created, last_updated, data_path, data_sy
 -- Data for Name: extras_customfield; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.extras_customfield (id, type, name, label, description, required, filter_logic, "default", weight, validation_minimum, validation_maximum, validation_regex, created, last_updated, related_object_type_id, group_name, search_weight, is_cloneable, choice_set_id, ui_editable, ui_visible, comments, "unique", related_object_filter, owner_id) FROM stdin;
+COPY public.extras_customfield (id, type, name, label, description, required, filter_logic, "default", weight, validation_minimum, validation_maximum, validation_regex, created, last_updated, related_object_type_id, group_name, search_weight, is_cloneable, choice_set_id, ui_editable, ui_visible, comments, "unique", related_object_filter, owner_id, validation_schema, nulls_first, status) FROM stdin;
 \.
 
 
@@ -9282,7 +11675,7 @@ COPY public.extras_customfield_object_types (id, customfield_id, contenttype_id)
 -- Data for Name: extras_customfieldchoiceset; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.extras_customfieldchoiceset (id, created, last_updated, name, description, base_choices, extra_choices, order_alphabetically, owner_id) FROM stdin;
+COPY public.extras_customfieldchoiceset (id, created, last_updated, name, description, base_choices, extra_choices, order_alphabetically, owner_id, choice_colors) FROM stdin;
 \.
 
 
@@ -9346,7 +11739,7 @@ COPY public.extras_exporttemplate_object_types (id, exporttemplate_id, contentty
 -- Data for Name: extras_imageattachment; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.extras_imageattachment (id, object_id, image, image_height, image_width, name, created, object_type_id, last_updated, description) FROM stdin;
+COPY public.extras_imageattachment (id, object_id, image, image_height, image_width, name, created, object_type_id, last_updated, description, image_size) FROM stdin;
 \.
 
 
@@ -9458,7 +11851,7 @@ COPY public.extras_taggeditem (object_id, id, content_type_id, tag_id) FROM stdi
 -- Data for Name: extras_webhook; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.extras_webhook (id, name, payload_url, http_method, http_content_type, additional_headers, body_template, secret, ssl_verification, ca_file_path, created, last_updated, custom_field_data, description, owner_id) FROM stdin;
+COPY public.extras_webhook (id, name, payload_url, http_method, http_content_type, additional_headers, body_template, secret, ssl_verification, ca_file_path, created, last_updated, custom_field_data, description, owner_id, timeout) FROM stdin;
 \.
 
 
@@ -9474,7 +11867,7 @@ COPY public.ipam_aggregate (created, last_updated, custom_field_data, id, prefix
 -- Data for Name: ipam_asn; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.ipam_asn (created, last_updated, custom_field_data, id, asn, description, rir_id, tenant_id, comments, owner_id) FROM stdin;
+COPY public.ipam_asn (created, last_updated, custom_field_data, id, asn, description, rir_id, tenant_id, comments, owner_id, role_id) FROM stdin;
 \.
 
 
@@ -9554,7 +11947,7 @@ COPY public.ipam_routetarget (created, last_updated, custom_field_data, id, name
 -- Data for Name: ipam_service; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.ipam_service (created, last_updated, custom_field_data, id, name, protocol, ports, description, comments, parent_object_id, parent_object_type_id, owner_id) FROM stdin;
+COPY public.ipam_service (created, last_updated, custom_field_data, id, name, description, comments, parent_object_id, parent_object_type_id, owner_id, port_mappings) FROM stdin;
 \.
 
 
@@ -9570,7 +11963,7 @@ COPY public.ipam_service_ipaddresses (id, service_id, ipaddress_id) FROM stdin;
 -- Data for Name: ipam_servicetemplate; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.ipam_servicetemplate (id, created, last_updated, custom_field_data, protocol, ports, description, name, comments, owner_id) FROM stdin;
+COPY public.ipam_servicetemplate (id, created, last_updated, custom_field_data, description, name, comments, owner_id, port_mappings) FROM stdin;
 \.
 
 
@@ -9586,7 +11979,7 @@ COPY public.ipam_vlan (created, last_updated, custom_field_data, id, vid, name, 
 -- Data for Name: ipam_vlangroup; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.ipam_vlangroup (created, last_updated, custom_field_data, id, name, slug, scope_id, description, scope_type_id, vid_ranges, _total_vlan_ids, tenant_id, owner_id, comments) FROM stdin;
+COPY public.ipam_vlangroup (created, last_updated, custom_field_data, id, name, slug, scope_id, description, scope_type_id, vid_ranges, total_vlan_ids, tenant_id, owner_id, comments) FROM stdin;
 \.
 
 
@@ -9714,7 +12107,7 @@ COPY public.tenancy_contactassignment (id, created, last_updated, object_id, pri
 -- Data for Name: tenancy_contactgroup; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.tenancy_contactgroup (id, created, last_updated, custom_field_data, name, slug, description, lft, rght, tree_id, level, parent_id, comments, owner_id) FROM stdin;
+COPY public.tenancy_contactgroup (id, created, last_updated, custom_field_data, name, slug, description, parent_id, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -9738,7 +12131,7 @@ COPY public.tenancy_tenant (created, last_updated, custom_field_data, id, name, 
 -- Data for Name: tenancy_tenantgroup; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.tenancy_tenantgroup (created, last_updated, custom_field_data, id, name, slug, description, lft, rght, tree_id, level, parent_id, comments, owner_id) FROM stdin;
+COPY public.tenancy_tenantgroup (created, last_updated, custom_field_data, id, name, slug, description, parent_id, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -9835,7 +12228,7 @@ COPY public.users_token (id, created, expires, plaintext, write_enabled, descrip
 --
 
 COPY public.users_user (id, password, last_login, is_superuser, username, first_name, last_name, email, is_active, date_joined) FROM stdin;
-1	pbkdf2_sha256$1000000$yxTYceeFkYqiLyoHRPHkmb$MqaInRIjjsv4MNcvR5+q9ZDsFYTbxTQSmZENAGyoLKo=	\N	t	admin			admin@example.com	t	2026-05-01 15:47:55.810024+00
+1	pbkdf2_sha256$1500000$b3cFEruq8tesCsF0xBaAh2$S7daQmfpw7Bb7XDKJAJsQkiebpMCsx6YXCeCvSaIkCI=	\N	t	admin			admin@example.com	t	2026-12-23 14:06:07.800596+00
 \.
 
 
@@ -9908,7 +12301,15 @@ COPY public.virtualization_virtualdisk (id, created, last_updated, custom_field_
 -- Data for Name: virtualization_virtualmachine; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.virtualization_virtualmachine (created, last_updated, custom_field_data, id, local_context_data, name, status, vcpus, memory, disk, comments, cluster_id, platform_id, primary_ip4_id, primary_ip6_id, role_id, tenant_id, site_id, device_id, description, interface_count, config_template_id, virtual_disk_count, serial, owner_id, start_on_boot) FROM stdin;
+COPY public.virtualization_virtualmachine (created, last_updated, custom_field_data, id, local_context_data, name, status, vcpus, memory, disk, comments, cluster_id, platform_id, primary_ip4_id, primary_ip6_id, role_id, tenant_id, site_id, device_id, description, interface_count, config_template_id, virtual_disk_count, serial, owner_id, start_on_boot, virtual_machine_type_id, _config_context_data, _config_context_generation) FROM stdin;
+\.
+
+
+--
+-- Data for Name: virtualization_virtualmachinetype; Type: TABLE DATA; Schema: public; Owner: nwa
+--
+
+COPY public.virtualization_virtualmachinetype (id, created, last_updated, custom_field_data, description, comments, name, slug, default_vcpus, default_memory, virtual_machine_count, default_platform_id, owner_id) FROM stdin;
 \.
 
 
@@ -10052,7 +12453,7 @@ COPY public.wireless_wirelesslan (id, created, last_updated, custom_field_data, 
 -- Data for Name: wireless_wirelesslangroup; Type: TABLE DATA; Schema: public; Owner: nwa
 --
 
-COPY public.wireless_wirelesslangroup (id, created, last_updated, custom_field_data, name, slug, description, lft, rght, tree_id, level, parent_id, comments, owner_id) FROM stdin;
+COPY public.wireless_wirelesslangroup (id, created, last_updated, custom_field_data, name, slug, description, parent_id, comments, owner_id, path, sort_path) FROM stdin;
 \.
 
 
@@ -10082,7 +12483,7 @@ SELECT pg_catalog.setval('public.auth_group_permissions_id_seq', 1, false);
 -- Name: auth_permission_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
 --
 
-SELECT pg_catalog.setval('public.auth_permission_id_seq', 609, true);
+SELECT pg_catalog.setval('public.auth_permission_id_seq', 652, true);
 
 
 --
@@ -10219,6 +12620,13 @@ SELECT pg_catalog.setval('public.dcim_cable_id_seq', 1, false);
 
 
 --
+-- Name: dcim_cablebundle_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_cablebundle_id_seq', 1, false);
+
+
+--
 -- Name: dcim_cablepath_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
 --
 
@@ -10258,6 +12666,48 @@ SELECT pg_catalog.setval('public.dcim_consoleserverport_id_seq', 1, false);
 --
 
 SELECT pg_catalog.setval('public.dcim_consoleserverporttemplate_id_seq', 1, false);
+
+
+--
+-- Name: dcim_coolingfeed_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_coolingfeed_id_seq', 1, false);
+
+
+--
+-- Name: dcim_coolingintake_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_coolingintake_id_seq', 1, false);
+
+
+--
+-- Name: dcim_coolingintaketemplate_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_coolingintaketemplate_id_seq', 1, false);
+
+
+--
+-- Name: dcim_coolingoutflow_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_coolingoutflow_id_seq', 1, false);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_coolingoutflowtemplate_id_seq', 1, false);
+
+
+--
+-- Name: dcim_coolingsource_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_coolingsource_id_seq', 1, false);
 
 
 --
@@ -10401,10 +12851,31 @@ SELECT pg_catalog.setval('public.dcim_modulebay_id_seq', 1, false);
 
 
 --
+-- Name: dcim_modulebay_module_bay_types_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_modulebay_module_bay_types_id_seq', 1, false);
+
+
+--
 -- Name: dcim_modulebaytemplate_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
 --
 
 SELECT pg_catalog.setval('public.dcim_modulebaytemplate_id_seq', 1, false);
+
+
+--
+-- Name: dcim_modulebaytemplate_module_bay_types_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_modulebaytemplate_module_bay_types_id_seq', 1, false);
+
+
+--
+-- Name: dcim_modulebaytype_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_modulebaytype_id_seq', 1, false);
 
 
 --
@@ -10415,10 +12886,17 @@ SELECT pg_catalog.setval('public.dcim_moduletype_id_seq', 1, false);
 
 
 --
+-- Name: dcim_moduletype_module_bay_types_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_moduletype_module_bay_types_id_seq', 1, false);
+
+
+--
 -- Name: dcim_moduletypeprofile_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
 --
 
-SELECT pg_catalog.setval('public.dcim_moduletypeprofile_id_seq', 7, true);
+SELECT pg_catalog.setval('public.dcim_moduletypeprofile_id_seq', 8, true);
 
 
 --
@@ -10489,6 +12967,13 @@ SELECT pg_catalog.setval('public.dcim_powerporttemplate_id_seq', 1, false);
 --
 
 SELECT pg_catalog.setval('public.dcim_rack_id_seq', 1, false);
+
+
+--
+-- Name: dcim_rackgroup_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.dcim_rackgroup_id_seq', 1, false);
 
 
 --
@@ -10572,14 +13057,14 @@ SELECT pg_catalog.setval('public.dcim_virtualdevicecontext_id_seq', 1, false);
 -- Name: django_content_type_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
 --
 
-SELECT pg_catalog.setval('public.django_content_type_id_seq', 158, true);
+SELECT pg_catalog.setval('public.django_content_type_id_seq', 164, true);
 
 
 --
 -- Name: django_migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
 --
 
-SELECT pg_catalog.setval('public.django_migrations_id_seq', 736, true);
+SELECT pg_catalog.setval('public.django_migrations_id_seq', 821, true);
 
 
 --
@@ -11269,6 +13754,13 @@ SELECT pg_catalog.setval('public.virtualization_virtualmachine_id_seq', 1, false
 
 
 --
+-- Name: virtualization_virtualmachinetype_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
+--
+
+SELECT pg_catalog.setval('public.virtualization_virtualmachinetype_id_seq', 1, false);
+
+
+--
 -- Name: virtualization_vminterface_id_seq; Type: SEQUENCE SET; Schema: public; Owner: nwa
 --
 
@@ -11826,6 +14318,22 @@ ALTER TABLE ONLY public.dcim_cable
 
 
 --
+-- Name: dcim_cablebundle dcim_cablebundle_name_key; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_cablebundle
+    ADD CONSTRAINT dcim_cablebundle_name_key UNIQUE (name);
+
+
+--
+-- Name: dcim_cablebundle dcim_cablebundle_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_cablebundle
+    ADD CONSTRAINT dcim_cablebundle_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: dcim_cablepath dcim_cablepath_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -11938,6 +14446,118 @@ ALTER TABLE ONLY public.dcim_consoleserverporttemplate
 
 
 --
+-- Name: dcim_coolingfeed dcim_coolingfeed_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingfeed
+    ADD CONSTRAINT dcim_coolingfeed_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_coolingfeed dcim_coolingfeed_unique_cooling_source_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingfeed
+    ADD CONSTRAINT dcim_coolingfeed_unique_cooling_source_name UNIQUE (cooling_source_id, name);
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake_unique_device_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake_unique_device_name UNIQUE (device_id, name);
+
+
+--
+-- Name: dcim_coolingintaketemplate dcim_coolingintaketemplate_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintaketemplate
+    ADD CONSTRAINT dcim_coolingintaketemplate_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_coolingintaketemplate dcim_coolingintaketemplate_unique_device_type_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintaketemplate
+    ADD CONSTRAINT dcim_coolingintaketemplate_unique_device_type_name UNIQUE (device_type_id, name);
+
+
+--
+-- Name: dcim_coolingintaketemplate dcim_coolingintaketemplate_unique_module_type_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintaketemplate
+    ADD CONSTRAINT dcim_coolingintaketemplate_unique_module_type_name UNIQUE (module_type_id, name);
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow_unique_device_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow_unique_device_name UNIQUE (device_id, name);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate dcim_coolingoutflowtemplate_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflowtemplate
+    ADD CONSTRAINT dcim_coolingoutflowtemplate_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate dcim_coolingoutflowtemplate_unique_device_type_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflowtemplate
+    ADD CONSTRAINT dcim_coolingoutflowtemplate_unique_device_type_name UNIQUE (device_type_id, name);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate dcim_coolingoutflowtemplate_unique_module_type_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflowtemplate
+    ADD CONSTRAINT dcim_coolingoutflowtemplate_unique_module_type_name UNIQUE (module_type_id, name);
+
+
+--
+-- Name: dcim_coolingsource dcim_coolingsource_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingsource
+    ADD CONSTRAINT dcim_coolingsource_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_coolingsource dcim_coolingsource_unique_site_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingsource
+    ADD CONSTRAINT dcim_coolingsource_unique_site_name UNIQUE (site_id, name);
+
+
+--
 -- Name: dcim_device dcim_device_asset_tag_key; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -12038,7 +14658,7 @@ ALTER TABLE ONLY public.dcim_devicebaytemplate
 --
 
 ALTER TABLE ONLY public.dcim_devicerole
-    ADD CONSTRAINT dcim_devicerole_parent_name UNIQUE (parent_id, name);
+    ADD CONSTRAINT dcim_devicerole_parent_name UNIQUE NULLS NOT DISTINCT (parent_id, name);
 
 
 --
@@ -12046,7 +14666,7 @@ ALTER TABLE ONLY public.dcim_devicerole
 --
 
 ALTER TABLE ONLY public.dcim_devicerole
-    ADD CONSTRAINT dcim_devicerole_parent_slug UNIQUE (parent_id, slug);
+    ADD CONSTRAINT dcim_devicerole_parent_slug UNIQUE NULLS NOT DISTINCT (parent_id, slug);
 
 
 --
@@ -12162,6 +14782,14 @@ ALTER TABLE ONLY public.dcim_interface
 
 
 --
+-- Name: dcim_interface dcim_interface_unique_parent_channel_id; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_interface
+    ADD CONSTRAINT dcim_interface_unique_parent_channel_id UNIQUE (parent_id, channel_id);
+
+
+--
 -- Name: dcim_interface_vdcs dcim_interface_vdcs_interface_id_virtualdevi_cca9c2a6_uniq; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -12215,6 +14843,14 @@ ALTER TABLE ONLY public.dcim_interfacetemplate
 
 ALTER TABLE ONLY public.dcim_interfacetemplate
     ADD CONSTRAINT dcim_interfacetemplate_unique_module_type_name UNIQUE (module_type_id, name);
+
+
+--
+-- Name: dcim_interfacetemplate dcim_interfacetemplate_unique_parent_channel_id; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_interfacetemplate
+    ADD CONSTRAINT dcim_interfacetemplate_unique_parent_channel_id UNIQUE (parent_id, channel_id);
 
 
 --
@@ -12286,7 +14922,7 @@ ALTER TABLE ONLY public.dcim_inventoryitemtemplate
 --
 
 ALTER TABLE ONLY public.dcim_location
-    ADD CONSTRAINT dcim_location_parent_name UNIQUE (site_id, parent_id, name);
+    ADD CONSTRAINT dcim_location_parent_name UNIQUE NULLS NOT DISTINCT (site_id, parent_id, name);
 
 
 --
@@ -12294,7 +14930,7 @@ ALTER TABLE ONLY public.dcim_location
 --
 
 ALTER TABLE ONLY public.dcim_location
-    ADD CONSTRAINT dcim_location_parent_slug UNIQUE (site_id, parent_id, slug);
+    ADD CONSTRAINT dcim_location_parent_slug UNIQUE NULLS NOT DISTINCT (site_id, parent_id, slug);
 
 
 --
@@ -12362,6 +14998,22 @@ ALTER TABLE ONLY public.dcim_module
 
 
 --
+-- Name: dcim_modulebay_module_bay_types dcim_modulebay_module_ba_modulebay_id_modulebayty_7ee2114b_uniq; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebay_module_bay_types
+    ADD CONSTRAINT dcim_modulebay_module_ba_modulebay_id_modulebayty_7ee2114b_uniq UNIQUE (modulebay_id, modulebaytype_id);
+
+
+--
+-- Name: dcim_modulebay_module_bay_types dcim_modulebay_module_bay_types_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebay_module_bay_types
+    ADD CONSTRAINT dcim_modulebay_module_bay_types_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: dcim_modulebay dcim_modulebay_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -12375,6 +15027,22 @@ ALTER TABLE ONLY public.dcim_modulebay
 
 ALTER TABLE ONLY public.dcim_modulebay
     ADD CONSTRAINT dcim_modulebay_unique_device_module_name UNIQUE (device_id, module_id, name);
+
+
+--
+-- Name: dcim_modulebaytemplate_module_bay_types dcim_modulebaytemplate_m_modulebaytemplate_id_mod_df45a237_uniq; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytemplate_module_bay_types
+    ADD CONSTRAINT dcim_modulebaytemplate_m_modulebaytemplate_id_mod_df45a237_uniq UNIQUE (modulebaytemplate_id, modulebaytype_id);
+
+
+--
+-- Name: dcim_modulebaytemplate_module_bay_types dcim_modulebaytemplate_module_bay_types_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytemplate_module_bay_types
+    ADD CONSTRAINT dcim_modulebaytemplate_module_bay_types_pkey PRIMARY KEY (id);
 
 
 --
@@ -12399,6 +15067,46 @@ ALTER TABLE ONLY public.dcim_modulebaytemplate
 
 ALTER TABLE ONLY public.dcim_modulebaytemplate
     ADD CONSTRAINT dcim_modulebaytemplate_unique_module_type_name UNIQUE (module_type_id, name);
+
+
+--
+-- Name: dcim_modulebaytype dcim_modulebaytype_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytype
+    ADD CONSTRAINT dcim_modulebaytype_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_modulebaytype dcim_modulebaytype_unique_manufacturer_name; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytype
+    ADD CONSTRAINT dcim_modulebaytype_unique_manufacturer_name UNIQUE NULLS NOT DISTINCT (manufacturer_id, name);
+
+
+--
+-- Name: dcim_modulebaytype dcim_modulebaytype_unique_manufacturer_slug; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytype
+    ADD CONSTRAINT dcim_modulebaytype_unique_manufacturer_slug UNIQUE NULLS NOT DISTINCT (manufacturer_id, slug);
+
+
+--
+-- Name: dcim_moduletype_module_bay_types dcim_moduletype_module_b_moduletype_id_modulebayt_7223f088_uniq; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_moduletype_module_bay_types
+    ADD CONSTRAINT dcim_moduletype_module_b_moduletype_id_modulebayt_7223f088_uniq UNIQUE (moduletype_id, modulebaytype_id);
+
+
+--
+-- Name: dcim_moduletype_module_bay_types dcim_moduletype_module_bay_types_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_moduletype_module_bay_types
+    ADD CONSTRAINT dcim_moduletype_module_bay_types_pkey PRIMARY KEY (id);
 
 
 --
@@ -12438,7 +15146,7 @@ ALTER TABLE ONLY public.dcim_moduletypeprofile
 --
 
 ALTER TABLE ONLY public.dcim_platform
-    ADD CONSTRAINT dcim_platform_manufacturer_name UNIQUE (manufacturer_id, name);
+    ADD CONSTRAINT dcim_platform_manufacturer_name UNIQUE NULLS NOT DISTINCT (manufacturer_id, name);
 
 
 --
@@ -12446,7 +15154,7 @@ ALTER TABLE ONLY public.dcim_platform
 --
 
 ALTER TABLE ONLY public.dcim_platform
-    ADD CONSTRAINT dcim_platform_manufacturer_slug UNIQUE (manufacturer_id, slug);
+    ADD CONSTRAINT dcim_platform_manufacturer_slug UNIQUE NULLS NOT DISTINCT (manufacturer_id, slug);
 
 
 --
@@ -12650,6 +15358,30 @@ ALTER TABLE ONLY public.dcim_rack
 
 
 --
+-- Name: dcim_rackgroup dcim_rackgroup_name_key; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_rackgroup
+    ADD CONSTRAINT dcim_rackgroup_name_key UNIQUE (name);
+
+
+--
+-- Name: dcim_rackgroup dcim_rackgroup_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_rackgroup
+    ADD CONSTRAINT dcim_rackgroup_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: dcim_rackgroup dcim_rackgroup_slug_key; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_rackgroup
+    ADD CONSTRAINT dcim_rackgroup_slug_key UNIQUE (slug);
+
+
+--
 -- Name: dcim_rackreservation dcim_rackreservation_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -12758,7 +15490,7 @@ ALTER TABLE ONLY public.dcim_rearporttemplate
 --
 
 ALTER TABLE ONLY public.dcim_region
-    ADD CONSTRAINT dcim_region_parent_name UNIQUE (parent_id, name);
+    ADD CONSTRAINT dcim_region_parent_name UNIQUE NULLS NOT DISTINCT (parent_id, name);
 
 
 --
@@ -12766,7 +15498,7 @@ ALTER TABLE ONLY public.dcim_region
 --
 
 ALTER TABLE ONLY public.dcim_region
-    ADD CONSTRAINT dcim_region_parent_slug UNIQUE (parent_id, slug);
+    ADD CONSTRAINT dcim_region_parent_slug UNIQUE NULLS NOT DISTINCT (parent_id, slug);
 
 
 --
@@ -12822,7 +15554,7 @@ ALTER TABLE ONLY public.dcim_site
 --
 
 ALTER TABLE ONLY public.dcim_sitegroup
-    ADD CONSTRAINT dcim_sitegroup_parent_name UNIQUE (parent_id, name);
+    ADD CONSTRAINT dcim_sitegroup_parent_name UNIQUE NULLS NOT DISTINCT (parent_id, name);
 
 
 --
@@ -12830,7 +15562,7 @@ ALTER TABLE ONLY public.dcim_sitegroup
 --
 
 ALTER TABLE ONLY public.dcim_sitegroup
-    ADD CONSTRAINT dcim_sitegroup_parent_slug UNIQUE (parent_id, slug);
+    ADD CONSTRAINT dcim_sitegroup_parent_slug UNIQUE NULLS NOT DISTINCT (parent_id, slug);
 
 
 --
@@ -14174,7 +16906,7 @@ ALTER TABLE ONLY public.tenancy_tenant
 --
 
 ALTER TABLE ONLY public.tenancy_tenant
-    ADD CONSTRAINT tenancy_tenant_unique_group_name UNIQUE (group_id, name);
+    ADD CONSTRAINT tenancy_tenant_unique_group_name UNIQUE NULLS NOT DISTINCT (group_id, name);
 
 
 --
@@ -14182,7 +16914,7 @@ ALTER TABLE ONLY public.tenancy_tenant
 --
 
 ALTER TABLE ONLY public.tenancy_tenant
-    ADD CONSTRAINT tenancy_tenant_unique_group_slug UNIQUE (group_id, slug);
+    ADD CONSTRAINT tenancy_tenant_unique_group_slug UNIQUE NULLS NOT DISTINCT (group_id, slug);
 
 
 --
@@ -14538,6 +17270,22 @@ ALTER TABLE ONLY public.virtualization_virtualmachine
 
 
 --
+-- Name: virtualization_virtualmachinetype virtualization_virtualmachinetype_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.virtualization_virtualmachinetype
+    ADD CONSTRAINT virtualization_virtualmachinetype_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: virtualization_virtualmachinetype virtualization_virtualmachinetype_slug_key; Type: CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.virtualization_virtualmachinetype
+    ADD CONSTRAINT virtualization_virtualmachinetype_slug_key UNIQUE (slug);
+
+
+--
 -- Name: virtualization_vminterface_tagged_vlans virtualization_vminterfa_vminterface_id_vlan_id_27e907db_uniq; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -14730,14 +17478,6 @@ ALTER TABLE ONLY public.vpn_l2vpntermination
 
 
 --
--- Name: vpn_tunnel vpn_tunnel_group_name; Type: CONSTRAINT; Schema: public; Owner: nwa
---
-
-ALTER TABLE ONLY public.vpn_tunnel
-    ADD CONSTRAINT vpn_tunnel_group_name UNIQUE (group_id, name);
-
-
---
 -- Name: vpn_tunnel vpn_tunnel_name_key; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -14826,14 +17566,6 @@ ALTER TABLE ONLY public.wireless_wirelesslangroup
 
 
 --
--- Name: wireless_wirelesslangroup wireless_wirelesslangroup_unique_parent_name; Type: CONSTRAINT; Schema: public; Owner: nwa
---
-
-ALTER TABLE ONLY public.wireless_wirelesslangroup
-    ADD CONSTRAINT wireless_wirelesslangroup_unique_parent_name UNIQUE (parent_id, name);
-
-
---
 -- Name: wireless_wirelesslink wireless_wirelesslink_pkey; Type: CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -14903,6 +17635,20 @@ CREATE INDEX auth_user_user_permissions_permission_id_1fbb5f2c ON public.users_u
 --
 
 CREATE INDEX auth_user_user_permissions_user_id_a95ead1b ON public.users_user_user_permissions USING btree (user_id);
+
+
+--
+-- Name: circuits_ci_group_i_2f8327_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX circuits_ci_group_i_2f8327_idx ON public.circuits_circuitgroupassignment USING btree (group_id, member_type_id, member_id, priority, id);
+
+
+--
+-- Name: circuits_ci_provide_a0c42c_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX circuits_ci_provide_a0c42c_idx ON public.circuits_circuit USING btree (provider_id, provider_account_id, cid);
 
 
 --
@@ -15151,6 +17897,20 @@ CREATE INDEX circuits_providernetwork_provider_id_7992236c ON public.circuits_pr
 
 
 --
+-- Name: circuits_vi_provide_989efa_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX circuits_vi_provide_989efa_idx ON public.circuits_virtualcircuit USING btree (provider_network_id, provider_account_id, cid);
+
+
+--
+-- Name: circuits_vi_virtual_4b5c0c_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX circuits_vi_virtual_4b5c0c_idx ON public.circuits_virtualcircuittermination USING btree (virtual_circuit_id, role, id);
+
+
+--
 -- Name: circuits_virtualcircuit_owner_id_89564a1e; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -15228,6 +17988,13 @@ CREATE INDEX core_autosyncrecord_object_type_id_62506cf6 ON public.core_autosync
 
 
 --
+-- Name: core_config_created_ef9552_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX core_config_created_ef9552_idx ON public.core_configrevision USING btree (created DESC);
+
+
+--
 -- Name: core_datafile_source_id_8d675be2; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -15246,6 +18013,13 @@ CREATE INDEX core_datasource_name_17788499_like ON public.core_datasource USING 
 --
 
 CREATE INDEX core_datasource_owner_id_3f4e6ba5 ON public.core_datasource USING btree (owner_id);
+
+
+--
+-- Name: core_job_created_efa7cb_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX core_job_created_efa7cb_idx ON public.core_job USING btree (created DESC);
 
 
 --
@@ -15340,6 +18114,13 @@ CREATE INDEX core_objectchange_user_id_2b2142be ON public.core_objectchange USIN
 
 
 --
+-- Name: dcim_cable_bundle_id_f893f393; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_cable_bundle_id_f893f393 ON public.dcim_cable USING btree (bundle_id);
+
+
+--
 -- Name: dcim_cable_owner_id_9cea1430; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -15351,6 +18132,27 @@ CREATE INDEX dcim_cable_owner_id_9cea1430 ON public.dcim_cable USING btree (owne
 --
 
 CREATE INDEX dcim_cable_tenant_id_3a7fdbb8 ON public.dcim_cable USING btree (tenant_id);
+
+
+--
+-- Name: dcim_cablebundle_name_8a6c0a17_like; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_cablebundle_name_8a6c0a17_like ON public.dcim_cablebundle USING btree (name varchar_pattern_ops);
+
+
+--
+-- Name: dcim_cablebundle_owner_id_8f2a8189; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_cablebundle_owner_id_8f2a8189 ON public.dcim_cablebundle USING btree (owner_id);
+
+
+--
+-- Name: dcim_cablep__nodes_b23b96_gin; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_cablep__nodes_b23b96_gin ON public.dcim_cablepath USING gin (_nodes);
 
 
 --
@@ -15393,6 +18195,20 @@ CREATE INDEX dcim_cabletermination_cable_id_b50010d1 ON public.dcim_cabletermina
 --
 
 CREATE INDEX dcim_cabletermination_termination_type_id_20da439e ON public.dcim_cabletermination USING btree (termination_type_id);
+
+
+--
+-- Name: dcim_consol_device__101ed5_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_consol_device__101ed5_idx ON public.dcim_consoleporttemplate USING btree (device_type_id, module_type_id, name);
+
+
+--
+-- Name: dcim_consol_device__a901e6_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_consol_device__a901e6_idx ON public.dcim_consoleserverporttemplate USING btree (device_type_id, module_type_id, name);
 
 
 --
@@ -15536,10 +18352,213 @@ CREATE INDEX dcim_consoleserverporttemplate_module_type_id_4abf751a ON public.dc
 
 
 --
+-- Name: dcim_coolin_device__4d0859_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolin_device__4d0859_idx ON public.dcim_coolingoutflowtemplate USING btree (device_type_id, module_type_id, name);
+
+
+--
+-- Name: dcim_coolin_device__ee88f9_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolin_device__ee88f9_idx ON public.dcim_coolingintaketemplate USING btree (device_type_id, module_type_id, name);
+
+
+--
+-- Name: dcim_coolingfeed_cooling_source_id_f09a946f; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingfeed_cooling_source_id_f09a946f ON public.dcim_coolingfeed USING btree (cooling_source_id);
+
+
+--
+-- Name: dcim_coolingfeed_owner_id_8d34da56; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingfeed_owner_id_8d34da56 ON public.dcim_coolingfeed USING btree (owner_id);
+
+
+--
+-- Name: dcim_coolingfeed_rack_id_c100ab11; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingfeed_rack_id_c100ab11 ON public.dcim_coolingfeed USING btree (rack_id);
+
+
+--
+-- Name: dcim_coolingfeed_tenant_id_db41c14e; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingfeed_tenant_id_db41c14e ON public.dcim_coolingfeed USING btree (tenant_id);
+
+
+--
+-- Name: dcim_coolingintake__location_id_19e02a96; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintake__location_id_19e02a96 ON public.dcim_coolingintake USING btree (_location_id);
+
+
+--
+-- Name: dcim_coolingintake__rack_id_53527d66; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintake__rack_id_53527d66 ON public.dcim_coolingintake USING btree (_rack_id);
+
+
+--
+-- Name: dcim_coolingintake__site_id_8a7279a3; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintake__site_id_8a7279a3 ON public.dcim_coolingintake USING btree (_site_id);
+
+
+--
+-- Name: dcim_coolingintake_cooling_outflow_id_e1bd22b7; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintake_cooling_outflow_id_e1bd22b7 ON public.dcim_coolingintake USING btree (cooling_outflow_id);
+
+
+--
+-- Name: dcim_coolingintake_device_id_df1c3674; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintake_device_id_df1c3674 ON public.dcim_coolingintake USING btree (device_id);
+
+
+--
+-- Name: dcim_coolingintake_module_id_5aa49e74; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintake_module_id_5aa49e74 ON public.dcim_coolingintake USING btree (module_id);
+
+
+--
+-- Name: dcim_coolingintake_owner_id_91bcbf27; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintake_owner_id_91bcbf27 ON public.dcim_coolingintake USING btree (owner_id);
+
+
+--
+-- Name: dcim_coolingintaketemplate_device_type_id_4fffffed; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintaketemplate_device_type_id_4fffffed ON public.dcim_coolingintaketemplate USING btree (device_type_id);
+
+
+--
+-- Name: dcim_coolingintaketemplate_module_type_id_b734e68e; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingintaketemplate_module_type_id_b734e68e ON public.dcim_coolingintaketemplate USING btree (module_type_id);
+
+
+--
+-- Name: dcim_coolingoutflow__location_id_718fca97; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflow__location_id_718fca97 ON public.dcim_coolingoutflow USING btree (_location_id);
+
+
+--
+-- Name: dcim_coolingoutflow__rack_id_5af2d149; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflow__rack_id_5af2d149 ON public.dcim_coolingoutflow USING btree (_rack_id);
+
+
+--
+-- Name: dcim_coolingoutflow__site_id_ba7ee355; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflow__site_id_ba7ee355 ON public.dcim_coolingoutflow USING btree (_site_id);
+
+
+--
+-- Name: dcim_coolingoutflow_cooling_intake_id_6ce03c77; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflow_cooling_intake_id_6ce03c77 ON public.dcim_coolingoutflow USING btree (cooling_intake_id);
+
+
+--
+-- Name: dcim_coolingoutflow_device_id_74dd615f; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflow_device_id_74dd615f ON public.dcim_coolingoutflow USING btree (device_id);
+
+
+--
+-- Name: dcim_coolingoutflow_module_id_6a2cc4b3; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflow_module_id_6a2cc4b3 ON public.dcim_coolingoutflow USING btree (module_id);
+
+
+--
+-- Name: dcim_coolingoutflow_owner_id_b4cd9c02; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflow_owner_id_b4cd9c02 ON public.dcim_coolingoutflow USING btree (owner_id);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate_cooling_intake_id_616147e2; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflowtemplate_cooling_intake_id_616147e2 ON public.dcim_coolingoutflowtemplate USING btree (cooling_intake_id);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate_device_type_id_f1ae955b; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflowtemplate_device_type_id_f1ae955b ON public.dcim_coolingoutflowtemplate USING btree (device_type_id);
+
+
+--
+-- Name: dcim_coolingoutflowtemplate_module_type_id_751812c7; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingoutflowtemplate_module_type_id_751812c7 ON public.dcim_coolingoutflowtemplate USING btree (module_type_id);
+
+
+--
+-- Name: dcim_coolingsource_location_id_7490ac1d; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingsource_location_id_7490ac1d ON public.dcim_coolingsource USING btree (location_id);
+
+
+--
+-- Name: dcim_coolingsource_owner_id_7499d734; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingsource_owner_id_7499d734 ON public.dcim_coolingsource USING btree (owner_id);
+
+
+--
+-- Name: dcim_coolingsource_site_id_95af0633; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_coolingsource_site_id_95af0633 ON public.dcim_coolingsource USING btree (site_id);
+
+
+--
 -- Name: dcim_device_asset_tag_8dac1079_like; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX dcim_device_asset_tag_8dac1079_like ON public.dcim_device USING btree (asset_tag varchar_pattern_ops);
+
+
+--
+-- Name: dcim_device_cc_null; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_device_cc_null ON public.dcim_device USING btree (id) WHERE (_config_context_data IS NULL);
 
 
 --
@@ -15578,6 +18597,13 @@ CREATE INDEX dcim_device_location_id_11a7bedb ON public.dcim_device USING btree 
 
 
 --
+-- Name: dcim_device_name_c27913_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_device_name_c27913_idx ON public.dcim_device USING btree (name, id);
+
+
+--
 -- Name: dcim_device_owner_id_87378f76; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -15613,17 +18639,10 @@ CREATE INDEX dcim_device_tenant_id_dcea7969 ON public.dcim_device USING btree (t
 
 
 --
--- Name: dcim_device_unique_name_site; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX dcim_device_unique_name_site ON public.dcim_device USING btree (lower((name)::text), site_id) WHERE (tenant_id IS NULL);
-
-
---
 -- Name: dcim_device_unique_name_site_tenant; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE UNIQUE INDEX dcim_device_unique_name_site_tenant ON public.dcim_device USING btree (lower((name)::text), site_id, tenant_id);
+CREATE UNIQUE INDEX dcim_device_unique_name_site_tenant ON public.dcim_device USING btree (lower((name)::text), site_id, tenant_id) NULLS NOT DISTINCT WHERE (name IS NOT NULL);
 
 
 --
@@ -15683,13 +18702,6 @@ CREATE INDEX dcim_devicerole_config_template_id_5874002c ON public.dcim_devicero
 
 
 --
--- Name: dcim_devicerole_name; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX dcim_devicerole_name ON public.dcim_devicerole USING btree (name) WHERE (parent_id IS NULL);
-
-
---
 -- Name: dcim_devicerole_owner_id_fdcc527d; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -15704,10 +18716,10 @@ CREATE INDEX dcim_devicerole_parent_id_7f9ccf87 ON public.dcim_devicerole USING 
 
 
 --
--- Name: dcim_devicerole_slug; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_devicerole_path_gist; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE UNIQUE INDEX dcim_devicerole_slug ON public.dcim_devicerole USING btree (slug) WHERE (parent_id IS NULL);
+CREATE INDEX dcim_devicerole_path_gist ON public.dcim_devicerole USING gist (path);
 
 
 --
@@ -15725,17 +18737,10 @@ CREATE INDEX dcim_devicerole_slug_7952643b_like ON public.dcim_devicerole USING 
 
 
 --
--- Name: dcim_devicerole_tree_id_196b114c; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_devicerole_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX dcim_devicerole_tree_id_196b114c ON public.dcim_devicerole USING btree (tree_id);
-
-
---
--- Name: dcim_devicerole_tree_id_lfbf11; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_devicerole_tree_id_lfbf11 ON public.dcim_devicerole USING btree (tree_id, lft);
+CREATE INDEX dcim_devicerole_sort_path_idx ON public.dcim_devicerole USING btree (sort_path);
 
 
 --
@@ -15771,6 +18776,13 @@ CREATE INDEX dcim_devicetype_slug_448745bd ON public.dcim_devicetype USING btree
 --
 
 CREATE INDEX dcim_devicetype_slug_448745bd_like ON public.dcim_devicetype USING btree (slug varchar_pattern_ops);
+
+
+--
+-- Name: dcim_frontp_device__ec2ffb_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_frontp_device__ec2ffb_idx ON public.dcim_frontporttemplate USING btree (device_type_id, module_type_id, name);
 
 
 --
@@ -15834,6 +18846,13 @@ CREATE INDEX dcim_frontporttemplate_device_type_id_f088b952 ON public.dcim_front
 --
 
 CREATE INDEX dcim_frontporttemplate_module_type_id_66851ff9 ON public.dcim_frontporttemplate USING btree (module_type_id);
+
+
+--
+-- Name: dcim_interf_device__601012_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_interf_device__601012_idx ON public.dcim_interfacetemplate USING btree (device_type_id, module_type_id, name);
 
 
 --
@@ -16012,6 +19031,20 @@ CREATE INDEX dcim_interfacetemplate_module_type_id_f941f180 ON public.dcim_inter
 
 
 --
+-- Name: dcim_interfacetemplate_parent_id_1016cd00; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_interfacetemplate_parent_id_1016cd00 ON public.dcim_interfacetemplate USING btree (parent_id);
+
+
+--
+-- Name: dcim_inv_item_tmpl_path_gist; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_inv_item_tmpl_path_gist ON public.dcim_inventoryitemtemplate USING gist (path);
+
+
+--
 -- Name: dcim_invent_compone_0560bb_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16089,24 +19122,17 @@ CREATE INDEX dcim_inventoryitem_parent_id_7ebcd457 ON public.dcim_inventoryitem 
 
 
 --
+-- Name: dcim_inventoryitem_path_gist; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_inventoryitem_path_gist ON public.dcim_inventoryitem USING gist (path);
+
+
+--
 -- Name: dcim_inventoryitem_role_id_2bcfcb04; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX dcim_inventoryitem_role_id_2bcfcb04 ON public.dcim_inventoryitem USING btree (role_id);
-
-
---
--- Name: dcim_inventoryitem_tree_id975c; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_inventoryitem_tree_id975c ON public.dcim_inventoryitem USING btree (tree_id, lft);
-
-
---
--- Name: dcim_inventoryitem_tree_id_4676ade2; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_inventoryitem_tree_id_4676ade2 ON public.dcim_inventoryitem USING btree (tree_id);
 
 
 --
@@ -16166,27 +19192,6 @@ CREATE INDEX dcim_inventoryitemtemplate_role_id_292676e6 ON public.dcim_inventor
 
 
 --
--- Name: dcim_inventoryitemtemplate_tree_id_75ebcb8e; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_inventoryitemtemplate_tree_id_75ebcb8e ON public.dcim_inventoryitemtemplate USING btree (tree_id);
-
-
---
--- Name: dcim_inventoryitemtemplatedee0; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_inventoryitemtemplatedee0 ON public.dcim_inventoryitemtemplate USING btree (tree_id, lft);
-
-
---
--- Name: dcim_location_name; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX dcim_location_name ON public.dcim_location USING btree (site_id, name) WHERE (parent_id IS NULL);
-
-
---
 -- Name: dcim_location_owner_id_919a8713; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16201,17 +19206,17 @@ CREATE INDEX dcim_location_parent_id_d77f3318 ON public.dcim_location USING btre
 
 
 --
+-- Name: dcim_location_path_gist; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_location_path_gist ON public.dcim_location USING gist (path);
+
+
+--
 -- Name: dcim_location_site_id_b55e975f; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX dcim_location_site_id_b55e975f ON public.dcim_location USING btree (site_id);
-
-
---
--- Name: dcim_location_slug; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX dcim_location_slug ON public.dcim_location USING btree (site_id, slug) WHERE (parent_id IS NULL);
 
 
 --
@@ -16229,6 +19234,13 @@ CREATE INDEX dcim_location_slug_352c5472_like ON public.dcim_location USING btre
 
 
 --
+-- Name: dcim_location_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_location_sort_path_idx ON public.dcim_location USING btree (sort_path);
+
+
+--
 -- Name: dcim_location_tenant_id_2c4df974; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16236,24 +19248,17 @@ CREATE INDEX dcim_location_tenant_id_2c4df974 ON public.dcim_location USING btre
 
 
 --
--- Name: dcim_location_tree_id_5089ef14; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_location_tree_id_5089ef14 ON public.dcim_location USING btree (tree_id);
-
-
---
--- Name: dcim_location_tree_id_lft_idx; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_location_tree_id_lft_idx ON public.dcim_location USING btree (tree_id, lft);
-
-
---
 -- Name: dcim_macadd_assigne_54115d_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX dcim_macadd_assigne_54115d_idx ON public.dcim_macaddress USING btree (assigned_object_type_id, assigned_object_id);
+
+
+--
+-- Name: dcim_macadd_mac_add_f2662a_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_macadd_mac_add_f2662a_idx ON public.dcim_macaddress USING btree (mac_address, id);
 
 
 --
@@ -16299,6 +19304,13 @@ CREATE INDEX dcim_module_asset_tag_2fd91eed_like ON public.dcim_module USING btr
 
 
 --
+-- Name: dcim_module_device__9eabad_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_module_device__9eabad_idx ON public.dcim_modulebaytemplate USING btree (device_type_id, module_type_id, name);
+
+
+--
 -- Name: dcim_module_device_id_53cfd5be; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16317,6 +19329,13 @@ CREATE INDEX dcim_module_module_type_id_a50b39fc ON public.dcim_module USING btr
 --
 
 CREATE INDEX dcim_module_owner_id_ee6f1ef4 ON public.dcim_module USING btree (owner_id);
+
+
+--
+-- Name: dcim_module_profile_868277_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_module_profile_868277_idx ON public.dcim_moduletype USING btree (profile_id, manufacturer_id, model);
 
 
 --
@@ -16348,6 +19367,20 @@ CREATE INDEX dcim_modulebay_device_id_3526abc2 ON public.dcim_modulebay USING bt
 
 
 --
+-- Name: dcim_modulebay_module_bay_types_modulebay_id_1bb84f17; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebay_module_bay_types_modulebay_id_1bb84f17 ON public.dcim_modulebay_module_bay_types USING btree (modulebay_id);
+
+
+--
+-- Name: dcim_modulebay_module_bay_types_modulebaytype_id_35dd161c; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebay_module_bay_types_modulebaytype_id_35dd161c ON public.dcim_modulebay_module_bay_types USING btree (modulebaytype_id);
+
+
+--
 -- Name: dcim_modulebay_module_id_a21ddd9a; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16369,17 +19402,17 @@ CREATE INDEX dcim_modulebay_parent_id_e483f9b7 ON public.dcim_modulebay USING bt
 
 
 --
--- Name: dcim_modulebay_tree_id_223db581; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_modulebay_path_gist; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX dcim_modulebay_tree_id_223db581 ON public.dcim_modulebay USING btree (tree_id);
+CREATE INDEX dcim_modulebay_path_gist ON public.dcim_modulebay USING gist (path);
 
 
 --
--- Name: dcim_modulebay_tree_id_lft_idx; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_modulebay_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX dcim_modulebay_tree_id_lft_idx ON public.dcim_modulebay USING btree (tree_id, lft);
+CREATE INDEX dcim_modulebay_sort_path_idx ON public.dcim_modulebay USING btree (sort_path);
 
 
 --
@@ -16390,6 +19423,20 @@ CREATE INDEX dcim_modulebaytemplate_device_type_id_9eaf9bd3 ON public.dcim_modul
 
 
 --
+-- Name: dcim_modulebaytemplate_mod_modulebaytemplate_id_b0b99ce5; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebaytemplate_mod_modulebaytemplate_id_b0b99ce5 ON public.dcim_modulebaytemplate_module_bay_types USING btree (modulebaytemplate_id);
+
+
+--
+-- Name: dcim_modulebaytemplate_mod_modulebaytype_id_13a3815a; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebaytemplate_mod_modulebaytype_id_13a3815a ON public.dcim_modulebaytemplate_module_bay_types USING btree (modulebaytype_id);
+
+
+--
 -- Name: dcim_modulebaytemplate_module_type_id_2fdfb491; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16397,10 +19444,52 @@ CREATE INDEX dcim_modulebaytemplate_module_type_id_2fdfb491 ON public.dcim_modul
 
 
 --
+-- Name: dcim_modulebaytype_manufacturer_id_699547c4; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebaytype_manufacturer_id_699547c4 ON public.dcim_modulebaytype USING btree (manufacturer_id);
+
+
+--
+-- Name: dcim_modulebaytype_owner_id_2a0cf25d; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebaytype_owner_id_2a0cf25d ON public.dcim_modulebaytype USING btree (owner_id);
+
+
+--
+-- Name: dcim_modulebaytype_slug_716b91a9; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebaytype_slug_716b91a9 ON public.dcim_modulebaytype USING btree (slug);
+
+
+--
+-- Name: dcim_modulebaytype_slug_716b91a9_like; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_modulebaytype_slug_716b91a9_like ON public.dcim_modulebaytype USING btree (slug varchar_pattern_ops);
+
+
+--
 -- Name: dcim_moduletype_manufacturer_id_7347392e; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX dcim_moduletype_manufacturer_id_7347392e ON public.dcim_moduletype USING btree (manufacturer_id);
+
+
+--
+-- Name: dcim_moduletype_module_bay_types_modulebaytype_id_04c73693; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_moduletype_module_bay_types_modulebaytype_id_04c73693 ON public.dcim_moduletype_module_bay_types USING btree (modulebaytype_id);
+
+
+--
+-- Name: dcim_moduletype_module_bay_types_moduletype_id_4ff17f2d; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_moduletype_module_bay_types_moduletype_id_4ff17f2d ON public.dcim_moduletype_module_bay_types USING btree (moduletype_id);
 
 
 --
@@ -16446,13 +19535,6 @@ CREATE INDEX dcim_platform_manufacturer_id_83f72d3d ON public.dcim_platform USIN
 
 
 --
--- Name: dcim_platform_name; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX dcim_platform_name ON public.dcim_platform USING btree (name) WHERE (manufacturer_id IS NULL);
-
-
---
 -- Name: dcim_platform_owner_id_0990eb87; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16467,10 +19549,10 @@ CREATE INDEX dcim_platform_parent_id_795c7101 ON public.dcim_platform USING btre
 
 
 --
--- Name: dcim_platform_slug; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_platform_path_gist; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE UNIQUE INDEX dcim_platform_slug ON public.dcim_platform USING btree (slug) WHERE (manufacturer_id IS NULL);
+CREATE INDEX dcim_platform_path_gist ON public.dcim_platform USING gist (path);
 
 
 --
@@ -16488,17 +19570,10 @@ CREATE INDEX dcim_platform_slug_b0908ae4_like ON public.dcim_platform USING btre
 
 
 --
--- Name: dcim_platform_tree_id_ca32aeb8; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_platform_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX dcim_platform_tree_id_ca32aeb8 ON public.dcim_platform USING btree (tree_id);
-
-
---
--- Name: dcim_platform_tree_id_lft_idx; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_platform_tree_id_lft_idx ON public.dcim_platform USING btree (tree_id, lft);
+CREATE INDEX dcim_platform_sort_path_idx ON public.dcim_platform USING btree (sort_path, id);
 
 
 --
@@ -16593,6 +19668,13 @@ CREATE INDEX dcim_powerfeed_tenant_id_947bee85 ON public.dcim_powerfeed USING bt
 
 
 --
+-- Name: dcim_powero_device__b83a8f_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_powero_device__b83a8f_idx ON public.dcim_poweroutlettemplate USING btree (device_type_id, module_type_id, name);
+
+
+--
 -- Name: dcim_poweroutlet__location_id_49563316; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16674,6 +19756,13 @@ CREATE INDEX dcim_poweroutlettemplate_module_type_id_6142b416 ON public.dcim_pow
 --
 
 CREATE INDEX dcim_poweroutlettemplate_power_port_id_c0fb0c42 ON public.dcim_poweroutlettemplate USING btree (power_port_id);
+
+
+--
+-- Name: dcim_powerp_device__6c25da_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_powerp_device__6c25da_idx ON public.dcim_powerporttemplate USING btree (device_type_id, module_type_id, name);
 
 
 --
@@ -16775,6 +19864,13 @@ CREATE INDEX dcim_rack_asset_tag_f88408e5_like ON public.dcim_rack USING btree (
 
 
 --
+-- Name: dcim_rack_group_id_44e90ea9; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_rack_group_id_44e90ea9 ON public.dcim_rack USING btree (group_id);
+
+
+--
 -- Name: dcim_rack_location_id_5f63ec31; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16810,10 +19906,45 @@ CREATE INDEX dcim_rack_site_id_403c7b3a ON public.dcim_rack USING btree (site_id
 
 
 --
+-- Name: dcim_rack_site_id_715040_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_rack_site_id_715040_idx ON public.dcim_rack USING btree (site_id, location_id, name, id);
+
+
+--
 -- Name: dcim_rack_tenant_id_7cdf3725; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX dcim_rack_tenant_id_7cdf3725 ON public.dcim_rack USING btree (tenant_id);
+
+
+--
+-- Name: dcim_rackgroup_name_6a84593a_like; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_rackgroup_name_6a84593a_like ON public.dcim_rackgroup USING btree (name varchar_pattern_ops);
+
+
+--
+-- Name: dcim_rackgroup_owner_id_5484beb8; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_rackgroup_owner_id_5484beb8 ON public.dcim_rackgroup USING btree (owner_id);
+
+
+--
+-- Name: dcim_rackgroup_slug_3f4582a7_like; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_rackgroup_slug_3f4582a7_like ON public.dcim_rackgroup USING btree (slug varchar_pattern_ops);
+
+
+--
+-- Name: dcim_rackre_created_84f02e_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_rackre_created_84f02e_idx ON public.dcim_rackreservation USING btree (created, id);
 
 
 --
@@ -16887,6 +20018,13 @@ CREATE INDEX dcim_racktype_slug_6bbb384a_like ON public.dcim_racktype USING btre
 
 
 --
+-- Name: dcim_rearpo_device__27f194_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_rearpo_device__27f194_idx ON public.dcim_rearporttemplate USING btree (device_type_id, module_type_id, name);
+
+
+--
 -- Name: dcim_rearport__location_id_72554006; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16950,13 +20088,6 @@ CREATE INDEX dcim_rearporttemplate_module_type_id_4d970e5b ON public.dcim_rearpo
 
 
 --
--- Name: dcim_region_name; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX dcim_region_name ON public.dcim_region USING btree (name) WHERE (parent_id IS NULL);
-
-
---
 -- Name: dcim_region_owner_id_7e9d3adf; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -16971,10 +20102,10 @@ CREATE INDEX dcim_region_parent_id_2486f5d4 ON public.dcim_region USING btree (p
 
 
 --
--- Name: dcim_region_slug; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_region_path_gist; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE UNIQUE INDEX dcim_region_slug ON public.dcim_region USING btree (slug) WHERE (parent_id IS NULL);
+CREATE INDEX dcim_region_path_gist ON public.dcim_region USING gist (path);
 
 
 --
@@ -16992,17 +20123,10 @@ CREATE INDEX dcim_region_slug_ff078a66_like ON public.dcim_region USING btree (s
 
 
 --
--- Name: dcim_region_tree_id_a09ea9a7; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_region_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX dcim_region_tree_id_a09ea9a7 ON public.dcim_region USING btree (tree_id);
-
-
---
--- Name: dcim_region_tree_id_lft_idx; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX dcim_region_tree_id_lft_idx ON public.dcim_region USING btree (tree_id, lft);
+CREATE INDEX dcim_region_sort_path_idx ON public.dcim_region USING btree (sort_path);
 
 
 --
@@ -17062,13 +20186,6 @@ CREATE INDEX dcim_site_tenant_id_15e7df63 ON public.dcim_site USING btree (tenan
 
 
 --
--- Name: dcim_sitegroup_name; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX dcim_sitegroup_name ON public.dcim_sitegroup USING btree (name) WHERE (parent_id IS NULL);
-
-
---
 -- Name: dcim_sitegroup_owner_id_50283a64; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17083,10 +20200,10 @@ CREATE INDEX dcim_sitegroup_parent_id_533a5e44 ON public.dcim_sitegroup USING bt
 
 
 --
--- Name: dcim_sitegroup_slug; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_sitegroup_path_gist; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE UNIQUE INDEX dcim_sitegroup_slug ON public.dcim_sitegroup USING btree (slug) WHERE (parent_id IS NULL);
+CREATE INDEX dcim_sitegroup_path_gist ON public.dcim_sitegroup USING gist (path);
 
 
 --
@@ -17104,17 +20221,24 @@ CREATE INDEX dcim_sitegroup_slug_a11d2b04_like ON public.dcim_sitegroup USING bt
 
 
 --
--- Name: dcim_sitegroup_tree_id_e76dc999; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_sitegroup_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX dcim_sitegroup_tree_id_e76dc999 ON public.dcim_sitegroup USING btree (tree_id);
+CREATE INDEX dcim_sitegroup_sort_path_idx ON public.dcim_sitegroup USING btree (sort_path);
 
 
 --
--- Name: dcim_sitegroup_tree_id_lft_idx; Type: INDEX; Schema: public; Owner: nwa
+-- Name: dcim_virtua_name_02e36c_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX dcim_sitegroup_tree_id_lft_idx ON public.dcim_sitegroup USING btree (tree_id, lft);
+CREATE INDEX dcim_virtua_name_02e36c_idx ON public.dcim_virtualchassis USING btree (name, id);
+
+
+--
+-- Name: dcim_virtua_name_332875_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX dcim_virtua_name_332875_idx ON public.dcim_virtualdevicecontext USING btree (name, id);
 
 
 --
@@ -17160,6 +20284,13 @@ CREATE INDEX django_session_session_key_c0390e0f_like ON public.django_session U
 
 
 --
+-- Name: extras_book_created_1cb4a5_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_book_created_1cb4a5_idx ON public.extras_bookmark USING btree (created, id);
+
+
+--
 -- Name: extras_book_object__2df6b4_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17192,6 +20323,20 @@ CREATE INDEX extras_cachedvalue_object ON public.extras_cachedvalue USING btree 
 --
 
 CREATE INDEX extras_cachedvalue_object_type_id_6f47d444 ON public.extras_cachedvalue USING btree (object_type_id);
+
+
+--
+-- Name: extras_conf_name_ede402_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_conf_name_ede402_idx ON public.extras_configtemplate USING btree (name, id);
+
+
+--
+-- Name: extras_conf_weight_ef9a81_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_conf_weight_ef9a81_idx ON public.extras_configcontext USING btree (weight, name);
 
 
 --
@@ -17461,6 +20606,20 @@ CREATE INDEX extras_configtemplate_owner_id_0925c336 ON public.extras_configtemp
 
 
 --
+-- Name: extras_cust_group_n_40cb93_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_cust_group_n_40cb93_idx ON public.extras_customfield USING btree (group_name, weight, name);
+
+
+--
+-- Name: extras_cust_group_n_5a8be0_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_cust_group_n_5a8be0_idx ON public.extras_customlink USING btree (group_name, weight, name);
+
+
+--
 -- Name: extras_customfield_choice_set_id_5590efc2; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17587,6 +20746,13 @@ CREATE INDEX extras_eventrule_owner_id_a4c56a12 ON public.extras_eventrule USING
 
 
 --
+-- Name: extras_expo_name_1ffcf7_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_expo_name_1ffcf7_idx ON public.extras_exporttemplate USING btree (name, id);
+
+
+--
 -- Name: extras_exporttemplate_content_types_contenttype_id_d80a5164; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17622,6 +20788,13 @@ CREATE INDEX extras_exporttemplate_owner_id_a690b184 ON public.extras_exporttemp
 
 
 --
+-- Name: extras_imag_name_23cd9f_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_imag_name_23cd9f_idx ON public.extras_imageattachment USING btree (name, id);
+
+
+--
 -- Name: extras_imag_object__96bebc_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17643,6 +20816,13 @@ CREATE INDEX extras_jour_assigne_76510f_idx ON public.extras_journalentry USING 
 
 
 --
+-- Name: extras_jour_created_ec0fac_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_jour_created_ec0fac_idx ON public.extras_journalentry USING btree (created DESC);
+
+
+--
 -- Name: extras_journalentry_assigned_object_type_id_1bba9f68; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17654,6 +20834,13 @@ CREATE INDEX extras_journalentry_assigned_object_type_id_1bba9f68 ON public.extr
 --
 
 CREATE INDEX extras_journalentry_created_by_id_8d4e4329 ON public.extras_journalentry USING btree (created_by_id);
+
+
+--
+-- Name: extras_noti_created_1d5146_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_noti_created_1d5146_idx ON public.extras_notification USING btree (created DESC, id);
 
 
 --
@@ -17713,6 +20900,13 @@ CREATE INDEX extras_notificationgroup_users_user_id_2c30da19 ON public.extras_no
 
 
 --
+-- Name: extras_save_weight_c070c4_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_save_weight_c070c4_idx ON public.extras_savedfilter USING btree (weight, name);
+
+
+--
 -- Name: extras_savedfilter_content_types_contenttype_id_929cea22; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17755,10 +20949,24 @@ CREATE INDEX extras_savedfilter_user_id_10502e81 ON public.extras_savedfilter US
 
 
 --
+-- Name: extras_scri_module__8bd99c_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_scri_module__8bd99c_idx ON public.extras_script USING btree (module_id, name);
+
+
+--
 -- Name: extras_script_module_id_af9cffaa; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX extras_script_module_id_af9cffaa ON public.extras_script USING btree (module_id);
+
+
+--
+-- Name: extras_subs_created_034618_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_subs_created_034618_idx ON public.extras_subscription USING btree (created DESC, user_id);
 
 
 --
@@ -17780,6 +20988,13 @@ CREATE INDEX extras_subscription_object_type_id_e53297d2 ON public.extras_subscr
 --
 
 CREATE INDEX extras_subscription_user_id_37472a14 ON public.extras_subscription USING btree (user_id);
+
+
+--
+-- Name: extras_tabl_weight_530e33_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_tabl_weight_530e33_idx ON public.extras_tableconfig USING btree (weight, name, id);
 
 
 --
@@ -17832,6 +21047,13 @@ CREATE INDEX extras_tag_slug_aaa5b7e9_like ON public.extras_tag USING btree (slu
 
 
 --
+-- Name: extras_tag_weight_d99f50_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX extras_tag_weight_d99f50_idx ON public.extras_tag USING btree (weight, name);
+
+
+--
 -- Name: extras_tagg_content_717743_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17874,6 +21096,13 @@ CREATE INDEX extras_webhook_owner_id_bcf756a8 ON public.extras_webhook USING btr
 
 
 --
+-- Name: ipam_aggreg_prefix_89dd71_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_aggreg_prefix_89dd71_idx ON public.ipam_aggregate USING btree (prefix, id);
+
+
+--
 -- Name: ipam_aggregate_owner_id_fdaa939f; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17906,6 +21135,13 @@ CREATE INDEX ipam_asn_owner_id_2ab253b3 ON public.ipam_asn USING btree (owner_id
 --
 
 CREATE INDEX ipam_asn_rir_id_f5ad3cff ON public.ipam_asn USING btree (rir_id);
+
+
+--
+-- Name: ipam_asn_role_id_86d8acd4; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_asn_role_id_86d8acd4 ON public.ipam_asn USING btree (role_id);
 
 
 --
@@ -17958,6 +21194,20 @@ CREATE INDEX ipam_fhrpgr_interfa_2acc3f_idx ON public.ipam_fhrpgroupassignment U
 
 
 --
+-- Name: ipam_fhrpgr_priorit_b76335_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_fhrpgr_priorit_b76335_idx ON public.ipam_fhrpgroupassignment USING btree (priority DESC, id);
+
+
+--
+-- Name: ipam_fhrpgr_protoco_0445ae_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_fhrpgr_protoco_0445ae_idx ON public.ipam_fhrpgroup USING btree (protocol, group_id, id);
+
+
+--
 -- Name: ipam_fhrpgroup_owner_id_f5209119; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17979,6 +21229,13 @@ CREATE INDEX ipam_fhrpgroupassignment_interface_type_id_f3bcb487 ON public.ipam_
 
 
 --
+-- Name: ipam_ipaddr_address_3ddeea_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_ipaddr_address_3ddeea_idx ON public.ipam_ipaddress USING btree (address, id);
+
+
+--
 -- Name: ipam_ipaddr_assigne_890ab8_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -17996,7 +21253,7 @@ CREATE INDEX ipam_ipaddress_assigned_object_type_id_02354370 ON public.ipam_ipad
 -- Name: ipam_ipaddress_host; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX ipam_ipaddress_host ON public.ipam_ipaddress USING btree (((host(address))::inet));
+CREATE INDEX ipam_ipaddress_host ON public.ipam_ipaddress USING btree (((host(address))::inet), id);
 
 
 --
@@ -18028,6 +21285,13 @@ CREATE INDEX ipam_ipaddress_vrf_id_51fcc59b ON public.ipam_ipaddress USING btree
 
 
 --
+-- Name: ipam_iprange_end_host; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_iprange_end_host ON public.ipam_iprange USING btree (((host(end_address))::inet));
+
+
+--
 -- Name: ipam_iprange_owner_id_b327afb7; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18039,6 +21303,13 @@ CREATE INDEX ipam_iprange_owner_id_b327afb7 ON public.ipam_iprange USING btree (
 --
 
 CREATE INDEX ipam_iprange_role_id_2782e864 ON public.ipam_iprange USING btree (role_id);
+
+
+--
+-- Name: ipam_iprange_start_host; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_iprange_start_host ON public.ipam_iprange USING btree (((host(start_address))::inet));
 
 
 --
@@ -18210,6 +21481,13 @@ CREATE INDEX ipam_role_slug_309ca14c_like ON public.ipam_role USING btree (slug 
 
 
 --
+-- Name: ipam_role_weight_01396b_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_role_weight_01396b_idx ON public.ipam_role USING btree (weight, name);
+
+
+--
 -- Name: ipam_routetarget_name_212be79f_like; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18231,10 +21509,31 @@ CREATE INDEX ipam_routetarget_tenant_id_5a0b35e8 ON public.ipam_routetarget USIN
 
 
 --
+-- Name: ipam_servic_name_b3260b_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_servic_name_b3260b_idx ON public.ipam_service USING btree (name, id);
+
+
+--
 -- Name: ipam_servic_parent__563d2b_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX ipam_servic_parent__563d2b_idx ON public.ipam_service USING btree (parent_object_type_id, parent_object_id);
+
+
+--
+-- Name: ipam_servic_port_ma_39e070_gin; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_servic_port_ma_39e070_gin ON public.ipam_servicetemplate USING gin (port_mappings);
+
+
+--
+-- Name: ipam_servic_port_ma_a3d51d_gin; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_servic_port_ma_a3d51d_gin ON public.ipam_service USING gin (port_mappings);
 
 
 --
@@ -18308,6 +21607,13 @@ CREATE INDEX ipam_vlan_role_id_f5015962 ON public.ipam_vlan USING btree (role_id
 
 
 --
+-- Name: ipam_vlan_site_id_985573_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_vlan_site_id_985573_idx ON public.ipam_vlan USING btree (site_id, group_id, vid, id);
+
+
+--
 -- Name: ipam_vlan_site_id_a59334e3; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18319,6 +21625,13 @@ CREATE INDEX ipam_vlan_site_id_a59334e3 ON public.ipam_vlan USING btree (site_id
 --
 
 CREATE INDEX ipam_vlan_tenant_id_71a8290d ON public.ipam_vlan USING btree (tenant_id);
+
+
+--
+-- Name: ipam_vlangr_name_ffa83e_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_vlangr_name_ffa83e_idx ON public.ipam_vlangroup USING btree (name, id);
 
 
 --
@@ -18410,6 +21723,13 @@ CREATE INDEX ipam_vrf_import_targets_routetarget_id_0e05b144 ON public.ipam_vrf_
 --
 
 CREATE INDEX ipam_vrf_import_targets_vrf_id_ed491b19 ON public.ipam_vrf_import_targets USING btree (vrf_id);
+
+
+--
+-- Name: ipam_vrf_name_ec911d_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX ipam_vrf_name_ec911d_idx ON public.ipam_vrf USING btree (name, rd, id);
 
 
 --
@@ -18539,6 +21859,27 @@ CREATE INDEX taggit_taggeditem_tag_id_f4f5b767 ON public.taggit_taggeditem USING
 
 
 --
+-- Name: tenancy_cg_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX tenancy_cg_sort_path_idx ON public.tenancy_contactgroup USING btree (sort_path, id);
+
+
+--
+-- Name: tenancy_con_contact_23011f_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX tenancy_con_contact_23011f_idx ON public.tenancy_contactassignment USING btree (contact_id, priority, role_id, id);
+
+
+--
+-- Name: tenancy_con_name_4deb93_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX tenancy_con_name_4deb93_idx ON public.tenancy_contact USING btree (name, id);
+
+
+--
 -- Name: tenancy_con_object__6f20f7_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18602,6 +21943,13 @@ CREATE INDEX tenancy_contactgroup_parent_id_c087d69f ON public.tenancy_contactgr
 
 
 --
+-- Name: tenancy_contactgroup_path_gist; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX tenancy_contactgroup_path_gist ON public.tenancy_contactgroup USING gist (path);
+
+
+--
 -- Name: tenancy_contactgroup_slug_5b0f3e75; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18613,20 +21961,6 @@ CREATE INDEX tenancy_contactgroup_slug_5b0f3e75 ON public.tenancy_contactgroup U
 --
 
 CREATE INDEX tenancy_contactgroup_slug_5b0f3e75_like ON public.tenancy_contactgroup USING btree (slug varchar_pattern_ops);
-
-
---
--- Name: tenancy_contactgroup_tree_d2ce; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX tenancy_contactgroup_tree_d2ce ON public.tenancy_contactgroup USING btree (tree_id, lft);
-
-
---
--- Name: tenancy_contactgroup_tree_id_57456c98; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX tenancy_contactgroup_tree_id_57456c98 ON public.tenancy_contactgroup USING btree (tree_id);
 
 
 --
@@ -18679,20 +22013,6 @@ CREATE INDEX tenancy_tenant_slug_0716575e_like ON public.tenancy_tenant USING bt
 
 
 --
--- Name: tenancy_tenant_unique_name; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX tenancy_tenant_unique_name ON public.tenancy_tenant USING btree (name) WHERE (group_id IS NULL);
-
-
---
--- Name: tenancy_tenant_unique_slug; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX tenancy_tenant_unique_slug ON public.tenancy_tenant USING btree (slug) WHERE (group_id IS NULL);
-
-
---
 -- Name: tenancy_tenantgroup_name_53363199_like; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18714,6 +22034,13 @@ CREATE INDEX tenancy_tenantgroup_parent_id_2542fc18 ON public.tenancy_tenantgrou
 
 
 --
+-- Name: tenancy_tenantgroup_path_gist; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX tenancy_tenantgroup_path_gist ON public.tenancy_tenantgroup USING gist (path);
+
+
+--
 -- Name: tenancy_tenantgroup_slug_e2af1cb6_like; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18721,17 +22048,10 @@ CREATE INDEX tenancy_tenantgroup_slug_e2af1cb6_like ON public.tenancy_tenantgrou
 
 
 --
--- Name: tenancy_tenantgroup_tree_id_769a98bf; Type: INDEX; Schema: public; Owner: nwa
+-- Name: tenancy_tg_sort_path_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE INDEX tenancy_tenantgroup_tree_id_769a98bf ON public.tenancy_tenantgroup USING btree (tree_id);
-
-
---
--- Name: tenancy_tenantgroup_tree_ifebc; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX tenancy_tenantgroup_tree_ifebc ON public.tenancy_tenantgroup USING btree (tree_id, lft);
+CREATE INDEX tenancy_tg_sort_path_idx ON public.tenancy_tenantgroup USING btree (sort_path);
 
 
 --
@@ -18781,6 +22101,13 @@ CREATE INDEX users_group_permissions_group_id_d48652c3 ON public.users_group_per
 --
 
 CREATE INDEX users_group_permissions_permission_id_d8b9c223 ON public.users_group_permissions USING btree (permission_id);
+
+
+--
+-- Name: users_objec_name_0248fc_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX users_objec_name_0248fc_idx ON public.users_objectpermission USING btree (name, id);
 
 
 --
@@ -18847,6 +22174,13 @@ CREATE INDEX users_ownergroup_name_903b8fd1_like ON public.users_ownergroup USIN
 
 
 --
+-- Name: users_token_created_1467b4_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX users_token_created_1467b4_idx ON public.users_token USING btree (created DESC);
+
+
+--
 -- Name: users_token_key_820deccd_like; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -18886,6 +22220,27 @@ CREATE INDEX users_user_object_permissions_user_id_9d647aac ON public.users_user
 --
 
 CREATE INDEX users_user_username_06e46fe6_like ON public.users_user USING btree (username varchar_pattern_ops);
+
+
+--
+-- Name: virtualizat_name_16033e_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualizat_name_16033e_idx ON public.virtualization_virtualmachine USING btree (name, id);
+
+
+--
+-- Name: virtualizat_name_32a74d_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualizat_name_32a74d_idx ON public.virtualization_cluster USING btree (name, id);
+
+
+--
+-- Name: virtualizat_name_6cff11_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualizat_name_6cff11_idx ON public.virtualization_virtualmachinetype USING btree (name);
 
 
 --
@@ -19071,17 +22426,59 @@ CREATE INDEX virtualization_virtualmachine_tenant_id_d00d1d77 ON public.virtuali
 
 
 --
--- Name: virtualization_virtualmachine_unique_name_cluster; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX virtualization_virtualmachine_unique_name_cluster ON public.virtualization_virtualmachine USING btree (lower((name)::text), cluster_id) WHERE (tenant_id IS NULL);
-
-
---
 -- Name: virtualization_virtualmachine_unique_name_cluster_tenant; Type: INDEX; Schema: public; Owner: nwa
 --
 
-CREATE UNIQUE INDEX virtualization_virtualmachine_unique_name_cluster_tenant ON public.virtualization_virtualmachine USING btree (lower((name)::text), cluster_id, tenant_id);
+CREATE UNIQUE INDEX virtualization_virtualmachine_unique_name_cluster_tenant ON public.virtualization_virtualmachine USING btree (lower((name)::text), cluster_id, tenant_id) NULLS NOT DISTINCT WHERE (cluster_id IS NOT NULL);
+
+
+--
+-- Name: virtualization_virtualmachine_unique_name_device_tenant; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE UNIQUE INDEX virtualization_virtualmachine_unique_name_device_tenant ON public.virtualization_virtualmachine USING btree (lower((name)::text), device_id, tenant_id) NULLS NOT DISTINCT WHERE ((cluster_id IS NULL) AND (device_id IS NOT NULL));
+
+
+--
+-- Name: virtualization_virtualmachine_virtual_machine_type_id_bdf5b257; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualization_virtualmachine_virtual_machine_type_id_bdf5b257 ON public.virtualization_virtualmachine USING btree (virtual_machine_type_id);
+
+
+--
+-- Name: virtualization_virtualmachinetype_default_platform_id_6f32d2ac; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualization_virtualmachinetype_default_platform_id_6f32d2ac ON public.virtualization_virtualmachinetype USING btree (default_platform_id);
+
+
+--
+-- Name: virtualization_virtualmachinetype_owner_id_97b13507; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualization_virtualmachinetype_owner_id_97b13507 ON public.virtualization_virtualmachinetype USING btree (owner_id);
+
+
+--
+-- Name: virtualization_virtualmachinetype_slug_b0eb0a3f_like; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualization_virtualmachinetype_slug_b0eb0a3f_like ON public.virtualization_virtualmachinetype USING btree (slug varchar_pattern_ops);
+
+
+--
+-- Name: virtualization_virtualmachinetype_unique_name; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE UNIQUE INDEX virtualization_virtualmachinetype_unique_name ON public.virtualization_virtualmachinetype USING btree (lower((name)::text));
+
+
+--
+-- Name: virtualization_vm_cc_null; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX virtualization_vm_cc_null ON public.virtualization_virtualmachine USING btree (id) WHERE (_config_context_data IS NULL);
 
 
 --
@@ -19323,13 +22720,6 @@ CREATE INDEX vpn_tunnel_ipsec_profile_id_fd0361c5 ON public.vpn_tunnel USING btr
 
 
 --
--- Name: vpn_tunnel_name; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE UNIQUE INDEX vpn_tunnel_name ON public.vpn_tunnel USING btree (name) WHERE (group_id IS NULL);
-
-
---
 -- Name: vpn_tunnel_name_f060beab_like; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -19372,6 +22762,13 @@ CREATE INDEX vpn_tunnelgroup_slug_9e614d62_like ON public.vpn_tunnelgroup USING 
 
 
 --
+-- Name: vpn_tunnelt_tunnel__f542d3_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX vpn_tunnelt_tunnel__f542d3_idx ON public.vpn_tunneltermination USING btree (tunnel_id, role, id);
+
+
+--
 -- Name: vpn_tunneltermination_outside_ip_id_2c6f3a7c; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -19393,10 +22790,31 @@ CREATE INDEX vpn_tunneltermination_tunnel_id_962efa25 ON public.vpn_tunneltermin
 
 
 --
+-- Name: wireless_lan_grp_path_gist; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX wireless_lan_grp_path_gist ON public.wireless_wirelesslangroup USING gist (path);
+
+
+--
+-- Name: wireless_lan_grp_sort_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX wireless_lan_grp_sort_idx ON public.wireless_wirelesslangroup USING btree (sort_path);
+
+
+--
 -- Name: wireless_wi_scope_t_6740a3_idx; Type: INDEX; Schema: public; Owner: nwa
 --
 
 CREATE INDEX wireless_wi_scope_t_6740a3_idx ON public.wireless_wirelesslan USING btree (scope_type_id, scope_id);
+
+
+--
+-- Name: wireless_wi_ssid_64a9ce_idx; Type: INDEX; Schema: public; Owner: nwa
+--
+
+CREATE INDEX wireless_wi_ssid_64a9ce_idx ON public.wireless_wirelesslan USING btree (ssid, id);
 
 
 --
@@ -19463,13 +22881,6 @@ CREATE INDEX wireless_wirelesslan_vlan_id_d7fa6ccc ON public.wireless_wirelessla
 
 
 --
--- Name: wireless_wirelesslangroup_fbcd; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX wireless_wirelesslangroup_fbcd ON public.wireless_wirelesslangroup USING btree (tree_id, lft);
-
-
---
 -- Name: wireless_wirelesslangroup_name_2ffd60c8_like; Type: INDEX; Schema: public; Owner: nwa
 --
 
@@ -19495,13 +22906,6 @@ CREATE INDEX wireless_wirelesslangroup_parent_id_37ca8b87 ON public.wireless_wir
 --
 
 CREATE INDEX wireless_wirelesslangroup_slug_f5d59831_like ON public.wireless_wirelesslangroup USING btree (slug varchar_pattern_ops);
-
-
---
--- Name: wireless_wirelesslangroup_tree_id_eb99115d; Type: INDEX; Schema: public; Owner: nwa
---
-
-CREATE INDEX wireless_wirelesslangroup_tree_id_eb99115d ON public.wireless_wirelesslangroup USING btree (tree_id);
 
 
 --
@@ -19544,6 +22948,321 @@ CREATE INDEX wireless_wirelesslink_owner_id_103f9be1 ON public.wireless_wireless
 --
 
 CREATE INDEX wireless_wirelesslink_tenant_id_4c0638ee ON public.wireless_wirelesslink USING btree (tenant_id);
+
+
+--
+-- Name: dcim_location circuits_circuittermination_denorm_from_dcim_location; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER circuits_circuittermination_denorm_from_dcim_location AFTER UPDATE OF site_id ON public.dcim_location FOR EACH ROW WHEN ((old.site_id IS DISTINCT FROM new.site_id)) EXECUTE FUNCTION public.circuits_circuittermination_denorm_from_dcim_location_fn();
+
+
+--
+-- Name: dcim_site circuits_circuittermination_denorm_from_dcim_site; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER circuits_circuittermination_denorm_from_dcim_site AFTER UPDATE OF region_id, group_id ON public.dcim_site FOR EACH ROW WHEN (((old.region_id IS DISTINCT FROM new.region_id) OR (old.group_id IS DISTINCT FROM new.group_id))) EXECUTE FUNCTION public.circuits_circuittermination_denorm_from_dcim_site_fn();
+
+
+--
+-- Name: dcim_device dcim_cabletermination_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_cabletermination_denorm_from_dcim_device AFTER UPDATE OF rack_id, location_id, site_id ON public.dcim_device FOR EACH ROW WHEN (((old.rack_id IS DISTINCT FROM new.rack_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.site_id IS DISTINCT FROM new.site_id))) EXECUTE FUNCTION public.dcim_cabletermination_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_location dcim_cabletermination_denorm_from_dcim_location; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_cabletermination_denorm_from_dcim_location AFTER UPDATE OF site_id ON public.dcim_location FOR EACH ROW WHEN ((old.site_id IS DISTINCT FROM new.site_id)) EXECUTE FUNCTION public.dcim_cabletermination_denorm_from_dcim_location_fn();
+
+
+--
+-- Name: dcim_rack dcim_cabletermination_denorm_from_dcim_rack; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_cabletermination_denorm_from_dcim_rack AFTER UPDATE OF location_id, site_id ON public.dcim_rack FOR EACH ROW WHEN (((old.location_id IS DISTINCT FROM new.location_id) OR (old.site_id IS DISTINCT FROM new.site_id))) EXECUTE FUNCTION public.dcim_cabletermination_denorm_from_dcim_rack_fn();
+
+
+--
+-- Name: dcim_device dcim_consoleport_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_consoleport_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_consoleport_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_consoleserverport_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_consoleserverport_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_consoleserverport_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_coolingintake_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_coolingintake_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_coolingintake_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_coolingoutflow_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_coolingoutflow_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_coolingoutflow_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_devicebay_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_devicebay_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_devicebay_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_devicerole dcim_devicerole_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_devicerole_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.dcim_devicerole FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.dcim_devicerole_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_devicerole dcim_devicerole_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_devicerole_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.dcim_devicerole FOR EACH ROW EXECUTE FUNCTION public.dcim_devicerole_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_device dcim_frontport_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_frontport_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_frontport_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_interface_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_interface_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_interface_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_inventoryitem_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_inventoryitem_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_inventoryitem_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_inventoryitem dcim_inventoryitem_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_inventoryitem_ltree_cascade_path AFTER UPDATE OF parent_id ON public.dcim_inventoryitem FOR EACH ROW WHEN (((old.path)::text IS DISTINCT FROM (new.path)::text)) EXECUTE FUNCTION public.dcim_inventoryitem_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_inventoryitem dcim_inventoryitem_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_inventoryitem_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id ON public.dcim_inventoryitem FOR EACH ROW EXECUTE FUNCTION public.dcim_inventoryitem_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_inventoryitemtemplate dcim_inventoryitemtemplate_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_inventoryitemtemplate_ltree_cascade_path AFTER UPDATE OF parent_id ON public.dcim_inventoryitemtemplate FOR EACH ROW WHEN (((old.path)::text IS DISTINCT FROM (new.path)::text)) EXECUTE FUNCTION public.dcim_inventoryitemtemplate_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_inventoryitemtemplate dcim_inventoryitemtemplate_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_inventoryitemtemplate_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id ON public.dcim_inventoryitemtemplate FOR EACH ROW EXECUTE FUNCTION public.dcim_inventoryitemtemplate_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_location dcim_location_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_location_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.dcim_location FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.dcim_location_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_location dcim_location_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_location_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.dcim_location FOR EACH ROW EXECUTE FUNCTION public.dcim_location_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_device dcim_modulebay_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_modulebay_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_modulebay_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_modulebay dcim_modulebay_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_modulebay_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.dcim_modulebay FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.dcim_modulebay_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_modulebay dcim_modulebay_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_modulebay_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.dcim_modulebay FOR EACH ROW EXECUTE FUNCTION public.dcim_modulebay_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_platform dcim_platform_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_platform_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.dcim_platform FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.dcim_platform_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_platform dcim_platform_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_platform_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.dcim_platform FOR EACH ROW EXECUTE FUNCTION public.dcim_platform_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_device dcim_poweroutlet_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_poweroutlet_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_poweroutlet_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_powerport_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_powerport_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_powerport_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_device dcim_rearport_denorm_from_dcim_device; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_rearport_denorm_from_dcim_device AFTER UPDATE OF site_id, location_id, rack_id ON public.dcim_device FOR EACH ROW WHEN (((old.site_id IS DISTINCT FROM new.site_id) OR (old.location_id IS DISTINCT FROM new.location_id) OR (old.rack_id IS DISTINCT FROM new.rack_id))) EXECUTE FUNCTION public.dcim_rearport_denorm_from_dcim_device_fn();
+
+
+--
+-- Name: dcim_region dcim_region_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_region_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.dcim_region FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.dcim_region_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_region dcim_region_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_region_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.dcim_region FOR EACH ROW EXECUTE FUNCTION public.dcim_region_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_sitegroup dcim_sitegroup_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_sitegroup_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.dcim_sitegroup FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.dcim_sitegroup_ltree_cascade_path_fn();
+
+
+--
+-- Name: dcim_sitegroup dcim_sitegroup_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER dcim_sitegroup_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.dcim_sitegroup FOR EACH ROW EXECUTE FUNCTION public.dcim_sitegroup_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_location ipam_prefix_denorm_from_dcim_location; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER ipam_prefix_denorm_from_dcim_location AFTER UPDATE OF site_id ON public.dcim_location FOR EACH ROW WHEN ((old.site_id IS DISTINCT FROM new.site_id)) EXECUTE FUNCTION public.ipam_prefix_denorm_from_dcim_location_fn();
+
+
+--
+-- Name: dcim_site ipam_prefix_denorm_from_dcim_site; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER ipam_prefix_denorm_from_dcim_site AFTER UPDATE OF region_id, group_id ON public.dcim_site FOR EACH ROW WHEN (((old.region_id IS DISTINCT FROM new.region_id) OR (old.group_id IS DISTINCT FROM new.group_id))) EXECUTE FUNCTION public.ipam_prefix_denorm_from_dcim_site_fn();
+
+
+--
+-- Name: tenancy_contactgroup tenancy_contactgroup_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER tenancy_contactgroup_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.tenancy_contactgroup FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.tenancy_contactgroup_ltree_cascade_path_fn();
+
+
+--
+-- Name: tenancy_contactgroup tenancy_contactgroup_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER tenancy_contactgroup_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.tenancy_contactgroup FOR EACH ROW EXECUTE FUNCTION public.tenancy_contactgroup_ltree_compute_path_fn();
+
+
+--
+-- Name: tenancy_tenantgroup tenancy_tenantgroup_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER tenancy_tenantgroup_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.tenancy_tenantgroup FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.tenancy_tenantgroup_ltree_cascade_path_fn();
+
+
+--
+-- Name: tenancy_tenantgroup tenancy_tenantgroup_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER tenancy_tenantgroup_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.tenancy_tenantgroup FOR EACH ROW EXECUTE FUNCTION public.tenancy_tenantgroup_ltree_compute_path_fn();
+
+
+--
+-- Name: dcim_location virtualization_cluster_denorm_from_dcim_location; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER virtualization_cluster_denorm_from_dcim_location AFTER UPDATE OF site_id ON public.dcim_location FOR EACH ROW WHEN ((old.site_id IS DISTINCT FROM new.site_id)) EXECUTE FUNCTION public.virtualization_cluster_denorm_from_dcim_location_fn();
+
+
+--
+-- Name: dcim_site virtualization_cluster_denorm_from_dcim_site; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER virtualization_cluster_denorm_from_dcim_site AFTER UPDATE OF region_id, group_id ON public.dcim_site FOR EACH ROW WHEN (((old.region_id IS DISTINCT FROM new.region_id) OR (old.group_id IS DISTINCT FROM new.group_id))) EXECUTE FUNCTION public.virtualization_cluster_denorm_from_dcim_site_fn();
+
+
+--
+-- Name: dcim_location wireless_wirelesslan_denorm_from_dcim_location; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER wireless_wirelesslan_denorm_from_dcim_location AFTER UPDATE OF site_id ON public.dcim_location FOR EACH ROW WHEN ((old.site_id IS DISTINCT FROM new.site_id)) EXECUTE FUNCTION public.wireless_wirelesslan_denorm_from_dcim_location_fn();
+
+
+--
+-- Name: dcim_site wireless_wirelesslan_denorm_from_dcim_site; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER wireless_wirelesslan_denorm_from_dcim_site AFTER UPDATE OF region_id, group_id ON public.dcim_site FOR EACH ROW WHEN (((old.region_id IS DISTINCT FROM new.region_id) OR (old.group_id IS DISTINCT FROM new.group_id))) EXECUTE FUNCTION public.wireless_wirelesslan_denorm_from_dcim_site_fn();
+
+
+--
+-- Name: wireless_wirelesslangroup wireless_wirelesslangroup_ltree_cascade_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER wireless_wirelesslangroup_ltree_cascade_path AFTER UPDATE OF parent_id, name ON public.wireless_wirelesslangroup FOR EACH ROW WHEN ((((old.path)::text IS DISTINCT FROM (new.path)::text) OR (old.sort_path IS DISTINCT FROM new.sort_path))) EXECUTE FUNCTION public.wireless_wirelesslangroup_ltree_cascade_path_fn();
+
+
+--
+-- Name: wireless_wirelesslangroup wireless_wirelesslangroup_ltree_compute_path; Type: TRIGGER; Schema: public; Owner: nwa
+--
+
+CREATE TRIGGER wireless_wirelesslangroup_ltree_compute_path BEFORE INSERT OR UPDATE OF parent_id, name ON public.wireless_wirelesslangroup FOR EACH ROW EXECUTE FUNCTION public.wireless_wirelesslangroup_ltree_compute_path_fn();
 
 
 --
@@ -19971,6 +23690,14 @@ ALTER TABLE ONLY public.core_objecttype
 
 
 --
+-- Name: dcim_cable dcim_cable_bundle_id_f893f393_fk_dcim_cablebundle_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_cable
+    ADD CONSTRAINT dcim_cable_bundle_id_f893f393_fk_dcim_cablebundle_id FOREIGN KEY (bundle_id) REFERENCES public.dcim_cablebundle(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: dcim_cable dcim_cable_owner_id_9cea1430_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -19984,6 +23711,14 @@ ALTER TABLE ONLY public.dcim_cable
 
 ALTER TABLE ONLY public.dcim_cable
     ADD CONSTRAINT dcim_cable_tenant_id_3a7fdbb8_fk_tenancy_tenant_id FOREIGN KEY (tenant_id) REFERENCES public.tenancy_tenant(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_cablebundle dcim_cablebundle_owner_id_8f2a8189_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_cablebundle
+    ADD CONSTRAINT dcim_cablebundle_owner_id_8f2a8189_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
@@ -20192,6 +23927,214 @@ ALTER TABLE ONLY public.dcim_consoleserverport
 
 ALTER TABLE ONLY public.dcim_consoleserverport
     ADD CONSTRAINT dcim_consoleserverport_owner_id_12b1a827_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingfeed dcim_coolingfeed_cooling_source_id_f09a946f_fk_dcim_cool; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingfeed
+    ADD CONSTRAINT dcim_coolingfeed_cooling_source_id_f09a946f_fk_dcim_cool FOREIGN KEY (cooling_source_id) REFERENCES public.dcim_coolingsource(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingfeed dcim_coolingfeed_owner_id_8d34da56_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingfeed
+    ADD CONSTRAINT dcim_coolingfeed_owner_id_8d34da56_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingfeed dcim_coolingfeed_rack_id_c100ab11_fk_dcim_rack_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingfeed
+    ADD CONSTRAINT dcim_coolingfeed_rack_id_c100ab11_fk_dcim_rack_id FOREIGN KEY (rack_id) REFERENCES public.dcim_rack(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingfeed dcim_coolingfeed_tenant_id_db41c14e_fk_tenancy_tenant_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingfeed
+    ADD CONSTRAINT dcim_coolingfeed_tenant_id_db41c14e_fk_tenancy_tenant_id FOREIGN KEY (tenant_id) REFERENCES public.tenancy_tenant(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake__location_id_19e02a96_fk_dcim_location_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake__location_id_19e02a96_fk_dcim_location_id FOREIGN KEY (_location_id) REFERENCES public.dcim_location(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake__rack_id_53527d66_fk_dcim_rack_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake__rack_id_53527d66_fk_dcim_rack_id FOREIGN KEY (_rack_id) REFERENCES public.dcim_rack(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake__site_id_8a7279a3_fk_dcim_site_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake__site_id_8a7279a3_fk_dcim_site_id FOREIGN KEY (_site_id) REFERENCES public.dcim_site(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake_cooling_outflow_id_e1bd22b7_fk_dcim_cool; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake_cooling_outflow_id_e1bd22b7_fk_dcim_cool FOREIGN KEY (cooling_outflow_id) REFERENCES public.dcim_coolingoutflow(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake_device_id_df1c3674_fk_dcim_device_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake_device_id_df1c3674_fk_dcim_device_id FOREIGN KEY (device_id) REFERENCES public.dcim_device(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake_module_id_5aa49e74_fk_dcim_module_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake_module_id_5aa49e74_fk_dcim_module_id FOREIGN KEY (module_id) REFERENCES public.dcim_module(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintake dcim_coolingintake_owner_id_91bcbf27_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintake
+    ADD CONSTRAINT dcim_coolingintake_owner_id_91bcbf27_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintaketemplate dcim_coolingintakete_device_type_id_4fffffed_fk_dcim_devi; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintaketemplate
+    ADD CONSTRAINT dcim_coolingintakete_device_type_id_4fffffed_fk_dcim_devi FOREIGN KEY (device_type_id) REFERENCES public.dcim_devicetype(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingintaketemplate dcim_coolingintakete_module_type_id_b734e68e_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingintaketemplate
+    ADD CONSTRAINT dcim_coolingintakete_module_type_id_b734e68e_fk_dcim_modu FOREIGN KEY (module_type_id) REFERENCES public.dcim_moduletype(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow__location_id_718fca97_fk_dcim_location_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow__location_id_718fca97_fk_dcim_location_id FOREIGN KEY (_location_id) REFERENCES public.dcim_location(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow__rack_id_5af2d149_fk_dcim_rack_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow__rack_id_5af2d149_fk_dcim_rack_id FOREIGN KEY (_rack_id) REFERENCES public.dcim_rack(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow__site_id_ba7ee355_fk_dcim_site_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow__site_id_ba7ee355_fk_dcim_site_id FOREIGN KEY (_site_id) REFERENCES public.dcim_site(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow_cooling_intake_id_6ce03c77_fk_dcim_cool; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow_cooling_intake_id_6ce03c77_fk_dcim_cool FOREIGN KEY (cooling_intake_id) REFERENCES public.dcim_coolingintake(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow_device_id_74dd615f_fk_dcim_device_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow_device_id_74dd615f_fk_dcim_device_id FOREIGN KEY (device_id) REFERENCES public.dcim_device(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow_module_id_6a2cc4b3_fk_dcim_module_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow_module_id_6a2cc4b3_fk_dcim_module_id FOREIGN KEY (module_id) REFERENCES public.dcim_module(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflow dcim_coolingoutflow_owner_id_b4cd9c02_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflow
+    ADD CONSTRAINT dcim_coolingoutflow_owner_id_b4cd9c02_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflowtemplate dcim_coolingoutflowt_cooling_intake_id_616147e2_fk_dcim_cool; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflowtemplate
+    ADD CONSTRAINT dcim_coolingoutflowt_cooling_intake_id_616147e2_fk_dcim_cool FOREIGN KEY (cooling_intake_id) REFERENCES public.dcim_coolingintaketemplate(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflowtemplate dcim_coolingoutflowt_device_type_id_f1ae955b_fk_dcim_devi; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflowtemplate
+    ADD CONSTRAINT dcim_coolingoutflowt_device_type_id_f1ae955b_fk_dcim_devi FOREIGN KEY (device_type_id) REFERENCES public.dcim_devicetype(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingoutflowtemplate dcim_coolingoutflowt_module_type_id_751812c7_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingoutflowtemplate
+    ADD CONSTRAINT dcim_coolingoutflowt_module_type_id_751812c7_fk_dcim_modu FOREIGN KEY (module_type_id) REFERENCES public.dcim_moduletype(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingsource dcim_coolingsource_location_id_7490ac1d_fk_dcim_location_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingsource
+    ADD CONSTRAINT dcim_coolingsource_location_id_7490ac1d_fk_dcim_location_id FOREIGN KEY (location_id) REFERENCES public.dcim_location(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingsource dcim_coolingsource_owner_id_7499d734_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingsource
+    ADD CONSTRAINT dcim_coolingsource_owner_id_7499d734_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_coolingsource dcim_coolingsource_site_id_95af0633_fk_dcim_site_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_coolingsource
+    ADD CONSTRAINT dcim_coolingsource_site_id_95af0633_fk_dcim_site_id FOREIGN KEY (site_id) REFERENCES public.dcim_site(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
@@ -20691,6 +24634,14 @@ ALTER TABLE ONLY public.dcim_interfacetemplate
 
 
 --
+-- Name: dcim_interfacetemplate dcim_interfacetempla_parent_id_1016cd00_fk_dcim_inte; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_interfacetemplate
+    ADD CONSTRAINT dcim_interfacetempla_parent_id_1016cd00_fk_dcim_inte FOREIGN KEY (parent_id) REFERENCES public.dcim_interfacetemplate(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: dcim_inventoryitem dcim_inventoryitem__location_id_05a23b33_fk_dcim_location_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -20931,6 +24882,22 @@ ALTER TABLE ONLY public.dcim_modulebay
 
 
 --
+-- Name: dcim_modulebay_module_bay_types dcim_modulebay_modul_modulebay_id_1bb84f17_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebay_module_bay_types
+    ADD CONSTRAINT dcim_modulebay_modul_modulebay_id_1bb84f17_fk_dcim_modu FOREIGN KEY (modulebay_id) REFERENCES public.dcim_modulebay(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_modulebay_module_bay_types dcim_modulebay_modul_modulebaytype_id_35dd161c_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebay_module_bay_types
+    ADD CONSTRAINT dcim_modulebay_modul_modulebaytype_id_35dd161c_fk_dcim_modu FOREIGN KEY (modulebaytype_id) REFERENCES public.dcim_modulebaytype(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: dcim_modulebay dcim_modulebay_module_id_a21ddd9a_fk_dcim_module_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -20971,11 +24938,59 @@ ALTER TABLE ONLY public.dcim_modulebaytemplate
 
 
 --
+-- Name: dcim_modulebaytemplate_module_bay_types dcim_modulebaytempla_modulebaytemplate_id_b0b99ce5_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytemplate_module_bay_types
+    ADD CONSTRAINT dcim_modulebaytempla_modulebaytemplate_id_b0b99ce5_fk_dcim_modu FOREIGN KEY (modulebaytemplate_id) REFERENCES public.dcim_modulebaytemplate(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_modulebaytemplate_module_bay_types dcim_modulebaytempla_modulebaytype_id_13a3815a_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytemplate_module_bay_types
+    ADD CONSTRAINT dcim_modulebaytempla_modulebaytype_id_13a3815a_fk_dcim_modu FOREIGN KEY (modulebaytype_id) REFERENCES public.dcim_modulebaytype(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_modulebaytype dcim_modulebaytype_manufacturer_id_699547c4_fk_dcim_manu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytype
+    ADD CONSTRAINT dcim_modulebaytype_manufacturer_id_699547c4_fk_dcim_manu FOREIGN KEY (manufacturer_id) REFERENCES public.dcim_manufacturer(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_modulebaytype dcim_modulebaytype_owner_id_2a0cf25d_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_modulebaytype
+    ADD CONSTRAINT dcim_modulebaytype_owner_id_2a0cf25d_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: dcim_moduletype dcim_moduletype_manufacturer_id_7347392e_fk_dcim_manu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
 --
 
 ALTER TABLE ONLY public.dcim_moduletype
     ADD CONSTRAINT dcim_moduletype_manufacturer_id_7347392e_fk_dcim_manu FOREIGN KEY (manufacturer_id) REFERENCES public.dcim_manufacturer(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_moduletype_module_bay_types dcim_moduletype_modu_modulebaytype_id_04c73693_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_moduletype_module_bay_types
+    ADD CONSTRAINT dcim_moduletype_modu_modulebaytype_id_04c73693_fk_dcim_modu FOREIGN KEY (modulebaytype_id) REFERENCES public.dcim_modulebaytype(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_moduletype_module_bay_types dcim_moduletype_modu_moduletype_id_4ff17f2d_fk_dcim_modu; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_moduletype_module_bay_types
+    ADD CONSTRAINT dcim_moduletype_modu_moduletype_id_4ff17f2d_fk_dcim_modu FOREIGN KEY (moduletype_id) REFERENCES public.dcim_moduletype(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
@@ -21339,6 +25354,14 @@ ALTER TABLE ONLY public.dcim_powerporttemplate
 
 
 --
+-- Name: dcim_rack dcim_rack_group_id_44e90ea9_fk_dcim_rackgroup_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_rack
+    ADD CONSTRAINT dcim_rack_group_id_44e90ea9_fk_dcim_rackgroup_id FOREIGN KEY (group_id) REFERENCES public.dcim_rackgroup(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: dcim_rack dcim_rack_location_id_5f63ec31_fk_dcim_location_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -21384,6 +25407,14 @@ ALTER TABLE ONLY public.dcim_rack
 
 ALTER TABLE ONLY public.dcim_rack
     ADD CONSTRAINT dcim_rack_tenant_id_7cdf3725_fk_tenancy_tenant_id FOREIGN KEY (tenant_id) REFERENCES public.tenancy_tenant(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: dcim_rackgroup dcim_rackgroup_owner_id_5484beb8_fk_users_owner_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.dcim_rackgroup
+    ADD CONSTRAINT dcim_rackgroup_owner_id_5484beb8_fk_users_owner_id FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
@@ -22347,6 +26378,14 @@ ALTER TABLE ONLY public.ipam_asn
 
 
 --
+-- Name: ipam_asn ipam_asn_role_id_86d8acd4_fk_ipam_role_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.ipam_asn
+    ADD CONSTRAINT ipam_asn_role_id_86d8acd4_fk_ipam_role_id FOREIGN KEY (role_id) REFERENCES public.ipam_role(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: ipam_asn ipam_asn_tenant_id_07e8188e_fk_tenancy_tenant_id; Type: FK CONSTRAINT; Schema: public; Owner: nwa
 --
 
@@ -23155,11 +27194,27 @@ ALTER TABLE ONLY public.virtualization_virtualmachine
 
 
 --
+-- Name: virtualization_virtualmachinetype virtualization_virtu_default_platform_id_6f32d2ac_fk_dcim_plat; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.virtualization_virtualmachinetype
+    ADD CONSTRAINT virtualization_virtu_default_platform_id_6f32d2ac_fk_dcim_plat FOREIGN KEY (default_platform_id) REFERENCES public.dcim_platform(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
 -- Name: virtualization_virtualmachine virtualization_virtu_device_id_5a49ed18_fk_dcim_devi; Type: FK CONSTRAINT; Schema: public; Owner: nwa
 --
 
 ALTER TABLE ONLY public.virtualization_virtualmachine
     ADD CONSTRAINT virtualization_virtu_device_id_5a49ed18_fk_dcim_devi FOREIGN KEY (device_id) REFERENCES public.dcim_device(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: virtualization_virtualmachinetype virtualization_virtu_owner_id_97b13507_fk_users_own; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.virtualization_virtualmachinetype
+    ADD CONSTRAINT virtualization_virtu_owner_id_97b13507_fk_users_own FOREIGN KEY (owner_id) REFERENCES public.users_owner(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
@@ -23216,6 +27271,14 @@ ALTER TABLE ONLY public.virtualization_virtualmachine
 
 ALTER TABLE ONLY public.virtualization_virtualdisk
     ADD CONSTRAINT virtualization_virtu_virtual_machine_id_7bc8b6c2_fk_virtualiz FOREIGN KEY (virtual_machine_id) REFERENCES public.virtualization_virtualmachine(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: virtualization_virtualmachine virtualization_virtu_virtual_machine_type_bdf5b257_fk_virtualiz; Type: FK CONSTRAINT; Schema: public; Owner: nwa
+--
+
+ALTER TABLE ONLY public.virtualization_virtualmachine
+    ADD CONSTRAINT virtualization_virtu_virtual_machine_type_bdf5b257_fk_virtualiz FOREIGN KEY (virtual_machine_type_id) REFERENCES public.virtualization_virtualmachinetype(id) DEFERRABLE INITIALLY DEFERRED;
 
 
 --
@@ -23646,5 +27709,5 @@ ALTER TABLE ONLY public.wireless_wirelesslink
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 1m8jA9R8BKYOP6LunkbQyolOQtQKPMaPzDT1qxB6GYvER2lBazVbKuCpQ8N07uO
+\unrestrict 2xO8KOICzoij8nrZ5qjhNhpSvsH6b8fcn12Q9dANe9wgJMwCSj8O3SLwSbWNVzs
 
