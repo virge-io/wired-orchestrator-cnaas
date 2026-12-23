@@ -85,5 +85,6 @@ Existing switches keep their hostname, also if it does not follow the convention
 - `core.j2` has no default route. If CNaaS or WFO is outside the management VLAN, a config sync cuts them off from the core switches.
 - The ACCESS-type uplink LAG and the per-interface `ifclass` names in `access.j2` follow CNaaS's interface types (`ACCESS_UPLINK`, …). Check them against a vJunos or EX lab before production.
 - CNaaS init of a DIST device normally expects an EVPN fabric. Adopting the pre-staged core pair (`adopt_existing`) avoids that dependency.
+- Steps that write the settings repo or a management address wait for each other (`lock_campus` in `workflows/switch/shared.py`), so several processes can run at the same time. The exception is two corelinks created on the same switch in the same moment: they can choose the same `aeN`. NetBox then refuses the second one, and a retry does not help: abort that process and start again.
 - `ztp_switch` and the sync steps block a worker while they wait for CNaaS jobs (default timeout 15 minutes).
 - `ztp_switch` is a MODIFY workflow that runs on a PROVISIONING subscription. Start it from NMS → Discovered or the API.

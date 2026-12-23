@@ -26,6 +26,7 @@ from workflows.switch.shared import (
     campus_site,
     check_hostname,
     juniper_type_selector,
+    lock_campus,
     position_selector,
     rack_selector,
     regenerate_cnaas_settings,
@@ -128,6 +129,7 @@ def reserve_mgmt_ip(subscription: SwitchInactive) -> State:
             device=block.netbox_device_id, name=campus_ipam.irb_name(), type="virtual", enabled=True
         )
     )
+    lock_campus()
     ip = campus_ipam.allocate_mgmt_ip(block.role, irb, block.hostname)
     block.mgmt_ipv4_ipam_id = ip.id
     return {"subscription": subscription, "mgmt_ip": str(ip.address)}

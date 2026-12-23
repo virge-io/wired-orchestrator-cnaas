@@ -175,8 +175,11 @@ def commit(files: dict[str, str], message: str) -> str | None:
 
 
 def regenerate(reason: str) -> dict:
-    """Render from NetBox, commit and refresh CNaaS. Safe to call from any workflow step."""
+    """Render from NetBox, commit and refresh CNaaS. Call it with ``lock_campus``: two at once overwrite each other.
+
+    CNaaS is refreshed also without a new commit, because an earlier attempt may have failed after its commit.
+    """
     files = render()
     sha = commit(files, f"wfo: {reason}")
-    refresh = cnaas_client.refresh_repository("settings") if sha else "unchanged"
+    refresh = cnaas_client.refresh_repository("settings")
     return {"settings_commit": sha, "settings_files": sorted(files), "settings_refresh": refresh}
