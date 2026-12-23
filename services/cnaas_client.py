@@ -32,6 +32,10 @@ class CnaasError(Exception):
     pass
 
 
+class CnaasNotFound(CnaasError):
+    pass
+
+
 def _token() -> str:
     if settings.CNAAS_TOKEN:
         return settings.CNAAS_TOKEN
@@ -56,7 +60,8 @@ def _request(method: str, path: str, **kwargs: Any) -> dict:
     except ValueError:
         body = {"status": "error", "data": response.text}
     if response.status_code >= 400 or body.get("status") == "error":
-        raise CnaasError(f"CNaaS {method} {path} failed ({response.status_code}): {body.get('data') or body}")
+        error = CnaasNotFound if response.status_code == 404 else CnaasError
+        raise error(f"CNaaS {method} {path} failed ({response.status_code}): {body.get('data') or body}")
     return body
 
 
@@ -76,11 +81,13 @@ def get_devices(**filters: str) -> list[dict]:
 
 
 def get_device(hostname: str) -> dict | None:
+    """None only when CNaaS says it has no such device. Any other error is raised: during an outage
+    terminate_switch would otherwise leave the device behind in CNaaS."""
     if not enabled():
         return None
     try:
         devices = _request("GET", f"/device/{hostname}")["data"]["devices"]
-    except CnaasError:
+    except CnaasNotFound:
         return None
     return devices[0] if devices else None
 
@@ -271,7 +278,11 @@ def wait_for_state(hostname: str, state: str, timeout: int = 600, interval: int 
         return {"hostname": hostname, "state": state}
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        device = get_device(hostname)
+        try:
+            device = get_device(hostname)
+        except CnaasError as e:  # a short outage must not end a wait of minutes
+            logger.warning("CNaaS error while waiting", hostname=hostname, reason=str(e))
+            device = None
         if device and device.get("state") == state:
             return device
         time.sleep(interval)

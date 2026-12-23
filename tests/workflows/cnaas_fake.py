@@ -23,6 +23,7 @@ class FakeCnaas:
         self.init_compatible = True
         self.fail_next: Counter[str] = Counter()  # job type or "refresh" -> number of failures
         self.override_mgmt_ip: str | None = None  # an address CNaaS picks instead of the planned one
+        self.down = False
         self.last_id = 0
 
     # --- test helpers -------------------------------------------------------------------------------
@@ -43,6 +44,8 @@ class FakeCnaas:
     # --- HTTP ---------------------------------------------------------------------------------------
 
     def _send(self, request: httpx.Request) -> httpx.Response:
+        if self.down:
+            return httpx.Response(502, text="Bad Gateway")
         path = request.url.path.removeprefix("/api/v1.0")
         body = json.loads(request.content) if request.content else {}
         if request.method != "GET":

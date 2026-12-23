@@ -81,7 +81,7 @@ class FakeCnaas:
         if method == "GET" and parts[0] == "device":
             device = self.devices.get(int(parts[1])) if parts[1].isdigit() else self.by_name(parts[1])
             if device is None:
-                raise cnaas_client.CnaasError("Device not found")
+                raise cnaas_client.CnaasNotFound("Device not found")
             return {"data": {"devices": [dict(device)]}}
         if method == "GET" and parts[0] == "job":
             status = "EXCEPTION" if self.fail_init else "FINISHED"

@@ -187,6 +187,20 @@ def test_terminate_releases_the_address_and_keeps_the_device(campus):
     assert group_members(campus, "DIST") == []
 
 
+def test_terminate_during_an_outage_leaves_nothing_behind_in_cnaas(campus):
+    subscription_id = campus.provision("campus-dist-01", "SER1")
+    campus.cnaas.down = True
+    result, process, log = run_workflow("terminate_switch", [{"subscription_id": subscription_id}, {}])
+    assert_failed(result)
+    assert_step_name(log, "Remove device from CNaaS")
+    assert campus.api.ipam.ip_addresses.get(dns_name="campus-dist-01")
+
+    campus.cnaas.down = False
+    result, _ = resume_workflow(process, log, {})
+    assert_complete(result)
+    assert campus.cnaas.devices == {}
+
+
 def test_terminate_a_core_switch_reserves_its_address_again(campus):
     subscription_id = campus.adopt("campus-core-01", "SER1")
     result, _, _ = run_workflow("terminate_switch", [{"subscription_id": subscription_id}, {}])
