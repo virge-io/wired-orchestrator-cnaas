@@ -4,8 +4,11 @@ Fans out to the WFO DB (subscriptions), NetBox (inventory) and CNaaS-NMS (device
 so the NetBox token and CNaaS JWT stay server side.
 """
 
+from collections.abc import Callable
+from datetime import datetime, timezone
 from typing import Any
 
+import httpx
 import structlog
 from fastapi import APIRouter, Depends, HTTPException
 from orchestrator.core.domain.base import SubscriptionModel
@@ -25,6 +28,18 @@ router = APIRouter(prefix="/nms", tags=["nms"], dependencies=[Depends(authentica
 LIFECYCLES = [SubscriptionLifecycle.PROVISIONING, SubscriptionLifecycle.ACTIVE]
 
 
+CNAAS_FAILED = (cnaas_client.CnaasError, httpx.HTTPError)
+UNREACHABLE = "UNREACHABLE"  # shown instead of a CNaaS device state
+
+
+async def _run(function: Callable, *args: Any) -> Any:
+    """Run in a thread. Without CNaaS the browser gets the reason, not an unhandled 500 that CORS hides."""
+    try:
+        return await run_in_threadpool(function, *args)
+    except CNAAS_FAILED as e:
+        raise HTTPException(502, f"CNaaS-NMS: {e}")
+
+
 def _switch_subscriptions() -> list[SwitchProvisioning]:
     result = []
     for s in subscriptions_by_product_type("Switch", LIFECYCLES):
@@ -37,11 +52,18 @@ def _switch_subscriptions() -> list[SwitchProvisioning]:
     return result
 
 
-def _cnaas_by_hostname() -> dict[str, dict]:
+def _cnaas_by_hostname() -> dict[str, dict] | None:
+    """None when CNaaS does not answer: that is not the same as a switch that CNaaS does not know."""
     try:
         return {d["hostname"]: d for d in cnaas_client.get_devices()}
-    except cnaas_client.CnaasError:
-        return {}
+    except CNAAS_FAILED as e:
+        logger.warning("CNaaS-NMS does not answer", reason=str(e))
+        return None
+
+
+def _utc(time: str | None) -> str | None:
+    """CNaaS sends UTC without an offset, which a browser reads as local time."""
+    return datetime.fromisoformat(time).replace(tzinfo=timezone.utc).isoformat() if time else None
 
 
 def _row(sub: SwitchProvisioning, nb_device, cnaas: dict | None) -> dict[str, Any]:
@@ -68,7 +90,14 @@ def _switches() -> list[dict]:
     nb = {d.id: d for d in netbox.get_devices(id=[s.switch.netbox_device_id for s in subs])} if subs else {}
     cnaas = _cnaas_by_hostname()
     return sorted(
-        (_row(s, nb.get(s.switch.netbox_device_id), cnaas.get(s.switch.hostname)) for s in subs),
+        (
+            _row(
+                s,
+                nb.get(s.switch.netbox_device_id),
+                {"state": UNREACHABLE} if cnaas is None else cnaas.get(s.switch.hostname),
+            )
+            for s in subs
+        ),
         key=lambda r: r["hostname"],
     )
 
@@ -78,7 +107,10 @@ def _switch_detail(hostname: str) -> dict:
     if sub is None:
         raise HTTPException(404, f"No switch subscription for {hostname}")
     device = netbox.get_device(id=sub.switch.netbox_device_id)
-    cnaas = cnaas_client.get_device(hostname)
+    try:
+        cnaas = next(iter(cnaas_client.get_devices(hostname=hostname)), None)
+    except CNAAS_FAILED as e:
+        cnaas = {"state": UNREACHABLE, "error": str(e)}
     corelinks = []
     for s in subscriptions_by_product_type("Corelink", LIFECYCLES):
         link = SubscriptionModel.from_subscription(s.subscription_id).corelink
@@ -153,32 +185,27 @@ async def switch_detail(hostname: str) -> dict:
 
 @router.post("/switches/{hostname}/live")
 async def switch_live(hostname: str) -> dict:
-    from datetime import datetime, timezone
-
     def fetch() -> dict:
-        try:
-            return {
-                "fetched_at": datetime.now(timezone.utc).isoformat(),
-                "interfaces": cnaas_client.live_interfaces(hostname),
-                "facts": cnaas_client.get_device(hostname) or {},
-            }
-        except cnaas_client.CnaasError as e:
-            raise HTTPException(502, str(e))
+        return {
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "interfaces": cnaas_client.live_interfaces(hostname),
+            "facts": cnaas_client.get_device(hostname) or {},
+        }
 
-    return await run_in_threadpool(fetch)
+    return await _run(fetch)
 
 
 @router.get("/discovered")
 async def discovered() -> list[dict]:
-    return await run_in_threadpool(_discovered)
+    return await _run(_discovered)
 
 
 @router.post("/discovered/{cnaas_id}/ztp")
 async def start_ztp(cnaas_id: int) -> dict:
-    match = next((d for d in await run_in_threadpool(_discovered) if d["cnaas_id"] == cnaas_id), None)
+    match = next((d for d in await _run(_discovered) if d["cnaas_id"] == cnaas_id), None)
     if not match or not match["matched_subscription_id"]:
         raise HTTPException(409, "Discovered device does not match a planned switch serial")
-    process_id = await run_in_threadpool(
+    process_id = await _run(
         start_process,
         "ztp_switch",
         [{"subscription_id": match["matched_subscription_id"]}, {"adopt_existing": False, "cnaas_device_id": cnaas_id}],
@@ -189,6 +216,10 @@ async def start_ztp(cnaas_id: int) -> dict:
 
 @router.get("/jobs")
 async def jobs(limit: int = 25) -> list[dict]:
-    rows = await run_in_threadpool(cnaas_client.get_jobs, limit)
+    rows = await _run(cnaas_client.get_jobs, limit)
     keys = ("id", "function_name", "status", "start_time", "finish_time", "comment", "ticket_ref")
-    return [{k: j.get(k) for k in keys} for j in rows]
+    return [
+        {k: j.get(k) for k in keys}
+        | {"start_time": _utc(j.get("start_time")), "finish_time": _utc(j.get("finish_time"))}
+        for j in rows
+    ]
