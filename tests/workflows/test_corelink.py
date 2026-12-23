@@ -1,6 +1,4 @@
-import pytest
 import yaml
-from orchestrator.core.db import ProductTable, db
 from orchestrator.core.testing import (
     assert_complete,
     assert_failed,
@@ -8,38 +6,10 @@ from orchestrator.core.testing import (
     resume_workflow,
     run_workflow,
 )
-from sqlalchemy import select
 
-from db.models import CustomerTable
 from products.product_types.corelink import Corelink
 
 CORE, DIST = "campus-core-01", "campus-dist-01"
-
-
-@pytest.fixture
-def switches(campus):
-    return campus.adopt(CORE, "SER1"), campus.provision(DIST, "SER2")
-
-
-@pytest.fixture
-def corelink(campus, switches):
-    """Active corelink with two members."""
-    product = db.session.scalars(select(ProductTable).where(ProductTable.name == "corelink")).one()
-    customer = db.session.scalars(select(CustomerTable)).first()
-    ports = ["xe-0/2/0", "xe-0/2/1"]
-    result, process, log = run_workflow(
-        "create_corelink",
-        [
-            {"product": str(product.product_id)},
-            {"customer_id": str(customer.customer_id), "side_a": switches[0], "side_b": switches[1]},
-            {"a_ports": ports, "b_ports": ports},
-            {},
-        ],
-    )
-    assert_suspended(result)
-    result, _ = resume_workflow(process, log, {"confirm": True})
-    assert_complete(result)
-    return str(result.unwrap()["subscription_id"])
 
 
 def members(campus, hostname):

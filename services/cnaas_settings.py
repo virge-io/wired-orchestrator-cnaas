@@ -89,8 +89,8 @@ def groups(devices: list) -> dict:
     by_role = {role: [d.name for d in devices if d.role.slug == slug] for role, slug in netbox.ROLE_SLUGS.items()}
     return {
         "groups": [
-            {"group": {"name": "ALL", "device_filter": {"hostname": ".*"}}},
-            *({"group": {"name": role.upper(), "devices": sorted(names)}} for role, names in by_role.items() if names),
+            {"name": "ALL", "device_filter": {"hostname": ".*"}},
+            *({"name": role.upper(), "devices": sorted(names)} for role, names in by_role.items() if names),
         ]
     }
 
@@ -113,7 +113,10 @@ def core_interfaces(device) -> dict:
 
 
 def render() -> dict[str, str]:
-    """Render the full settings repository as {relative path: file content}."""
+    """Render the full settings repository as {relative path: file content}.
+
+    CNaaS-NMS rejects the repository if one of these files is missing, so the ones we do not use are empty.
+    """
     devices = campus_devices()
     files = {
         "global/base_system.yml": _dump(base_system()),
@@ -124,10 +127,16 @@ def render() -> dict[str, str]:
         "core/base_system.yml": _dump({}),
         "dist/base_system.yml": _dump({}),
         "access/base_system.yml": _dump({}),
+        "firewall/base_system.yml": _dump({}),
+        # CNaaS wants these directories, also when they are empty
+        "devices/.gitkeep": "",
+        "groups/.gitkeep": "",
     }
     for device in devices:
         if device.role.slug == "core":
+            files[f"devices/{device.name}/base_system.yml"] = _dump({})
             files[f"devices/{device.name}/interfaces.yml"] = _dump(core_interfaces(device))
+            files[f"devices/{device.name}/routing.yml"] = _dump({})
     return files
 
 

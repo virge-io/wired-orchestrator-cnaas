@@ -17,7 +17,7 @@ import pynetbox
 import pytest
 from orchestrator.core.db import ProductTable, SubscriptionTable, db, wrapped_db
 from orchestrator.core.db.database import SESSION_ARGUMENTS, BaseModel
-from orchestrator.core.testing import assert_complete, run_workflow
+from orchestrator.core.testing import assert_complete, assert_suspended, resume_workflow, run_workflow
 from orchestrator.core.testing.fixtures import (  # noqa: F401
     alembic_config,
     db_uri,
@@ -214,3 +214,29 @@ def campus(netbox_api: Any, cnaas: FakeCnaas, settings_repo: SettingsRepo) -> Ca
     result, _, _ = run_workflow("task_bootstrap_campus", {})
     assert_complete(result)
     return Campus(netbox_api.api, netbox_api.fake, cnaas, settings_repo)
+
+
+@pytest.fixture
+def switches(campus: Campus):
+    return campus.adopt("campus-core-01", "SER1"), campus.provision("campus-dist-01", "SER2")
+
+
+@pytest.fixture
+def corelink(campus, switches):
+    """Active corelink with two members."""
+    product = db.session.scalars(select(ProductTable).where(ProductTable.name == "corelink")).one()
+    customer = db.session.scalars(select(CustomerTable)).first()
+    ports = ["xe-0/2/0", "xe-0/2/1"]
+    result, process, log = run_workflow(
+        "create_corelink",
+        [
+            {"product": str(product.product_id)},
+            {"customer_id": str(customer.customer_id), "side_a": switches[0], "side_b": switches[1]},
+            {"a_ports": ports, "b_ports": ports},
+            {},
+        ],
+    )
+    assert_suspended(result)
+    result, _ = resume_workflow(process, log, {"confirm": True})
+    assert_complete(result)
+    return str(result.unwrap()["subscription_id"])
