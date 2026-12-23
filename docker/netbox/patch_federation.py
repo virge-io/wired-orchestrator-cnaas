@@ -18,6 +18,14 @@ def insert_import(text: str, import_stmt: str) -> str:
     return re.sub(r"(^(?:from .+|import .+)$)", rf"{import_stmt}\n\1", text, count=1, flags=re.MULTILINE)
 
 
+def sub_once(pattern: str, replacement: str, text: str, flags: int = 0) -> str:
+    """Like re.sub(), but stop the image build when a new NetBox version no longer has what we patch."""
+    text, count = re.subn(pattern, replacement, text, count=1, flags=flags)
+    if not count:
+        raise Exception(f"Nothing to patch for {pattern!r}, check this script against the new NetBox version")
+    return text
+
+
 def patch_types():
     file = NETBOX_ROOT / "dcim/graphql/types.py"
     text = file.open().read()
@@ -31,11 +39,11 @@ def patch_types():
         # Add resolve_reference() method to the class
         method = resolve_reference.format(type_name=type_name, model_name=model_name)
         regex_find_class = rf"(class {type_name}\(.+?\):\n)"
-        text = re.sub(regex_find_class, rf"\1{method}\n", text, count=1, flags=re.DOTALL)
+        text = sub_once(regex_find_class, rf"\1{method}\n", text, flags=re.DOTALL)
 
         # Add directives to the class decorator
-        regex_find_decorator = rf"(@strawberry_django.type\(\n\s+models\.{model_name},)"
-        text = re.sub(regex_find_decorator, rf"\1 {type_directives}", text, count=1)
+        regex_find_decorator = rf"(@register_type\(\n\s+models\.{model_name},)"
+        text = sub_once(regex_find_decorator, rf"\1 {type_directives}", text)
 
     with file.open(mode="w") as f:
         f.write(text)
@@ -45,8 +53,8 @@ def patch_subscription_query():
     file = NETBOX_ROOT / "extras/graphql/schema.py"
     text = file.open().read()
 
-    text = re.sub("subscription:", "nb_subscription:", text, count=1)
-    text = re.sub("subscription_list:", "nb_subscription_list:", text, count=1)
+    text = sub_once("subscription:", "nb_subscription:", text)
+    text = sub_once("subscription_list:", "nb_subscription_list:", text)
 
     with file.open(mode="w") as f:
         f.write(text)
