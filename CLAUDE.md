@@ -17,6 +17,7 @@ COMPOSE_PROFILES=agents docker compose up -d             # + AI agent stack (nee
 
 uv sync --group dev                                      # local dev env (lint + e2e tests)
 uv run pre-commit run --all-files                        # what CI runs: yamllint, ruff check --fix, ruff format
+uv run pytest tests/unit tests/workflows                 # unit + whole campus workflows; needs Docker, see docs/tests/workflows.md
 uv run pytest tests/e2e/                                 # Playwright e2e; needs the compose stack up
 uv run pytest tests/e2e/test_showcase.py::<test_name>    # single test
 uv run pytest tests/e2e --headed --slowmo 250            # debug; add --system-browser on Fedora

@@ -200,6 +200,8 @@ uv run pytest tests/e2e/
 
 See [`docs/tests/e2e.md`](docs/tests/e2e.md) for full details on local setup and available options.
 
+The campus workflows have their own tests, which only need Docker: `uv run pytest tests/unit tests/workflows`. See [`docs/tests/workflows.md`](docs/tests/workflows.md).
+
 ## Syncing with upstream
 
 This repo is a fork of [example-orchestrator](https://github.com/workfloworchestrator/example-orchestrator).

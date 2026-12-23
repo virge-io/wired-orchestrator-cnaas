@@ -73,6 +73,7 @@ known-first-party = [
 
 [dependency-groups]
 dev = [
+    "orchestrator-core[testing]",
     "pre-commit>=4.5.1",
     "pytest>=9.0.2",
     "pytest-playwright>=0.7.2",
