@@ -20,6 +20,8 @@ COMPOSE_PROFILES=campus docker compose up -d
 
 If you leave `CNAAS_ENABLED=False`, the orchestrator runs in mock mode and makes no calls to CNaaS. You can still walk through every workflow and the NMS pages end to end.
 
+Workflows run in the `orchestrator-worker` container, so look there for workflow logs. The worker does not reload code: after a change in workflows, products or services, run `docker compose up -d --force-recreate orchestrator-worker`. Finish or abort running processes before you upgrade an existing deployment to this setup.
+
 | Service | Purpose |
 |---|---|
 | `cnaas-git` | Serves `templates.git`, `etc.git` (the rendered dhcpd.conf) and `settings.git` over `git://` |
