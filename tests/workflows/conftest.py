@@ -18,12 +18,12 @@ import pytest
 from orchestrator.core.db import ProductTable, SubscriptionTable, db, wrapped_db
 from orchestrator.core.db.database import SESSION_ARGUMENTS, BaseModel
 from orchestrator.core.testing import assert_complete, run_workflow
-from orchestrator.core.testing.fixtures import database as core_database
 from orchestrator.core.testing.fixtures import (  # noqa: F401
     alembic_config,
     db_uri,
     integration_services,
 )
+from orchestrator.core.testing.fixtures import database as core_database
 from sqlalchemy import make_url, select
 from sqlalchemy.orm import scoped_session, sessionmaker
 
@@ -54,7 +54,9 @@ def only_a_test_database(db_uri: str) -> None:  # noqa: F811
     """The ``database`` fixture drops the database it gets, so never let it be the one of a developer."""
     name = make_url(db_uri).database or ""
     if "test" not in name:
-        pytest.exit(f"DATABASE_URI points to '{name}'. The tests drop it, so its name must contain 'test'", returncode=2)
+        pytest.exit(
+            f"DATABASE_URI points to '{name}'. The tests drop it, so its name must contain 'test'", returncode=2
+        )
 
 
 @pytest.fixture(scope="session")
