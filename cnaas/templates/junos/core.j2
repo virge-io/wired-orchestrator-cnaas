@@ -5,13 +5,18 @@
 {% set mgmtdomain = mgmtdomains[0] %}
 {% set mgmt_vlan_id = mgmtdomain.vlan %}
 {% set mgmt_gw, mgmt_prefixlen = mgmtdomain.ipv4_gw.split('/') %}
-{% include 'base.j2' %}
 {% set aggs = {} %}
 {% for intf in interfaces | default([]) %}
 {%   if intf.aggregate_id is defined and intf.aggregate_id is not none %}
 {%     set _ = aggs.update({intf.aggregate_id: True}) %}
 {%   endif %}
 {% endfor %}
+{#- The core is the root, and the first core switch before the others, like VRRP: priority 4k for the address after the
+    gateway, 8k for the next. A distribution switch keeps the default, 32k. #}
+{% set position = (mgmt_ip.split('.') | last | int) - (mgmt_gw.split('.') | last | int) %}
+{% set rstp_priority = ([[position, 1] | max, 7] | min * 4) ~ 'k' %}
+{% set rstp_aggregates = aggs | list %}
+{% include 'base.j2' %}
 chassis {
     aggregated-devices {
         ethernet {
