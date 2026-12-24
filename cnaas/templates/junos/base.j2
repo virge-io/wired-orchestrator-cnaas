@@ -78,4 +78,19 @@ protocols {
     lldp-med {
         interface all;
     }
+    {#- By name: not every model accepts "interface all". CNaaS replaces the whole configuration, so without this
+        block a switch also loses the RSTP of its factory configuration. #}
+    rstp {
+{% if rstp_priority is defined %}
+        bridge-priority {{ rstp_priority }};
+{% endif %}
+{% for number in rstp_aggregates %}
+        interface ae{{ number }};
+{% endfor %}
+{% for name in rstp_edge_interfaces | default([]) %}
+        interface {{ name }} {
+            edge;
+        }
+{% endfor %}
+    }
 }

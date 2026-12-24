@@ -183,3 +183,19 @@ def test_junos_templates_render(entry):
     assert config.count("{") == config.count("}")
     assert config.count('description "dist1";') == (entry == "core.j2")
     assert ("ae3 {" in config) if entry == "core.j2" else ("802.3ad ae0;" in config)
+    rstp = " ".join(
+        config.split("rstp {")[1].split("vlans {")[0].split("interfaces {")[0].split("chassis {")[0].split()
+    )
+    if entry == "core.j2":
+        assert rstp.startswith("bridge-priority 28k; interface ae3; }")
+    else:
+        assert rstp.startswith("interface ae0; interface ge-0/0/5 { edge; } }")
+
+
+@pytest.mark.parametrize("address, priority", [("10.100.0.2", "4k"), ("10.100.0.3", "8k"), ("10.100.0.5", "16k")])
+def test_the_first_core_switch_is_the_spanning_tree_root(address, priority):
+    env = Environment(loader=FileSystemLoader(TEMPLATES))
+    domain = {"ipv4_gw": "10.100.0.1/24", "vlan": 100}
+    config = env.get_template("core.j2").render(host="core", mgmt_ip=address, mgmtdomains=[domain])
+    assert f"bridge-priority {priority};" in config
+    assert "interface ae" not in config.split("rstp {")[1].split("}")[0]

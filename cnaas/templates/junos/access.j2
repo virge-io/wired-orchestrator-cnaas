@@ -1,5 +1,9 @@
 {#- Distribution/access switch (CNaaS ACCESS). Uplinks (detected by LLDP during init) form ae0 towards the
     core; access ports follow their CNaaS interface configtype. -#}
+{% set rstp_aggregates = [0] %}
+{#- A port for end devices forwards at once, instead of after half a minute #}
+{% set rstp_edge_interfaces = interfaces | default([]) | selectattr('ifclass', 'in', ['ACCESS_UNTAGGED', 'ACCESS_TAGGED'])
+    | map(attribute='name') | list %}
 {% include 'base.j2' %}
 chassis {
     aggregated-devices {
